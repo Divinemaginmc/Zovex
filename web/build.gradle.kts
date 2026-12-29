@@ -58,7 +58,7 @@ val buildWebUi = tasks.register<Exec>("buildWebUi") {
 }
 
 android {
-    namespace = "me.rerere.rikkahub.web"
+    namespace = "com.divinemaginmc.zovex.web"
 }
 
 tasks.named("preBuild") {

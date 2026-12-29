@@ -19,7 +19,7 @@
   <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
   <!-- Android 17 (API 37) gates all local-network sockets behind this runtime
        permission. Required by SSH (LAN hosts) and the web server (LAN access);
-       the runtime check is centralized in RikkaHubApp / SshTool / the toggle UI
+       the runtime check is centralized in ZovexApp / SshTool / the toggle UI
        and short-circuits to "always granted" on older API levels where the
        permission doesn't exist. -->
   <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
@@ -87,7 +87,7 @@
   <uses-permission android:name="android.permission.NFC" />
 
   <!-- Signature-protected permission exposed by the co-signed agent-keyboard IME. Granted
-       at install time because both apps are signed with the same key; lets RikkaHub bind
+       at install time because both apps are signed with the same key; lets Zovex bind
        agent-keyboard's KeyboardApiService and drive the active text field over AIDL. -->
   <uses-permission android:name="dev.patrickgold.florisboard.permission.AGENT_KEYBOARD_API" />
 
@@ -139,7 +139,7 @@
   </queries>
 
   <application
-    android:name=".RikkaHubApp"
+    android:name=".ZovexApp"
     android:largeHeap="true"
     android:allowBackup="true"
     android:appCategory="productivity"
@@ -196,7 +196,7 @@
       </intent-filter>
 
       <intent-filter>
-        <action android:name="me.rerere.rikkahub.action.TRANSLATE" />
+        <action android:name="com.divinemaginmc.zovex.action.TRANSLATE" />
         <category android:name="android.intent.category.DEFAULT" />
       </intent-filter>
 
@@ -276,7 +276,7 @@
          exempts it from the Android 14+ background activity-start restrictions.
          taskAffinity is deliberately NOT the package default: with the default affinity,
          FLAG_ACTIVITY_NEW_TASK folds this panel into the main app's task, so tapping the ball
-         yanked the whole RikkaHub task to the foreground instead of floating over the app the
+         yanked the whole Zovex task to the foreground instead of floating over the app the
          user was actually in. A dedicated affinity gives the panel its own task, so it overlays
          the current app and dismissing it returns straight to it, with no task switch. -->
     <activity
@@ -284,7 +284,7 @@
       android:exported="false"
       android:excludeFromRecents="true"
       android:launchMode="singleTop"
-      android:taskAffinity="me.rerere.rikkahub.quickchat"
+      android:taskAffinity="com.divinemaginmc.zovex.quickchat"
       android:theme="@style/Theme.Rikkahub.QuickChat"
       android:windowSoftInputMode="adjustResize" />
 
@@ -300,8 +300,8 @@
       android:noHistory="true"
       android:theme="@android:style/Theme.Translucent.NoTitleBar">
       <intent-filter>
-        <action android:name="me.rerere.rikkahub.RUN_TASK" />
-        <action android:name="me.rerere.rikkahub.RUN_CHAT" />
+        <action android:name="com.divinemaginmc.zovex.RUN_TASK" />
+        <action android:name="com.divinemaginmc.zovex.RUN_CHAT" />
         <category android:name="android.intent.category.DEFAULT" />
       </intent-filter>
     </activity>
@@ -314,7 +314,7 @@
       android:name=".automation.ExternalAutomationReceiver"
       android:exported="true">
       <intent-filter>
-        <action android:name="me.rerere.rikkahub.RUN_TASK" />
+        <action android:name="com.divinemaginmc.zovex.RUN_TASK" />
       </intent-filter>
     </receiver>
 
@@ -389,7 +389,7 @@
       android:name=".workflow.trigger.GeofenceTriggerReceiver"
       android:exported="false">
       <intent-filter>
-        <action android:name="me.rerere.rikkahub.workflow.GEOFENCE_TRANSITION" />
+        <action android:name="com.divinemaginmc.zovex.workflow.GEOFENCE_TRANSITION" />
       </intent-filter>
     </receiver>
 

@@ -22,7 +22,7 @@ plugins {
 val skipLintVital = providers.gradleProperty("skipLintVital").isPresent
 
 android {
-    namespace = "me.rerere.rikkahub"
+    namespace = "com.divinemaginmc.zovex"
     compileSdk = 37
 
     defaultConfig {
@@ -102,7 +102,7 @@ android {
             buildConfigField("String", "VERSION_CODE", "\"${android.defaultConfig.versionCode}\"")
             buildConfigField("String", "UPDATE_API_URL", "\"\"")
         }
-        // Shipping variant for RikkaHub Agent · Pure. Turns on the same
+        // Shipping variant for Zovex Agent · Pure. Turns on the same
         // release-grade R8 + (AGP 9) optimized resource shrinking as `release`
         // — the keep rules live in src/main/keepRules/rikkahub.keep — while
         // staying on the ".debug" applicationId so devices already running the

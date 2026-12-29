@@ -4,7 +4,7 @@ comment	! Legacy comment style
 	\n\n
 attr	app.name
 	 = 
-string	RikkaHub
+string	Zovex
 	\n
 attr	app.version
 	=

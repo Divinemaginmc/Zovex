@@ -61,7 +61,7 @@ interface SearchService<T : SearchServiceOptions> {
                 is SearchServiceOptions.FirecrawlOptions -> FirecrawlSearchService
                 is SearchServiceOptions.JinaOptions -> JinaSearchService
                 is SearchServiceOptions.BochaOptions -> BochaSearchService
-                is SearchServiceOptions.RikkaHubOptions -> RikkaHubSearchService
+                is SearchServiceOptions.ZovexOptions -> ZovexSearchService
                 is SearchServiceOptions.GrokOptions -> GrokSearchService
                 is SearchServiceOptions.TinyfishOptions -> TinyfishSearchService
                 is SearchServiceOptions.SerperOptions -> SerperSearchService
@@ -132,7 +132,7 @@ sealed class SearchServiceOptions {
         val TYPES = mapOf(
             BingLocalOptions::class to "Bing",
             DuckDuckGoOptions::class to "Built-in",
-            RikkaHubOptions::class to "RikkaHub",
+            ZovexOptions::class to "Zovex",
             ZhipuOptions::class to "智谱",
             DoubaoOptions::class to "豆包",
             TavilyOptions::class to "Tavily",
@@ -172,7 +172,7 @@ sealed class SearchServiceOptions {
         private val CONSTRUCTORS: Map<KClass<out SearchServiceOptions>, () -> SearchServiceOptions> = mapOf(
             BingLocalOptions::class to { BingLocalOptions() },
             DuckDuckGoOptions::class to { DuckDuckGoOptions() },
-            RikkaHubOptions::class to { RikkaHubOptions() },
+            ZovexOptions::class to { ZovexOptions() },
             ZhipuOptions::class to { ZhipuOptions() },
             DoubaoOptions::class to { DoubaoOptions() },
             TavilyOptions::class to { TavilyOptions() },
@@ -315,7 +315,7 @@ sealed class SearchServiceOptions {
 
     @Serializable
     @SerialName("rikkahub")
-    data class RikkaHubOptions(
+    data class ZovexOptions(
         override val id: Uuid = Uuid.random(),
         val apiKey: String = "",
         val depth: String = "standard",

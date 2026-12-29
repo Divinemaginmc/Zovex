@@ -1,4 +1,4 @@
-# RikkaHub Agent 纯化版 · 二期工程（PHASE2）
+# Zovex Agent 纯化版 · 二期工程（PHASE2）
 
 > 立项：2026-10-02 ｜ 仓库：`wuyhong715/rikkahub-agent-pure`（公开，AGPL-3.0）
 > 一期（T-01~T-12）已全部完成并 squash 合并；唯一遗留 = **T-03 前缀缓存旧结论作废，待假代理复测**。
@@ -338,7 +338,7 @@ P2-05(调色板) 服务于 P2-06 的 UI
 - `UsageLedger`（写入 + 每天最多一次 90 天清扫；`UsageRecordMapper` 纯映射 + 保留期算术，可脱 Room 单测）。
 - 单测 `UsageRecordMappingTest` 4 例（逐列映射含可空 provenance / 未上报缓存保持未上报 / purpose 往返 / 90 天边界）。
 
-★ **架构决定：独立库文件 `usage_ledger.db`，不并入 `AppDatabase`**。原因：`ImportedDatabaseReconciler` 把 DB 版本 / Room **identity hash** / fork-only 表 DDL 三者硬绑，且 `ImportedDatabaseReconcilerTest` 从 `app/schemas/me.rerere.rikkahub.data.db.AppDatabase/NN.json` 直接比对（版本号、identityHash、文件名、AppDatabase 声明四处）；而 identity hash **只能由 Room 编译器产出**，本地无 Android SDK 无法预生成 ⇒ 并入主库必然烧两轮 CI，且那条路有 issue #105 的崩溃史。独立库：遥测永不碰主库迁移链，保留期清扫碰不到用户消息；账本无外键不 join，按 id 读即可；版本停 1，形状变了整库丢弃重建。代价 = 不能跨库 SQL join，统计/导出改内存 join。**若日后要并回主库**：两轮 CI 换 hash + 把新表 DDL 手写进 reconciler 的表清单。
+★ **架构决定：独立库文件 `usage_ledger.db`，不并入 `AppDatabase`**。原因：`ImportedDatabaseReconciler` 把 DB 版本 / Room **identity hash** / fork-only 表 DDL 三者硬绑，且 `ImportedDatabaseReconcilerTest` 从 `app/schemas/com.divinemaginmc.zovex.data.db.AppDatabase/NN.json` 直接比对（版本号、identityHash、文件名、AppDatabase 声明四处）；而 identity hash **只能由 Room 编译器产出**，本地无 Android SDK 无法预生成 ⇒ 并入主库必然烧两轮 CI，且那条路有 issue #105 的崩溃史。独立库：遥测永不碰主库迁移链，保留期清扫碰不到用户消息；账本无外键不 join，按 id 读即可；版本停 1，形状变了整库丢弃重建。代价 = 不能跨库 SQL join，统计/导出改内存 join。**若日后要并回主库**：两轮 CI 换 hash + 把新表 DDL 手写进 reconciler 的表清单。
 
 本地验证：给 VPS kotlinc 工具链补 `room-common-jvm-2.8.4.jar`（★ **DAO 注解 `@Dao/@Query/@Insert` 在 `-jvm` 变体；实体注解 `@Entity/@ColumnInfo/@Index/@PrimaryKey` 在 `room-common`**，两颗不是一回事）→ 真编译 + `OK (4 tests)`；顺手修了 `ktest.sh` 的缺陷（原先编译失败仍会继续跑 JUnit，导致报「class not found」而非真因，现先判「有没有产出 class」）。CI 首轮即绿。
 
