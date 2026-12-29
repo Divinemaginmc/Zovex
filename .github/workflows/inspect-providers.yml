@@ -1,0 +1,19 @@
+name: Inspect Provider Settings
+
+on:
+  workflow_dispatch:
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Find and print Provider & UserSettings files
+        run: |
+          echo "=== Matching Provider / Settings Files ==="
+          find app/src/main/java -type f \( -iname "*Provider*.kt" -o -iname "*Setting*.kt" -o -iname "*Default*.kt" \) | sort
+
+          echo "=== Searching for default providers list ==="
+          grep -rn "DEFAULT_PROVIDERS\|defaultProviders\|ProviderSetting" app/src/main/java | head -n 40
