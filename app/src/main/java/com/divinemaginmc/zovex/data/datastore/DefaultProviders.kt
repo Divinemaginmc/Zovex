@@ -8,20 +8,19 @@ import com.divinemaginmc.ai.provider.ProviderSetting
 import kotlin.uuid.Uuid
 
 /**
- * The three providers this build talks to, and nothing else.
+ * The two providers this build talks to, and nothing else.
  *
  * This is a personal build: the provider list is closed. [DEFAULT_PROVIDERS] is re-applied on
  * every settings load through [pinnedProviders], so a BYOK row, a hand-edited endpoint or an
  * extra model stored by an older install is replaced by the list below.
  *
- * The one thing that *does* survive a reload is credentials — an API key (NVIDIA, Cloudflare) and,
- * for Cloudflare, the account-scoped base URL, because that URL carries the user's account id.
+ * The one thing that *does* survive a reload is credentials — Cloudflare's API key, and its
+ * account-scoped base URL, because that URL carries the user's account id.
  * See [API_KEY_PROVIDER_IDS] and [CREDENTIAL_BASE_URL_PROVIDER_IDS].
  *
  * Hugging Face Spaces sleep when idle, so the first message after a pause can take ~30s+ to wake.
  */
 private const val VEXIA_BASE_URL = "https://jevibe-vexia-api.hf.space/v1"
-private const val NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1"
 
 /**
  * Cloudflare Workers AI is account-scoped: there is no shared host. `CF_ACCOUNT_ID` is a literal
@@ -40,11 +39,10 @@ val DEFAULT_GROK_PROVIDER_ID = Uuid.parse("8f3e1d20-4b6a-4c9e-a1f2-9d5c7e0b3a44"
 val DEFAULT_GEMINI_OAUTH_PROVIDER_ID = Uuid.parse("2b6c1f84-73ad-4e35-b0c7-1a9e4d5f8c21")
 
 val VEXIA_PROVIDER_ID = Uuid.parse("a8d2d463-e8c0-41f2-b89e-f5eb8e716cce")
-val NVIDIA_PROVIDER_ID = Uuid.parse("4b7c2e90-8f13-4a6d-9c58-2e71b0a3f5d4")
 val CLOUDFLARE_PROVIDER_ID = Uuid.parse("d1f5a83c-6b04-4e79-8a2d-93c7f10b6e58")
 
 /** Providers that need the user's own key. Everything else ships ready to use. */
-val API_KEY_PROVIDER_IDS: Set<Uuid> = setOf(NVIDIA_PROVIDER_ID, CLOUDFLARE_PROVIDER_ID)
+val API_KEY_PROVIDER_IDS: Set<Uuid> = setOf(CLOUDFLARE_PROVIDER_ID)
 
 /** Providers whose endpoint embeds the user's account, so the URL itself stays editable. */
 val CREDENTIAL_BASE_URL_PROVIDER_IDS: Set<Uuid> = setOf(CLOUDFLARE_PROVIDER_ID)
@@ -84,65 +82,6 @@ private val VEXIA_MODELS = listOf(
         // R1 is a pure reasoner — it has no tool-calling template, so advertising TOOL here
         // would make the agent's tool calls fail at request validation.
         abilities = listOf(ModelAbility.REASONING),
-    ),
-)
-
-/**
- * Curated from NVIDIA's own `GET /v1/models` (publicly listable). Only chat/VLM entries are here:
- * the catalog is dominated by embed / rerank / clip / safety-guard endpoints that a chat client
- * cannot use. Tool/reasoning flags follow the `supports_tools` / `supports_thinking` metadata the
- * endpoint advertises for the models that carry it.
- */
-private val NVIDIA_MODELS = listOf(
-    Model(
-        id = Uuid.parse("5d0e8a71-3c42-4f96-b1a8-8e27d5c93b06"),
-        modelId = "qwen/qwen4-35b-a3b",
-        displayName = "Qwen4 35B A3B",
-        inputModalities = listOf(Modality.TEXT, Modality.IMAGE),
-        outputModalities = listOf(Modality.TEXT),
-        abilities = listOf(ModelAbility.TOOL, ModelAbility.REASONING),
-        contextLength = 1_048_576,
-    ),
-    Model(
-        id = Uuid.parse("a71b64d8-0e59-4c23-97f5-46b1c8e0279a"),
-        modelId = "moonshotai/kimi-k3.1-pro",
-        displayName = "Kimi K3.1 Pro",
-        inputModalities = listOf(Modality.TEXT, Modality.IMAGE),
-        outputModalities = listOf(Modality.TEXT),
-        abilities = listOf(ModelAbility.TOOL, ModelAbility.REASONING),
-        contextLength = 1_048_576,
-    ),
-    Model(
-        id = Uuid.parse("8c30f5b2-7d61-4a09-b3e8-5f2a90c14d7b"),
-        modelId = "nvidia/nemotron-3-ultra-550b-a55b",
-        displayName = "Nemotron 3 Ultra 550B",
-        inputModalities = listOf(Modality.TEXT),
-        outputModalities = listOf(Modality.TEXT),
-        abilities = listOf(ModelAbility.TOOL, ModelAbility.REASONING),
-    ),
-    Model(
-        id = Uuid.parse("2e94a0c3-51bf-4d78-8a6e-0c39f7b25e14"),
-        modelId = "nvidia/nemotron-3.5-lightning-30b-a3b",
-        displayName = "Nemotron 3.5 Lightning 30B",
-        inputModalities = listOf(Modality.TEXT),
-        outputModalities = listOf(Modality.TEXT),
-        abilities = listOf(ModelAbility.TOOL),
-    ),
-    Model(
-        id = Uuid.parse("6b1d7f45-9a28-4e30-b0c7-d85431ae6f92"),
-        modelId = "nvidia/nemotron-3.5-super-vl-120b-a12b",
-        displayName = "Nemotron 3.5 Super VL 120B",
-        inputModalities = listOf(Modality.TEXT, Modality.IMAGE),
-        outputModalities = listOf(Modality.TEXT),
-        abilities = listOf(ModelAbility.TOOL),
-    ),
-    Model(
-        id = Uuid.parse("f3a8c2d1-47e0-4b95-96c3-7d01e5a8b2f4"),
-        modelId = "google/gemma-3-12b-it",
-        displayName = "Gemma 3 12B IT",
-        inputModalities = listOf(Modality.TEXT, Modality.IMAGE),
-        outputModalities = listOf(Modality.TEXT),
-        abilities = listOf(ModelAbility.TOOL),
     ),
 )
 
@@ -200,21 +139,6 @@ val DEFAULT_PROVIDERS = listOf(
             Text("Personal Space — always on")
         },
         models = VEXIA_MODELS,
-    ),
-    ProviderSetting.OpenAI(
-        id = NVIDIA_PROVIDER_ID,
-        name = "NVIDIA NIM",
-        baseUrl = NVIDIA_BASE_URL,
-        apiKey = "",
-        enabled = true,
-        builtIn = true,
-        description = {
-            Text("NVIDIA NIM (integrate.api.nvidia.com). Needs your own nvapi- key.")
-        },
-        shortDescription = {
-            Text("Paste your NVIDIA API key")
-        },
-        models = NVIDIA_MODELS,
     ),
     ProviderSetting.OpenAI(
         id = CLOUDFLARE_PROVIDER_ID,

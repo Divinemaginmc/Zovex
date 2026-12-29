@@ -10,7 +10,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * This build is single-tenant: three pinned providers, no BYOK list.
+ * This build is single-tenant: two pinned providers, no BYOK list.
  *
  * The list is re-applied on every settings load through [pinnedProviders], so what is asserted
  * here *is* the app's entire reachable configuration.
@@ -18,15 +18,12 @@ import org.junit.Test
 class DefaultProvidersTest {
 
     @Test
-    fun `three providers ship, and only the Space is keyless`() {
+    fun `two providers ship, and only the Space is keyless`() {
         assertEquals(
-            listOf("Vexia API", "NVIDIA NIM", "Cloudflare Workers AI"),
+            listOf("Vexia API", "Cloudflare Workers AI"),
             DEFAULT_PROVIDERS.map { it.name },
         )
-        assertEquals(
-            setOf(NVIDIA_PROVIDER_ID, CLOUDFLARE_PROVIDER_ID),
-            API_KEY_PROVIDER_IDS,
-        )
+        assertEquals(setOf(CLOUDFLARE_PROVIDER_ID), API_KEY_PROVIDER_IDS)
         assertFalse(VEXIA_PROVIDER_ID in API_KEY_PROVIDER_IDS)
         assertTrue(DEFAULT_PROVIDERS.all { it.builtIn })
     }
@@ -38,10 +35,6 @@ class DefaultProvidersTest {
         assertEquals(
             "https://jevibe-vexia-api.hf.space/v1",
             (byName.getValue("Vexia API") as ProviderSetting.OpenAI).baseUrl,
-        )
-        assertEquals(
-            "https://integrate.api.nvidia.com/v1",
-            (byName.getValue("NVIDIA NIM") as ProviderSetting.OpenAI).baseUrl,
         )
         // Workers AI has no shared host: the account id lives in the path.
         assertEquals(
@@ -98,22 +91,18 @@ class DefaultProvidersTest {
         }
 
         val reloaded = pinnedProviders(stored).filterIsInstance<ProviderSetting.OpenAI>()
-        val nvidia = reloaded.single { it.id == NVIDIA_PROVIDER_ID }
         val cloudflare = reloaded.single { it.id == CLOUDFLARE_PROVIDER_ID }
         val space = reloaded.single { it.id == VEXIA_PROVIDER_ID }
 
         // Keys are the one thing there is nowhere else to keep.
-        assertEquals("key-for-NVIDIA NIM", nvidia.apiKey)
         assertEquals("key-for-Cloudflare Workers AI", cloudflare.apiKey)
 
         // Only Cloudflare owns its URL (the account id lives in the path); every other endpoint
         // snaps back to the shipped value, which is what keeps the list closed.
         assertEquals("https://hijacked.example/v1", cloudflare.baseUrl)
-        assertEquals("https://integrate.api.nvidia.com/v1", nvidia.baseUrl)
         assertEquals("https://jevibe-vexia-api.hf.space/v1", space.baseUrl)
 
-        // Keyed providers are only switched on once they actually have a key.
-        assertTrue(nvidia.enabled)
+        // A keyed provider is only switched on once it actually has a key.
         assertTrue(cloudflare.enabled)
         assertTrue(space.enabled)
     }
@@ -122,7 +111,6 @@ class DefaultProvidersTest {
     fun `a keyed provider without a key stays disabled`() {
         val reloaded = pinnedProviders(DEFAULT_PROVIDERS).filterIsInstance<ProviderSetting.OpenAI>()
 
-        assertFalse(reloaded.single { it.id == NVIDIA_PROVIDER_ID }.enabled)
         assertFalse(reloaded.single { it.id == CLOUDFLARE_PROVIDER_ID }.enabled)
         assertTrue(reloaded.single { it.id == VEXIA_PROVIDER_ID }.enabled)
     }
@@ -139,11 +127,8 @@ class DefaultProvidersTest {
 
         val reloaded = pinnedProviders(listOf(extra, userAdded))
 
-        assertEquals(3, reloaded.size)
-        assertEquals(
-            listOf("Vexia API", "NVIDIA NIM", "Cloudflare Workers AI"),
-            reloaded.map { it.name },
-        )
+        assertEquals(2, reloaded.size)
+        assertEquals(listOf("Vexia API", "Cloudflare Workers AI"), reloaded.map { it.name })
         assertEquals(
             listOf("qwen3-vl-30b-a3b", "gemma-4-26b-a4b", "gpt-oss-20b", "deepseek-r1-14b"),
             (reloaded.single { it.id == VEXIA_PROVIDER_ID } as ProviderSetting.OpenAI).models.map { it.modelId },

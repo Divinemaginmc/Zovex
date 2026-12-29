@@ -1804,7 +1804,7 @@ private fun ContextLengthInput(
  *
  * Endpoint, model list and capabilities come from `DEFAULT_PROVIDERS` and are display-only: editing
  * them would be reverted by [pinnedProviders] on the next settings load. Credentials are the
- * exception — an API key (NVIDIA, Cloudflare) and, for Cloudflare, the account-scoped base URL are
+ * exception — an API key (Cloudflare) and, for Cloudflare, the account-scoped base URL are
  * the two things that survive a reload, so they are editable here.
  */
 @Composable
