@@ -10,10 +10,10 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Find and print Provider & UserSettings files
+      - name: Print DefaultProviders.kt and PreferencesStore.kt
         run: |
-          echo "=== Matching Provider / Settings Files ==="
-          find app/src/main/java -type f \( -iname "*Provider*.kt" -o -iname "*Setting*.kt" -o -iname "*Default*.kt" \) | sort
+          echo "=== DefaultProviders.kt ==="
+          cat app/src/main/java/com/divinemaginmc/zovex/data/datastore/DefaultProviders.kt
 
-          echo "=== Searching for default providers list ==="
-          grep -rn "DEFAULT_PROVIDERS\|defaultProviders\|ProviderSetting" app/src/main/java | head -n 40
+          echo "=== PreferencesStore.kt (lines 630-680) ==="
+          sed -n '630,680p' app/src/main/java/com/divinemaginmc/zovex/data/datastore/PreferencesStore.kt
