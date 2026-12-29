@@ -15,16 +15,22 @@ jobs:
 
       - name: Generate and replace Android mipmap icons
         run: |
-          if [ ! -f "zovex-icon.png" ]; then
-            echo "Error: Upload zovex-icon.png to the root of your repo first!"
+          if [ -f "zovex-icon.jpg" ]; then
+            SRC_IMG="zovex-icon.jpg"
+          elif [ -f "zovex-icon.png" ]; then
+            SRC_IMG="zovex-icon.png"
+          else
+            echo "Error: Upload zovex-icon.jpg or zovex-icon.png to the root of your repo first!"
             exit 1
           fi
 
           sudo apt-get update && sudo apt-get install -y imagemagick
 
+          # Crop outer border so the inner squircle fills the Android icon cleanly
+          convert "$SRC_IMG" -gravity center -crop 68%x68%+0+0 +repage cropped_icon.png
+
           RES_DIR="app/src/main/res"
 
-          # Generate standard & round launcher icons for all densities
           declare -A SIZES=(
             ["mipmap-mdpi"]=48
             ["mipmap-hdpi"]=72
@@ -36,13 +42,15 @@ jobs:
           for dir in "${!SIZES[@]}"; do
             size=${SIZES[$dir]}
             mkdir -p "$RES_DIR/$dir"
-            convert zovex-icon.png -resize "${size}x${size}" "$RES_DIR/$dir/ic_launcher.png"
-            convert zovex-icon.png -resize "${size}x${size}" "$RES_DIR/$dir/ic_launcher_round.png"
+            convert cropped_icon.png -resize "${size}x${size}!" "$RES_DIR/$dir/ic_launcher.png"
+            convert cropped_icon.png -resize "${size}x${size}!" "$RES_DIR/$dir/ic_launcher_round.png"
           done
 
           # Generate Adaptive Icon foreground (108dp scale -> 432x432 for xxxhdpi)
           mkdir -p "$RES_DIR/mipmap-xxxhdpi"
-          convert zovex-icon.png -resize 288x288 -gravity center -background none -extent 432x432 "$RES_DIR/mipmap-xxxhdpi/ic_launcher_foreground.png"
+          convert cropped_icon.png -resize 288x288! -gravity center -background none -extent 432x432 "$RES_DIR/mipmap-xxxhdpi/ic_launcher_foreground.png"
+
+          rm -f cropped_icon.png
 
       - name: Commit generated icons
         uses: EndBug/add-and-commit@v9
