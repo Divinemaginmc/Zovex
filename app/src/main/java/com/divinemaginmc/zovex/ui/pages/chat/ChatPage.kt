@@ -62,14 +62,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dokar.sonner.ToastType
-import dev.chrisbanes.haze.HazeInput
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.glass.hazeGlass
-import dev.chrisbanes.haze.hazeSource
-import dev.chrisbanes.haze.rememberHazeState
-import com.divinemaginmc.zovex.ui.components.ui.zovexGlassStyle
-import com.divinemaginmc.zovex.ui.components.ui.frostedPlate
-import com.divinemaginmc.zovex.ui.components.ui.frostedPlateSpec
 import com.divinemaginmc.zovex.ui.theme.LocalDarkMode
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -103,6 +95,10 @@ import com.divinemaginmc.zovex.ui.components.ai.FilesPicker
 import com.divinemaginmc.zovex.ui.components.ai.SearchMode
 import com.divinemaginmc.zovex.ui.components.ai.completion.WorkspaceCompletionProvider
 import com.divinemaginmc.zovex.ui.components.ai.rememberChatAttachmentPickerActions
+import com.divinemaginmc.zovex.ui.components.ui.GLASS_PLATE_TINT_ALPHA
+import com.divinemaginmc.zovex.ui.components.ui.GlassPlateSpec
+import com.divinemaginmc.zovex.ui.components.ui.glassPlate
+import com.divinemaginmc.zovex.ui.components.ui.glassPlateSpec
 import com.divinemaginmc.zovex.ui.context.LocalNavController
 import com.divinemaginmc.zovex.ui.context.LocalToaster
 import com.divinemaginmc.zovex.ui.context.Navigator
@@ -154,10 +150,6 @@ fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null) {
     val activity = LocalContext.current as ComponentActivity
     val drawerVm: ChatDrawerVM = koinViewModel(viewModelStoreOwner = activity)
     val multiSelectActive by drawerVm.multiSelectActive.collectAsStateWithLifecycle()
-    // Shared Haze state between the chat page and the drawer: the page marks its background +
-    // message list as the blur source (hazeSource), so the drawer's glass panel refracts the
-    // page sitting behind it instead of showing an opaque block.
-    val hazeState = rememberHazeState()
     val softwareKeyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
 
@@ -381,7 +373,6 @@ private fun ChatPageContent(
     bigScreen: Boolean,
     conversation: Conversation,
     drawerState: DrawerState,
-    hazeState: HazeState,
     navController: Navigator,
     vm: ChatVM,
     chatListState: LazyListState,
@@ -463,11 +454,8 @@ private fun ChatPageContent(
         color = MaterialTheme.colorScheme.background,
         modifier = Modifier.fillMaxSize()
     ) {
-        AssistantBackground(
-            setting = setting,
-            // Keyed so the usage line under replies can blur the wallpaper alone.
-            modifier = Modifier.hazeSource(hazeState, key = CHAT_WALLPAPER_HAZE_KEY),
-        )
+        // Painted, not marked: LiquidGlassTheme records it once and every glass above refracts it.
+        AssistantBackground(setting = setting)
         Scaffold(
             // The title bar is drawn inside the content instead (see the overlay below): Scaffold
             // places its content over the top bar, and the conversation has to scroll UNDER the
@@ -751,7 +739,7 @@ private fun ChatPageContent(
                         .onSizeChanged { topBarHeightPx = it.height },
                 ) {
                     if (setting.displaySetting.cleanLayout) {
-                        CleanTopBarPanel(settings = setting, hazeState = hazeState) {
+                        CleanTopBarPanel(settings = setting) {
                             CleanTopBar(
                                 settings = setting,
                                 conversation = conversation,
@@ -883,7 +871,6 @@ private fun TopBar(
     conversation: Conversation,
     turnFooters: Map<String, TurnFooter>,
     drawerState: DrawerState,
-    hazeState: HazeState,
     bigScreen: Boolean,
     previewMode: Boolean,
     onClickMenu: () -> Unit,
@@ -924,9 +911,9 @@ private fun TopBar(
                     assistant.useGradientBackground,
                 ),
             )
-            // API 31+: a frosted pill, the same full rounding as the glass buttons beside it.
-            // Older devices keep the flat 0.86 plate.
-            val titleFrost = frostedPlateSpec(titleOnPhoto, Build.VERSION.SDK_INT)
+            // A glass pill, the same full rounding as the glass buttons beside it; the flat 0.86
+            // plate stays for the no-photo case.
+            val titleFrost = glassPlateSpec(titleOnPhoto)
             val titleShape = if (titleFrost != null) RoundedCornerShape(percent = 50) else RoundedCornerShape(12.dp)
             Surface(
                 onClick = {
@@ -937,7 +924,7 @@ private fun TopBar(
                     }
                 },
                 modifier = if (titleFrost != null) {
-                    Modifier.frostedPlate(hazeState, titleShape, titleFrost)
+                    Modifier.glassPlate(titleShape, titleFrost)
                 } else {
                     Modifier
                 },
@@ -991,7 +978,6 @@ private fun TopBar(
                 onClick = {
                     onClickMenu()
                 },
-                hazeState = hazeState,
             ) {
                 Icon(if (previewMode) HugeIcons.Cancel01 else HugeIcons.LeftToRightListBullet, stringResource(R.string.accessibility_chat_options))
             }
@@ -1000,7 +986,6 @@ private fun TopBar(
                 onClick = {
                     onNewChat()
                 },
-                hazeState = hazeState,
             ) {
                 Icon(HugeIcons.MessageAdd01, stringResource(R.string.chat_page_new_message))
             }
@@ -1015,20 +1000,15 @@ private fun TopBar(
 @Composable
 private fun GlassTopBarButton(
     onClick: () -> Unit,
-    hazeState: HazeState,
     content: @Composable () -> Unit,
 ) {
-    val glassStyle = zovexGlassStyle(CircleShape, blurRadius = 12.dp, depth = 0.4f)
     Surface(
         onClick = onClick,
         modifier = Modifier
             .padding(horizontal = 4.dp)
             .size(40.dp)
             .clip(CircleShape)
-            .hazeGlass(
-                input = HazeInput.Sources(hazeState),
-                style = glassStyle,
-            ),
+            .glassPlate(CircleShape, GlassPlateSpec(tintAlpha = GLASS_PLATE_TINT_ALPHA)),
         shape = CircleShape,
         color = Color.Transparent,
         tonalElevation = 0.dp,

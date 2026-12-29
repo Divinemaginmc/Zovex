@@ -77,7 +77,6 @@ import kotlinx.serialization.json.jsonPrimitive
 import com.divinemaginmc.ai.core.MessageRole
 import com.divinemaginmc.ai.provider.Model
 import com.divinemaginmc.ai.ui.ToolApprovalState
-import dev.chrisbanes.haze.HazeState
 import com.divinemaginmc.ai.ui.UIMessage
 import com.divinemaginmc.ai.ui.UIMessageAnnotation
 import com.divinemaginmc.ai.ui.UIMessagePart
@@ -153,7 +152,6 @@ fun ChatMessage(
     onRerunTool: (suspend (toolCallId: String) -> com.divinemaginmc.zovex.service.ChatService.RerunToolResult)? = null,
     turnFooter: TurnFooter? = null,
     // Chat page haze state; the usage line blurs the wallpaper source under its pill.
-    hazeState: HazeState? = null,
 ) {
     // node.selectIndex can be stale (e.g. after a branch/message was removed) or the
     // node can be empty; degrade to the last message, or render nothing, instead of
@@ -263,7 +261,6 @@ fun ChatMessage(
                     onTranslate = onTranslate,
                     onClearTranslation = onClearTranslation,
                     photoShown = photoShown,
-                    hazeState = hazeState,
                 )
             }
         }
@@ -278,7 +275,6 @@ fun ChatMessage(
                 message = message,
                 turnFooter = turnFooter,
                 photoShown = photoShown,
-                hazeState = hazeState,
             )
         }
 

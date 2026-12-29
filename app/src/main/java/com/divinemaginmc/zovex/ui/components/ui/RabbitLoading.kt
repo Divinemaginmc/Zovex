@@ -19,7 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import dev.chrisbanes.haze.HazeState
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.data.datastore.LoadingIndicatorStyle
 import com.divinemaginmc.zovex.data.datastore.effectiveLoadingIndicatorStyle
@@ -64,7 +63,6 @@ fun RabbitLoadingIndicator(modifier: Modifier = Modifier) {
 fun ChatLoadingIndicator(
     processingStatus: String?,
     photoShown: Boolean = false,
-    hazeState: HazeState? = null,
 ) {
     when (LocalSettings.current.displaySetting.effectiveLoadingIndicatorStyle) {
         LoadingIndicatorStyle.SHIMMER -> ShimmerThinkingLabel(
@@ -82,7 +80,6 @@ fun ChatLoadingIndicator(
                 // fallback), only padded so it does not touch the plate's edge.
                 WallpaperContrastPlate(
                     photoShown = true,
-                    hazeState = hazeState,
                     frostTintAlpha = THINKING_PLATE_FROST_TINT_ALPHA,
                     frostBlur = THINKING_PLATE_FROST_BLUR,
                     flatAlpha = THINKING_PLATE_FLAT_ALPHA,

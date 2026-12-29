@@ -37,7 +37,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.delay
 import kotlinx.datetime.toJavaLocalDateTime
 import com.divinemaginmc.ai.core.MessageRole
@@ -61,9 +60,9 @@ import com.divinemaginmc.hugeicons.stroke.VolumeHigh
 import com.divinemaginmc.hugeicons.stroke.WebDesign01
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.data.model.MessageNode
-import com.divinemaginmc.zovex.ui.components.ui.FrostedPlateSpec
+import com.divinemaginmc.zovex.ui.components.ui.GlassPlateSpec
 import com.divinemaginmc.zovex.ui.components.ui.ZovexConfirmDialog
-import com.divinemaginmc.zovex.ui.components.ui.frostedPlate
+import com.divinemaginmc.zovex.ui.components.ui.glassPlate
 import com.divinemaginmc.zovex.ui.context.LocalSettings
 import com.divinemaginmc.zovex.ui.context.LocalTTSState
 import com.divinemaginmc.zovex.utils.copyMessageToClipboard
@@ -83,7 +82,6 @@ fun ColumnScope.ChatMessageActionButtons(
     onTranslate: ((UIMessage, Locale) -> Unit)? = null,
     onClearTranslation: (UIMessage) -> Unit = {},
     photoShown: Boolean = false,
-    hazeState: HazeState? = null,
 ) {
     val context = LocalContext.current
     val settings = LocalSettings.current
@@ -99,17 +97,15 @@ fun ColumnScope.ChatMessageActionButtons(
     }
 
     // Over a photo wallpaper the row sits on the usage line's plate, in onSurface ink.
-    val style = messageActionsStyle(photoShown, sdkInt = Build.VERSION.SDK_INT, hasHazeState = hazeState != null)
+    val style = messageActionsStyle(photoShown)
     val ink = if (style.onSurfaceInk) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
     val plateShape = RoundedCornerShape(16.dp)
     val frost = style.frost
     val plateAlpha = style.plateAlpha
     val plateModifier = when {
-        frost != null && hazeState != null -> Modifier.frostedPlate(
-            hazeState = hazeState,
+        frost != null -> Modifier.glassPlate(
             shape = plateShape,
-            spec = FrostedPlateSpec(tintAlpha = frost.tintAlpha, blurRadiusDp = frost.blurRadiusDp),
-            selection = WallpaperOnlySelection,
+            spec = GlassPlateSpec(tintAlpha = frost.tintAlpha),
         )
 
         plateAlpha != null -> Modifier

@@ -1,28 +1,31 @@
 package com.divinemaginmc.zovex.ui.pages.chat
 
-import com.divinemaginmc.zovex.ui.components.ui.FrostedPlateSpec
-import com.divinemaginmc.zovex.ui.components.ui.frostedPlateSpec
+import com.divinemaginmc.zovex.ui.components.ui.GlassPlateSpec
+import com.divinemaginmc.zovex.ui.components.ui.glassPlateSpec
 
 /*
- * 抽屉里的磨砂卡片（顶部身份/搜索卡、底部助手卡、备份提醒）。
+ * 抽屉里的玻璃卡片（顶部身份/搜索卡、底部助手卡、备份提醒）。
  *
- * 抽屉面板本身已经是一整块磨砂（HazeBlurStyle.Material3，surface 底色、几乎不叠色），
- * 卡片若再按全局的 FROSTED_PLATE_TINT_ALPHA (0.70) 叠一层 surfaceContainerHigh，
- * 浅色下发白、深色下发黑，看起来像两块实心色块。抽屉里改用更淡的 surface 叠色，
- * 让卡片和面板融在一起，主要靠一圈细描边区分层次。全局常量不动，标题胶囊等其它磨砂不受影响。
+ * The drawer panel is now one Liquid Glass surface, and these cards are glass inside it. The tint
+ * stays lighter than the global plate (see [glassPlateSpec]) so a card does not read as a solid
+ * block sitting on the panel: the material does the separating, the hairline outline finishes it.
+ * The global constant is untouched, so the title pill and the usage lines keep their own value.
  */
 
 /** 深色主题下抽屉卡片的叠色透明度。 */
-internal const val DRAWER_FROST_TINT_ALPHA_DARK = 0.40f
+internal const val DRAWER_GLASS_TINT_ALPHA_DARK = 0.18f
 
 /** 浅色主题下抽屉卡片的叠色透明度。 */
-internal const val DRAWER_FROST_TINT_ALPHA_LIGHT = 0.45f
+internal const val DRAWER_GLASS_TINT_ALPHA_LIGHT = 0.22f
 
-/** 磨砂卡片描边（outlineVariant）的透明度。 */
-internal const val DRAWER_FROST_OUTLINE_ALPHA = 0.5f
+/** The drawer panel itself: one chrome-glass sheet behind the cards. */
+internal const val DRAWER_PANEL_TINT_ALPHA = 0.22f
 
-/** 抽屉卡片的磨砂参数：判定规则与 [frostedPlateSpec] 相同，只是叠色更淡；不磨砂时为 null。 */
-internal fun drawerFrostedPlateSpec(photoShown: Boolean, sdkInt: Int, darkTheme: Boolean): FrostedPlateSpec? =
-    frostedPlateSpec(photoShown = photoShown, sdkInt = sdkInt)?.copy(
-        tintAlpha = if (darkTheme) DRAWER_FROST_TINT_ALPHA_DARK else DRAWER_FROST_TINT_ALPHA_LIGHT,
+/** 玻璃卡片描边（outlineVariant）的透明度。 */
+internal const val DRAWER_GLASS_OUTLINE_ALPHA = 0.5f
+
+/** 抽屉卡片的玻璃参数：判定规则与 [glassPlateSpec] 相同，只是叠色更淡；不铺玻璃时为 null。 */
+internal fun drawerGlassPlateSpec(photoShown: Boolean, darkTheme: Boolean): GlassPlateSpec? =
+    glassPlateSpec(photoShown = photoShown)?.copy(
+        tintAlpha = if (darkTheme) DRAWER_GLASS_TINT_ALPHA_DARK else DRAWER_GLASS_TINT_ALPHA_LIGHT,
     )

@@ -84,8 +84,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastCoerceAtLeast
 import androidx.compose.ui.zIndex
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -122,7 +120,6 @@ fun ChatList(
     processingStatus: String? = null,
     previewMode: Boolean,
     settings: Settings,
-    hazeState: HazeState,
     errors: List<ChatError> = emptyList(),
     onDismissError: (Uuid) -> Unit = {},
     onClearAllErrors: () -> Unit = {},
@@ -154,7 +151,6 @@ fun ChatList(
                 innerPadding = innerPadding,
                 conversation = conversation,
                 settings = settings,
-                hazeState = hazeState,
                 onJumpToMessage = onJumpToMessage,
                 animatedVisibilityScope = this@AnimatedContent,
             )
@@ -166,7 +162,6 @@ fun ChatList(
                 loading = loading,
                 processingStatus = processingStatus,
                 settings = settings,
-                hazeState = hazeState,
                 errors = errors,
                 onDismissError = onDismissError,
                 onClearAllErrors = onClearAllErrors,
@@ -198,7 +193,6 @@ private fun ChatListNormal(
     loading: Boolean,
     processingStatus: String? = null,
     settings: Settings,
-    hazeState: HazeState,
     errors: List<ChatError>,
     onDismissError: (Uuid) -> Unit,
     onClearAllErrors: () -> Unit,
@@ -339,7 +333,6 @@ private fun ChatListNormal(
                     modifier = Modifier
                         .fillMaxSize()
                         .bounceOverscroll(state, enabled = bounceEnabled)
-                        .hazeSource(state = hazeState),
                 ) {
             items(
                 items = displayGroups,
@@ -363,7 +356,6 @@ private fun ChatListNormal(
                             node = node,
                             displayMessage = group.displayMessage,
                             turnFooter = turnFooters[group.displayMessage.id.toString()],
-                            hazeState = hazeState,
                             model = node.currentMessage.modelId?.let(modelById::get),
                             assistant = assistant,
                             loading = loading && node.id == lastMessageNodeId,
@@ -433,8 +425,7 @@ private fun ChatListNormal(
                     ChatLoadingIndicator(
                         processingStatus = processingStatus,
                         photoShown = photoShown,
-                        hazeState = hazeState,
-                    )
+                            )
                 }
             }
 
@@ -636,7 +627,6 @@ private fun ChatListPreview(
     innerPadding: PaddingValues,
     conversation: Conversation,
     settings: Settings,
-    hazeState: HazeState,
     animatedVisibilityScope: AnimatedVisibilityScope,
     onJumpToMessage: (Int) -> Unit
 ) {
@@ -658,8 +648,7 @@ private fun ChatListPreview(
     Column(
         modifier = Modifier
             .padding(top = innerPadding.calculateTopPadding())
-            .fillMaxSize()
-            .hazeSource(state = hazeState),
+            .fillMaxSize(),
     ) {
         // 搜索框
         OutlinedTextField(

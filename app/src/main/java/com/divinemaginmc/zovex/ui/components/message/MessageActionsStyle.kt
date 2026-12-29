@@ -6,8 +6,7 @@ package com.divinemaginmc.zovex.ui.components.message
  * branch is unit-tested.
  *
  * Over a photo wallpaper it gets the same plate as the per-turn usage line ([usageLineStyle]):
- * a frosted pill on API 31+ with the page's haze state, otherwise the flat title plate, and
- * neutral onSurface ink. Off a photo nothing changes.
+ * a Liquid Glass pill, and neutral onSurface ink. Off a photo nothing changes.
  */
 
 /**
@@ -30,9 +29,9 @@ internal val DEFAULT_MESSAGE_ACTIONS_STYLE = MessageActionsStyle(onSurfaceInk = 
 /** Icons over a plate: a touch stronger than the usage text, they are thin strokes. */
 internal const val MESSAGE_ACTIONS_PLATED_ICON_ALPHA = 0.9f
 
-internal fun messageActionsStyle(photoShown: Boolean, sdkInt: Int, hasHazeState: Boolean): MessageActionsStyle {
+internal fun messageActionsStyle(photoShown: Boolean): MessageActionsStyle {
     if (!photoShown) return DEFAULT_MESSAGE_ACTIONS_STYLE
-    val usage = usageLineStyle(photoShown = true, sdkInt = sdkInt, hasHazeState = hasHazeState)
+    val usage = usageLineStyle(photoShown = true)
     return MessageActionsStyle(
         onSurfaceInk = true,
         iconAlpha = MESSAGE_ACTIONS_PLATED_ICON_ALPHA,

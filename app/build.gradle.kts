@@ -24,6 +24,9 @@ val skipLintVital = providers.gradleProperty("skipLintVital").isPresent
 android {
     namespace = "com.divinemaginmc.zovex"
     compileSdk = 37
+    // LiquidGlass 1.0 is published against 37.1, and its AAR metadata refuses to link against
+    // anything older (checkDebugAarMetadata stops the build).
+    compileSdkMinor = 1
 
     defaultConfig {
         applicationId = "com.divinemaginmc.zovex"
@@ -250,12 +253,8 @@ dependencies {
     // https://github.com/drewnoakes/metadata-extractor
     implementation(libs.metadata.extractor)
 
-    // Haze (background blur and glass)
-    implementation(libs.haze)
-    implementation(libs.haze.blur)
-    implementation(libs.haze.blur.material3)
-    implementation(libs.haze.glass)
-    implementation(libs.haze.glass.material3)
+    // Liquid Glass (iOS 26/27 material: refraction, rim lighting, the lot). Replaces haze.
+    implementation(libs.liquidglass)
 
     // koin
     implementation(platform(libs.koin.bom))

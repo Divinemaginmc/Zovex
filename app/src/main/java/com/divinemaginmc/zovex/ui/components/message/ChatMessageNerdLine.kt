@@ -19,16 +19,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import dev.chrisbanes.haze.HazeInput
-import dev.chrisbanes.haze.HazeSourceSelection
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.blur.HazeBlurStyle
-import dev.chrisbanes.haze.blur.HazeColorEffect
-import dev.chrisbanes.haze.blur.hazeBlur
 import com.divinemaginmc.ai.ui.UIMessage
 import com.divinemaginmc.zovex.data.usage.TurnFooter
 import com.divinemaginmc.zovex.ui.context.LocalSettings
-import com.divinemaginmc.zovex.ui.pages.chat.CHAT_WALLPAPER_HAZE_KEY
+import com.divinemaginmc.zovex.ui.components.ui.GlassPlateSpec
+import com.divinemaginmc.zovex.ui.components.ui.glassPlate
 
 /**
  * 显示消息的技术统计信息（如 token 使用量）。
@@ -46,15 +41,14 @@ fun ChatMessageNerdLine(
     turnFooter: TurnFooter? = null,
     modifier: Modifier = Modifier,
     photoShown: Boolean = false,
-    hazeState: HazeState? = null,
 ) {
     val settings = LocalSettings.current.displaySetting
     // A user message has no turn footer; when the ledger has nothing to say and the turn is not
     // running there is simply nothing to draw.
     if (!settings.showTokenUsage || turnFooter == null) return
 
-    // Frosted only where Haze blurs for real (API 31+) and the page gave us its haze state.
-    val style = usageLineStyle(photoShown, sdkInt = Build.VERSION.SDK_INT, hasHazeState = hazeState != null)
+    // Glass over a photo; the flat plate otherwise.
+    val style = usageLineStyle(photoShown)
     val ink = when (style.ink) {
         UsageLineInk.ON_SURFACE -> MaterialTheme.colorScheme.onSurface
         UsageLineInk.SECONDARY -> MaterialTheme.colorScheme.secondary
@@ -65,24 +59,13 @@ fun ChatMessageNerdLine(
         CompositionLocalProvider(LocalContentColor provides color) {
             val plateAlpha = style.plateAlpha
             val frost = style.frost
-            if (frost != null && hazeState != null) {
+            if (frost != null) {
                 val shape = RoundedCornerShape(12.dp)
-                val backdrop = MaterialTheme.colorScheme.background
-                val tint = MaterialTheme.colorScheme.surface.copy(alpha = frost.tintAlpha)
-                val blurStyle = remember(backdrop, tint, frost.blurRadiusDp) {
-                    HazeBlurStyle {
-                        backgroundColor(backdrop)
-                        blurRadius(frost.blurRadiusDp.dp)
-                        colorEffects(listOf(HazeColorEffect.tint(tint)))
-                    }
-                }
                 Box(
-                    modifier = Modifier
-                        .clip(shape)
-                        .hazeBlur(
-                            input = HazeInput.Sources(hazeState, selection = WallpaperOnlySelection),
-                            style = blurStyle,
-                        ),
+                    modifier = Modifier.glassPlate(
+                        shape = shape,
+                        spec = GlassPlateSpec(tintAlpha = frost.tintAlpha),
+                    ),
                 ) {
                     TurnUsageLine(
                         footer = turnFooter,
@@ -105,14 +88,6 @@ fun ChatMessageNerdLine(
         }
     }
 }
-
-/**
- * Only the wallpaper source. The message list is a source of the same state and an ancestor of
- * this line; selecting it would blur other messages and feed the effect into itself.
- * Kept as one instance so [HazeInput.Sources] stays equal across recompositions.
- */
-internal val WallpaperOnlySelection: HazeSourceSelection =
-    HazeSourceSelection.All.where { it.key == CHAT_WALLPAPER_HAZE_KEY }
 
 // Generation cost is often a tiny fraction of a cent, so a fixed decimal count would show
 // "$0.0000". Render up to 6 decimals and trim trailing zeros (e.g. "$0.0123", "$0.000045").

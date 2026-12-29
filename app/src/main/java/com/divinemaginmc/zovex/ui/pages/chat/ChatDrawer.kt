@@ -102,7 +102,9 @@ import com.divinemaginmc.zovex.ui.components.ui.Tooltip
 import com.divinemaginmc.zovex.ui.components.ui.AssistantAvatar
 import com.divinemaginmc.zovex.ui.components.ui.UIAvatar
 import com.divinemaginmc.zovex.ui.components.ui.UpdateCard
-import com.divinemaginmc.zovex.ui.components.ui.frostedPlate
+import com.divinemaginmc.zovex.ui.components.ui.GlassPlateSpec
+import com.divinemaginmc.zovex.ui.components.ui.glassChrome
+import com.divinemaginmc.zovex.ui.components.ui.glassPlate
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
@@ -114,11 +116,6 @@ import androidx.compose.ui.unit.Dp
 import com.divinemaginmc.zovex.ui.context.LocalToaster
 import com.divinemaginmc.zovex.ui.context.Navigator
 import com.dokar.sonner.ToastType
-import dev.chrisbanes.haze.HazeInput
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.blur.HazeBlurStyle
-import dev.chrisbanes.haze.blur.hazeBlur
-import dev.chrisbanes.haze.blur.material3.Material3
 import com.divinemaginmc.zovex.ui.hooks.EditStateContent
 import com.divinemaginmc.zovex.ui.hooks.readBooleanPreference
 import com.divinemaginmc.zovex.ui.hooks.rememberIsPlayStoreVersion
@@ -135,7 +132,6 @@ fun ChatDrawerContent(
     vm: ChatVM,
     settings: Settings,
     current: Conversation,
-    hazeState: HazeState,
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -261,14 +257,11 @@ fun ChatDrawerContent(
 
     // 整块抽屉做成磨砂：面板半透明，背后的聊天页被均匀虚化；上下的通透玻璃卡片与它拉开层次。
     val drawerShape = RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp)
-    val drawerBlurStyle = HazeBlurStyle.Material3 {
-        blurRadius(24.dp)
-    }
     // 聊天页显示照片壁纸时（API 31+），抽屉里的卡片改成磨砂：模糊背后的页面再叠一层半透明色，
     // 不再是不透明白块。没有壁纸或系统不支持模糊时保持原样。
     val drawerAssistant = settings.getCurrentAssistant()
     // 叠色比全局磨砂更淡（见 DrawerFrost.kt），卡片与面板融为一体，靠细描边区分。
-    val drawerFrost = drawerFrostedPlateSpec(
+    val drawerFrost = drawerGlassPlateSpec(
         photoShown = chatPhotoShown(
             effectiveBackground(
                 darkTheme = LocalDarkMode.current,
@@ -279,11 +272,10 @@ fun ChatDrawerContent(
             ),
             drawerAssistant.useGradientBackground,
         ),
-        sdkInt = Build.VERSION.SDK_INT,
         darkTheme = LocalDarkMode.current,
     )
     val drawerFrostBorder = if (drawerFrost != null) {
-        BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = DRAWER_FROST_OUTLINE_ALPHA))
+        BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = DRAWER_GLASS_OUTLINE_ALPHA))
     } else {
         null
     }
@@ -304,7 +296,7 @@ fun ChatDrawerContent(
             settings = settings,
             onClick = { navController.navigate(Screen.Backup) },
             modifier = if (drawerFrost != null) {
-                Modifier.frostedPlate(hazeState, MaterialTheme.shapes.medium, drawerFrost)
+                Modifier.glassPlate(MaterialTheme.shapes.medium, drawerFrost)
             } else {
                 Modifier
             },
@@ -413,18 +405,17 @@ fun ChatDrawerContent(
             ) {
                 drawerBanners()
 
-                // 上方功能区：一块 M3 填充卡片（阴影视作悬浮）。这里刻意不用 hazeGlass——两张固定
-                // 卡片下方没有可折射的内容（对话列表为它们留了上下 padding），空背板会让玻璃把
-                // 自己的边缘渲染成一圈灰边，卡片中心与边缘出现明显色差，所以直接换成纯色卡片。
-                // Over a photo (API 31+) the card is frosted instead. No shadow then: it would show
-                // through the translucent tint as a grey rim.
+                // 上方功能区：一块 M3 填充卡片（阴影视作悬浮）。Liquid Glass 只在有照片壁纸时铺：
+                // 纯色背板下玻璃没有可折射的东西，反而把自身边缘渲染成一圈灰边。
+                // Over a photo the card is glass instead. No shadow then: it would show through the
+                // translucent material as a grey rim.
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
                         .then(
                             if (drawerFrost != null) {
-                                Modifier.frostedPlate(
-                                    hazeState, topBarShape, drawerFrost,
+                                Modifier.glassPlate(
+                                    topBarShape, drawerFrost,
                                     tint = MaterialTheme.colorScheme.surface,
                                 )
                             } else {
@@ -451,10 +442,7 @@ fun ChatDrawerContent(
         modifier = Modifier
             .width(300.dp)
             .clip(drawerShape)
-            .hazeBlur(
-                input = HazeInput.Sources(hazeState),
-                style = drawerBlurStyle,
-            ),
+            .glassChrome(drawerShape, GlassPlateSpec(tintAlpha = DRAWER_PANEL_TINT_ALPHA)),
         drawerShape = drawerShape,
         drawerContainerColor = Color.Transparent,
         drawerContentColor = MaterialTheme.colorScheme.onSurface,
@@ -697,8 +685,8 @@ fun ChatDrawerContent(
                             .fillMaxWidth()
                             .then(
                                 if (drawerFrost != null) {
-                                    Modifier.frostedPlate(
-                                        hazeState, bottomBarShape, drawerFrost,
+                                    Modifier.glassPlate(
+                                        bottomBarShape, drawerFrost,
                                         tint = MaterialTheme.colorScheme.surface,
                                     )
                                 } else {

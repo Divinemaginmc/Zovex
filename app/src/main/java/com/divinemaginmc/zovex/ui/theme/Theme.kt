@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+import com.wexpa.liquidglass.LiquidGlassTheme
 import kotlinx.serialization.Serializable
 import com.divinemaginmc.zovex.ui.hooks.rememberAmoledDarkMode
 import com.divinemaginmc.zovex.ui.hooks.rememberCurrentColorMode
@@ -96,12 +97,26 @@ fun ZovexTheme(
         LocalDensity provides appDensity,
         LocalBaseFontScale provides baseFontScale,
     ) {
-        MaterialExpressiveTheme(
-            colorScheme = colorSchemeConverted,
-            typography = typography,
-            content = content,
-            motionScheme = MotionScheme.expressive()
-        )
+        // Liquid Glass is the app's material now: this records the screen once per frame and every
+        // `Modifier.glassEffect` below refracts it. It has to sit *outside* MaterialTheme, at the
+        // root, or a panel would sample the frame it is drawing itself into.
+        //
+        // `background` is not decoration — it is what the shader assumes shows through wherever the
+        // app painted nothing (the window, the navigation bar scrim). It must be the opaque colour
+        // actually behind the content, hence the AMOLED-aware scheme background rather than a guess.
+        // `dark` follows the app's appearance (ColorMode), not the phone's night mode, so a light
+        // app on a dark phone still gets light glass.
+        LiquidGlassTheme(
+            dark = darkTheme,
+            background = colorSchemeConverted.background,
+        ) {
+            MaterialExpressiveTheme(
+                colorScheme = colorSchemeConverted,
+                typography = typography,
+                content = content,
+                motionScheme = MotionScheme.expressive()
+            )
+        }
     }
 }
 

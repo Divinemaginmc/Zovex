@@ -31,9 +31,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dokar.sonner.ToastType
-import dev.chrisbanes.haze.HazeInput
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.glass.hazeGlass
 import kotlinx.coroutines.launch
 import com.divinemaginmc.hugeicons.HugeIcons
 import com.divinemaginmc.hugeicons.stroke.Cancel01
@@ -46,9 +43,10 @@ import com.divinemaginmc.zovex.data.datastore.resolveChatModel
 import com.divinemaginmc.zovex.data.model.Conversation
 import com.divinemaginmc.zovex.data.usage.TurnFooter
 import com.divinemaginmc.zovex.ui.components.ui.cleanHeaderShape
+import com.divinemaginmc.zovex.ui.components.ui.GlassPlateSpec
 import com.divinemaginmc.zovex.ui.components.ui.cleanPanelFill
+import com.divinemaginmc.zovex.ui.components.ui.glassChrome
 import com.divinemaginmc.zovex.ui.components.ui.cleanPanelOutline
-import com.divinemaginmc.zovex.ui.components.ui.zovexGlassStyle
 import com.divinemaginmc.zovex.ui.context.LocalToaster
 import com.divinemaginmc.zovex.ui.theme.LocalDarkMode
 import org.koin.androidx.compose.koinViewModel
@@ -189,7 +187,6 @@ internal fun CleanTopBar(
 @Composable
 internal fun CleanTopBarPanel(
     settings: Settings,
-    hazeState: HazeState,
     content: @Composable () -> Unit,
 ) {
     val darkTheme = LocalDarkMode.current
@@ -202,15 +199,9 @@ internal fun CleanTopBarPanel(
             .clip(shape)
             .then(
                 if (glass) {
-                    Modifier.hazeGlass(
-                        input = HazeInput.Sources(hazeState),
-                        style = zovexGlassStyle(
-                            shape,
-                            blurRadius = 12.dp,
-                            depth = 0.4f,
-                            tintStrength = opacity,
-                        ),
-                    )
+                    // The opacity slider now drives the tint; the material's own optics do the
+                    // rest. (It used to scale the Haze recipe, which is what made 0% look dead.)
+                    Modifier.glassChrome(shape, GlassPlateSpec(tintAlpha = opacity))
                 } else {
                     Modifier
                 }
