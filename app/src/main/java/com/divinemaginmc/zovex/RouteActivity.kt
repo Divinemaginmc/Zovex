@@ -130,6 +130,8 @@ import com.divinemaginmc.zovex.ui.pages.setting.SettingSearchDetailPage
 import com.divinemaginmc.zovex.ui.pages.setting.SettingSearchPage
 import com.divinemaginmc.zovex.ui.pages.setting.SettingsSearchPage
 import com.divinemaginmc.zovex.ui.pages.setting.SettingSpeechPage
+import com.divinemaginmc.zovex.ui.pages.library.LibraryPage
+import com.divinemaginmc.zovex.ui.pages.projects.ProjectsPage
 import com.divinemaginmc.zovex.ui.pages.setting.SettingCategoryPage
 import com.divinemaginmc.zovex.ui.pages.setting.SettingsHubSectionId
 import com.divinemaginmc.zovex.ui.pages.setting.SettingSubAgentsPage
@@ -583,7 +585,15 @@ class RouteActivity : ComponentActivity() {
                                 com.divinemaginmc.zovex.workflow.ui.WorkflowDetailScreen(workflowId = key.id)
                             }
 
-                            entry<Screen.SettingScheduledJobs> {
+                                                        entry<Screen.Projects> {
+                                ProjectsPage()
+                            }
+
+                            entry<Screen.Library> {
+                                LibraryPage()
+                            }
+
+entry<Screen.SettingScheduledJobs> {
                                 com.divinemaginmc.zovex.ui.pages.setting.scheduledjobs.ScheduledJobsScreen()
                             }
 
@@ -872,6 +882,12 @@ sealed interface Screen : NavKey {
 
     @Serializable
     data object SettingWorkflows : Screen
+
+    @Serializable
+    data object Projects : Screen
+
+    @Serializable
+    data object Library : Screen
 
     @Serializable
     data class WorkflowDetail(val id: String) : Screen
