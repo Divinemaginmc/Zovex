@@ -1,0 +1,50 @@
+name: Update Zovex App Icon
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate-icons:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Generate and replace Android mipmap icons
+        run: |
+          if [ ! -f "zovex-icon.png" ]; then
+            echo "Error: Upload zovex-icon.png to the root of your repo first!"
+            exit 1
+          fi
+
+          sudo apt-get update && sudo apt-get install -y imagemagick
+
+          RES_DIR="app/src/main/res"
+
+          # Generate standard & round launcher icons for all densities
+          declare -A SIZES=(
+            ["mipmap-mdpi"]=48
+            ["mipmap-hdpi"]=72
+            ["mipmap-xhdpi"]=96
+            ["mipmap-xxhdpi"]=144
+            ["mipmap-xxxhdpi"]=192
+          )
+
+          for dir in "${!SIZES[@]}"; do
+            size=${SIZES[$dir]}
+            mkdir -p "$RES_DIR/$dir"
+            convert zovex-icon.png -resize "${size}x${size}" "$RES_DIR/$dir/ic_launcher.png"
+            convert zovex-icon.png -resize "${size}x${size}" "$RES_DIR/$dir/ic_launcher_round.png"
+          done
+
+          # Generate Adaptive Icon foreground (108dp scale -> 432x432 for xxxhdpi)
+          mkdir -p "$RES_DIR/mipmap-xxxhdpi"
+          convert zovex-icon.png -resize 288x288 -gravity center -background none -extent 432x432 "$RES_DIR/mipmap-xxxhdpi/ic_launcher_foreground.png"
+
+      - name: Commit generated icons
+        uses: EndBug/add-and-commit@v9
+        with:
+          message: "Update Zovex launcher icons"
