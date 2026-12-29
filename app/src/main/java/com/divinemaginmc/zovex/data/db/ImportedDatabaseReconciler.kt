@@ -20,7 +20,7 @@ import java.io.File
  *    "duplicate column name: custom_system_prompt" (issues #10, #11).
  * Either way the app crashes on the very first launch after the import.
  *
- * This step runs once, right after the restore writes `rikka_hub.db`, on the raw file before
+ * This step runs once, right after the restore writes `zovex.db`, on the raw file before
  * Room touches it:
  *  - It creates any of the fork-only tables that are missing, empty, with the exact schema
  *    Room expects (copied verbatim from app/schemas/.../31.json), so the file looks like a
@@ -50,7 +50,7 @@ import java.io.File
 object ImportedDatabaseReconciler {
 
     private const val TAG = "DbReconciler"
-    private const val DB_NAME = "rikka_hub"
+    private const val DB_NAME = "zovex"
 
     /**
      * Room's schema version and identity hash for [AppDatabase]. Both are copied verbatim
@@ -136,7 +136,7 @@ object ImportedDatabaseReconciler {
 
     /**
      * Testable core of [reconcile]: operate on the raw db file at [dbFile] directly, so a test
-     * can exercise it against a temp file instead of the app's live `rikka_hub` database.
+     * can exercise it against a temp file instead of the app's live `zovex` database.
      */
     internal fun reconcileDatabaseFile(dbFile: File) {
         if (!dbFile.exists()) {

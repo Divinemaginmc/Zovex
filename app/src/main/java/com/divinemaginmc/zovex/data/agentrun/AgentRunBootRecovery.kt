@@ -65,7 +65,7 @@ class AgentRunBootRecovery(
     }
 
     companion object {
-        const val CHANNEL_ID = "rikkahub_agent_run_recovery"
+        const val CHANNEL_ID = "zovex_agent_run_recovery"
 
         /** Fixed id so subsequent boots replace, not stack, the aggregate notification. */
         private const val AGGREGATE_NOTIF_ID = Int.MAX_VALUE - 101

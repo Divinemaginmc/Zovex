@@ -32,14 +32,14 @@ import java.security.MessageDigest
 
 /**
  * Pass 3 (Phase 18B-card): chat-side renderer for `UIMessagePart.Text` parts whose
- * metadata carries a `rikkahub.webview` block. Emitted by JS skills via
+ * metadata carries a `zovex.webview` block. Emitted by JS skills via
  * [com.divinemaginmc.zovex.skills.js.RunJsTool] when a skill returns a `webview` payload.
  *
  * The shape we look for, written by Phase 20-audit's `runJsTool` change:
  *
  * ```json
  * {
- *   "rikkahub.webview": {
+ *   "zovex.webview": {
  *     "url": "https://… or file://…",
  *     "iframe": true|false,
  *     "aspect_ratio": 1.6,
@@ -137,7 +137,7 @@ internal fun SkillWebviewCardOrNull(
 }
 
 /**
- * Cheap predicate for whether this part carries a usable `rikkahub.webview` metadata
+ * Cheap predicate for whether this part carries a usable `zovex.webview` metadata
  * block, without doing the full render. Shares [extractWebviewMeta] so it can never
  * disagree with what [SkillWebviewCardOrNull] actually renders - used by
  * [ChatMessageToolStep] to decide whether a `run_js` tool's nested output parts should
@@ -232,11 +232,11 @@ private data class WebviewMeta(
 
 /**
  * Pull a [WebviewMeta] out of the part's metadata. Returns null if the metadata is null,
- * doesn't have the `rikkahub.webview` key, or has a malformed `url`. Defensive parsing —
+ * doesn't have the `zovex.webview` key, or has a malformed `url`. Defensive parsing —
  * any unexpected shape falls back to null and the standard markdown renderer takes over.
  */
 private fun extractWebviewMeta(metadata: JsonObject?): WebviewMeta? {
-    val webview = metadata?.get("rikkahub.webview")?.jsonObject ?: return null
+    val webview = metadata?.get("zovex.webview")?.jsonObject ?: return null
     val url = webview["url"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() } ?: return null
     val iframe = webview["iframe"]?.jsonPrimitive?.booleanOrNull ?: true
     val source = webview["source"]?.jsonPrimitive?.contentOrNull

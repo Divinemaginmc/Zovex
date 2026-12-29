@@ -6,7 +6,7 @@ import android.provider.Settings
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import com.divinemaginmc.zovex.service.RikkaNotificationListenerService
+import com.divinemaginmc.zovex.service.ZovexNotificationListenerService
 
 /**
  * Bridge between the LLM tool factories and the live notification listener service.
@@ -17,7 +17,7 @@ object NotificationListenerHandle {
 
     /** True iff our component is listed in Settings.Secure.ENABLED_NOTIFICATION_LISTENERS. */
     fun isEnabledInSettings(ctx: Context): Boolean {
-        val expected = ComponentName(ctx, RikkaNotificationListenerService::class.java).flattenToString()
+        val expected = ComponentName(ctx, ZovexNotificationListenerService::class.java).flattenToString()
         val enabled = Settings.Secure.getString(
             ctx.contentResolver,
             "enabled_notification_listeners"
@@ -26,16 +26,16 @@ object NotificationListenerHandle {
     }
 
     /** True iff the service is currently bound by the OS. */
-    fun isBound(): Boolean = RikkaNotificationListenerService.instance != null
+    fun isBound(): Boolean = ZovexNotificationListenerService.instance != null
 
     /**
      * Run [block] with the bound listener. Returns the standard not-bound envelope when the
      * service is unbound (user disabled it, OS unbound it under memory pressure, etc.).
      */
     suspend fun withListener(
-        block: suspend (RikkaNotificationListenerService) -> JsonObject
+        block: suspend (ZovexNotificationListenerService) -> JsonObject
     ): JsonObject {
-        val svc = RikkaNotificationListenerService.instance ?: return notBoundEnvelope()
+        val svc = ZovexNotificationListenerService.instance ?: return notBoundEnvelope()
         return block(svc)
     }
 

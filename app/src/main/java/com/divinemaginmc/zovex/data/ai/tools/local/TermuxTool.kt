@@ -119,12 +119,12 @@ internal object TermuxIntegration {
         val result = runCommandCapture(
             ctx = ctx,
             executable = "$TERMUX_BIN_DIR/bash",
-            arguments = arrayOf("-c", "echo RIKKAHUB_OK"),
+            arguments = arrayOf("-c", "echo ZOVEX_OK"),
             workingDir = TERMUX_HOME_DIR,
             timeoutMs = timeoutMs,
         )
         return when (result) {
-            is CaptureResult.Success -> if (result.stdout.contains("RIKKAHUB_OK"))
+            is CaptureResult.Success -> if (result.stdout.contains("ZOVEX_OK"))
                 VerifyResult.Ok else VerifyResult.UnexpectedOutput(result.stdout)
             is CaptureResult.Timeout -> VerifyResult.AllowExternalAppsMissing
             is CaptureResult.Denied -> VerifyResult.NoPermission
@@ -246,7 +246,7 @@ internal suspend fun runCommandCapture(
             val keys = intent.extras?.keySet()?.joinToString(",")
             val bundle = intent.getBundleExtra(EXTRA_RESULT_BUNDLE)
             android.util.Log.i(
-                "RikkaTermux",
+                "ZovexTermux",
                 "broadcast: action=${intent.action} hasExtras=${intent.extras != null} extraKeys=[$keys] hasResultBundle=${bundle != null}",
             )
             if (bundle == null && intent.extras == null) return  // empty ack, wait for real fire
@@ -254,7 +254,7 @@ internal suspend fun runCommandCapture(
                 // Do NOT log stdout/stderr content: command output can carry secrets and
                 // lands in logcat in release builds. Log only non-sensitive metadata.
                 android.util.Log.i(
-                    "RikkaTermux",
+                    "ZovexTermux",
                     "result bundle keys=${bundle.keySet().joinToString(",")} exit=${bundle.getInt(RESULT_KEY_EXIT_CODE, -999)} err=${bundle.getInt(RESULT_KEY_ERR, -999)} errmsg='${bundle.getString(RESULT_KEY_ERRMSG, "<null>")}'",
                 )
             }

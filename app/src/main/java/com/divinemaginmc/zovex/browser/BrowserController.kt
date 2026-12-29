@@ -50,7 +50,7 @@ data class BrowserAiAction(
 
 /**
  * Singleton bridge between the LLM browser tools and the live WebView.
- * Mirrors the [com.divinemaginmc.zovex.service.RikkaAccessibilityService.instance] pattern: the
+ * Mirrors the [com.divinemaginmc.zovex.service.ZovexAccessibilityService.instance] pattern: the
  * Activity (or headless session host) publishes itself in on bind and clears on unbind.
  *
  * Pass 1 laid the foundation — the WeakReference, the recent-actions log, and the

@@ -21,7 +21,7 @@ import com.divinemaginmc.ai.ui.UIMessagePart
 import com.divinemaginmc.zovex.data.ai.AgentTurnTracker
 import com.divinemaginmc.zovex.data.ai.ScreenshotLedger
 import com.divinemaginmc.zovex.service.ActionLogEntry
-import com.divinemaginmc.zovex.service.RikkaAccessibilityService
+import com.divinemaginmc.zovex.service.ZovexAccessibilityService
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -100,7 +100,7 @@ fun takeScreenshotTool(context: Context): Tool = Tool(
             pruneOldCacheScreenshots(cacheDir)
             val res = svc.captureScreenshot(displayId)
             when (res) {
-                is RikkaAccessibilityService.ScreenshotOutcome.Failure -> {
+                is ZovexAccessibilityService.ScreenshotOutcome.Failure -> {
                     svc.appendLog(
                         ActionLogEntry(
                             type = "take_screenshot",
@@ -115,7 +115,7 @@ fun takeScreenshotTool(context: Context): Tool = Tool(
                     }
                 }
 
-                is RikkaAccessibilityService.ScreenshotOutcome.Success -> {
+                is ZovexAccessibilityService.ScreenshotOutcome.Success -> {
                     val ts = System.currentTimeMillis()
                     val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date(ts))
                     val displayName = "Screenshot_${timestamp}.png"

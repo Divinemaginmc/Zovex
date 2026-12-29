@@ -67,7 +67,7 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.glass.hazeGlass
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
-import com.divinemaginmc.zovex.ui.components.ui.rikkaGlassStyle
+import com.divinemaginmc.zovex.ui.components.ui.zovexGlassStyle
 import com.divinemaginmc.zovex.ui.components.ui.frostedPlate
 import com.divinemaginmc.zovex.ui.components.ui.frostedPlateSpec
 import com.divinemaginmc.zovex.ui.theme.LocalDarkMode
@@ -1025,7 +1025,7 @@ private fun GlassTopBarButton(
     hazeState: HazeState,
     content: @Composable () -> Unit,
 ) {
-    val glassStyle = rikkaGlassStyle(CircleShape, blurRadius = 12.dp, depth = 0.4f)
+    val glassStyle = zovexGlassStyle(CircleShape, blurRadius = 12.dp, depth = 0.4f)
     Surface(
         onClick = onClick,
         modifier = Modifier

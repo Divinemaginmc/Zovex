@@ -25,7 +25,7 @@ import com.divinemaginmc.zovex.ui.theme.LocalDarkMode
  * 4. Light/dark response follows the app theme ([LocalDarkMode]), not the system night mode.
  */
 @Composable
-fun rikkaGlassStyle(
+fun zovexGlassStyle(
     containerShape: RoundedCornerShape,
     blurRadius: Dp = 20.dp,
     depth: Float = 0.5f,

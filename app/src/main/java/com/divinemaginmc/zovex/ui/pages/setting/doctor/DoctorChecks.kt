@@ -573,7 +573,7 @@ class DoctorChecks(
             // The post-action screen state depends on getWindows() returning real data; a
             // service bound with a pre-update config (missing flagRetrieveInteractiveWindows)
             // reports bound=true but windows stays empty.
-            val windowsOk = bound && com.divinemaginmc.zovex.service.RikkaAccessibilityService.instance
+            val windowsOk = bound && com.divinemaginmc.zovex.service.ZovexAccessibilityService.instance
                 ?.let { runCatching { it.windows.isNotEmpty() }.getOrDefault(false) } == true
             add(
                 DoctorCheck(

@@ -119,7 +119,7 @@ fun runJsTool(
                         parts.add(UIMessagePart.Text(
                             text = parsed.text ?: "Open in a viewer",
                             metadata = buildJsonObject {
-                                put("rikkahub.webview", buildJsonObject {
+                                put("zovex.webview", buildJsonObject {
                                     put("url", resolvedUrl)
                                     put("iframe", parsed.webviewIframe)
                                     put("aspect_ratio", parsed.webviewAspectRatio.toDouble())

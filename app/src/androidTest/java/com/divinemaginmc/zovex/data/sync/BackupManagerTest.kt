@@ -71,7 +71,7 @@ class BackupManagerTest {
         }
         manager.stageRestore(archive, listOf(BackupItem.DATABASE))
         assertEquals("live", probe(liveDatabase))
-        val staged = File(context.noBackupFilesDir, "backup-restore/pending/payload/database/rikka_hub")
+        val staged = File(context.noBackupFilesDir, "backup-restore/pending/payload/database/zovex")
         assertTrue(staged.isFile)
         assertFalse(File(staged.path + "-wal").exists())
         assertFalse(File(staged.path + "-shm").exists())

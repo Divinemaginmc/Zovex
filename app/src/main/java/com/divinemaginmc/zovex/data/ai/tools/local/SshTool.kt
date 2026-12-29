@@ -154,7 +154,7 @@ internal fun shellSingleQuote(s: String): String =
  * call returns the PID instead of hanging.
  */
 internal fun wrapDetachedCommand(command: String): String =
-    "nohup sh -c ${shellSingleQuote(command)} >/dev/null 2>&1 </dev/null & echo \"rikkahub_bg_pid=\$!\""
+    "nohup sh -c ${shellSingleQuote(command)} >/dev/null 2>&1 </dev/null & echo \"zovex_bg_pid=\$!\""
 
 /**
  * Resolves [host] to an IPv4 address string. JSch's `Socket(addr, port)` does NOT implement
@@ -334,7 +334,7 @@ internal fun openSshSession(
     if (!auth.privateKey.isNullOrBlank()) {
         val keyBytes = auth.privateKey.toByteArray(Charsets.UTF_8)
         val passBytes = auth.passphrase?.toByteArray(Charsets.UTF_8)
-        jsch.addIdentity("rikkahub-ssh-key-${System.nanoTime()}", keyBytes, null, passBytes)
+        jsch.addIdentity("zovex-ssh-key-${System.nanoTime()}", keyBytes, null, passBytes)
     }
     // Force IPv4 resolution before handing the address to JSch. Solves the "ssh works in
     // Termux but times out in our app" Pixel-only failure: Android's DnsResolver returns

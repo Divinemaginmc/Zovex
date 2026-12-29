@@ -24,7 +24,7 @@ string	api.example.com, \\\n               cdn.example.com
 	\n\n
 attr	path.windows
 	 = 
-string	C:\\\\Users\\\\rikka
+string	C:\\\\Users\\\\zovex
 	\n
 attr	message.greeting
 	 = 

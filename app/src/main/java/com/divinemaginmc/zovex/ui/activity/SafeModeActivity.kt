@@ -56,7 +56,7 @@ import com.divinemaginmc.zovex.data.datastore.Settings
 import com.divinemaginmc.zovex.data.datastore.SettingsStore
 import com.divinemaginmc.zovex.data.datastore.getCurrentAssistant
 import com.divinemaginmc.zovex.ui.hooks.writeStringPreference
-import com.divinemaginmc.zovex.ui.theme.RikkahubTheme
+import com.divinemaginmc.zovex.ui.theme.ZovexTheme
 import com.divinemaginmc.zovex.RouteActivity
 import com.divinemaginmc.zovex.utils.CrashHandler
 import org.koin.android.ext.android.inject
@@ -72,7 +72,7 @@ class SafeModeActivity : ComponentActivity() {
         CrashHandler.clearCrashed(this)
         enableEdgeToEdge()
         setContent {
-            RikkahubTheme {
+            ZovexTheme {
                 val settings by settingsStore.settingsFlow.collectAsStateWithLifecycle()
                 var showAssistantPicker by remember { mutableStateOf(false) }
                 var crashDetailsExpanded by remember { mutableStateOf(false) }

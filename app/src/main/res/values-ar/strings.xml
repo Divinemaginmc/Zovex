@@ -635,7 +635,7 @@
   <string name="regenerate">إعادة التوليد</string>
   <string name="regenerate_confirm_message">هل أنت متأكد من إعادة توليد هذه الرسالة؟</string>
   <string name="render_with_webview">عرض باستخدام WebView</string>
-  <string name="rikkahub_provider_description">خدمة ذكاء اصطناعي مجانية رسمية، تستخدم أموال رعاية المستخدمين لتوفير بعض النماذج المجانية للمستخدمين الجدد كاحتياطي، لا يلزم مفتاح API. لها حدود معدل صارمة، إذا اشتريت مزوّدك الخاص، من فضلك استخدم مزوّدك الخاص قدر الإمكان.</string>
+  <string name="zovex_provider_description">خدمة ذكاء اصطناعي مجانية رسمية، تستخدم أموال رعاية المستخدمين لتوفير بعض النماذج المجانية للمستخدمين الجدد كاحتياطي، لا يلزم مفتاح API. لها حدود معدل صارمة، إذا اشتريت مزوّدك الخاص، من فضلك استخدم مزوّدك الخاص قدر الإمكان.</string>
   <string name="safe_mode_assistants">المساعدون</string>
   <string name="safe_mode_copy">نسخ</string>
   <string name="safe_mode_crash_report">تقرير التعطل</string>
@@ -868,7 +868,7 @@
   <string name="setting_page_search_title">خدمة البحث</string>
   <string name="setting_page_share">مشاركة</string>
   <string name="setting_page_share_desc">شارك هذا التطبيق مع الأصدقاء</string>
-  <string name="setting_page_share_text">Zovex Agent · Pure - مساعد ذكاء اصطناعي مفتوح المصدر لـ Android\n\nالمشروع: https://github.com/wuyhong715/rikkahub-agent-pure/releases/latest</string>
+  <string name="setting_page_share_text">Zovex Agent · Pure - مساعد ذكاء اصطناعي مفتوح المصدر لـ Android\n\nالمشروع: https://github.com/Divinemaginmc/Zovex/releases/latest</string>
   <string name="setting_page_theme_setting">إعدادات السمة</string>
   <string name="setting_page_tts_service">خدمة تحويل النص إلى كلام</string>
   <string name="setting_page_tts_service_desc">تكوين مزوّدي خدمة تحويل النص إلى كلام</string>

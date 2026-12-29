@@ -21,7 +21,7 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
-import com.divinemaginmc.zovex.ui.theme.RikkahubTheme
+import com.divinemaginmc.zovex.ui.theme.ZovexTheme
 import org.koin.android.ext.android.inject
 import java.io.File
 
@@ -120,7 +120,7 @@ class BrowserActivity : ComponentActivity() {
         })
 
         setContent {
-            RikkahubTheme {
+            ZovexTheme {
                 BrowserView(
                     onWebViewReady = { wv ->
                         // The Activity itself owns the WebView; stash it for back-press

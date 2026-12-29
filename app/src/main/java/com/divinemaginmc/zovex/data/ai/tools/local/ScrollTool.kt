@@ -21,7 +21,7 @@ import com.divinemaginmc.ai.ui.UIMessagePart
 import com.divinemaginmc.zovex.data.ai.AgentTurnTracker
 import com.divinemaginmc.zovex.data.ai.tools.ToolInvocationContext
 import com.divinemaginmc.zovex.service.ActionLogEntry
-import com.divinemaginmc.zovex.service.RikkaAccessibilityService
+import com.divinemaginmc.zovex.service.ZovexAccessibilityService
 
 private val ALLOWED_DIRECTIONS = setOf("up", "down", "left", "right")
 private const val SCROLL_GESTURE_MS = 300L
@@ -84,7 +84,7 @@ fun scrollTool(
     },
     execute = { input ->
         AgentTurnTracker.recordAutomationAction()
-        val wakeOk = com.divinemaginmc.zovex.service.RikkaAccessibilityService.instance
+        val wakeOk = com.divinemaginmc.zovex.service.ZovexAccessibilityService.instance
             ?.let { wakeScreenIfNeeded(it) } ?: true
         val direction = input.jsonObject["direction"]?.jsonPrimitive?.contentOrNull
         if (direction == null || direction !in ALLOWED_DIRECTIONS) {
@@ -168,7 +168,7 @@ fun scrollTool(
  * behave identically whichever way scroll() reaches them.
  */
 private suspend fun dispatchFallbackSwipe(
-    svc: RikkaAccessibilityService,
+    svc: ZovexAccessibilityService,
     root: AccessibilityNodeInfo,
     direction: String,
 ): Boolean {

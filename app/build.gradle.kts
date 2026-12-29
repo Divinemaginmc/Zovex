@@ -26,7 +26,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "excp.rikkahub"
+        applicationId = "com.divinemaginmc.zovex"
         minSdk = 26
         targetSdk = 37
         versionCode = 214
@@ -104,7 +104,7 @@ android {
         }
         // Shipping variant for Zovex Agent · Pure. Turns on the same
         // release-grade R8 + (AGP 9) optimized resource shrinking as `release`
-        // — the keep rules live in src/main/keepRules/rikkahub.keep — while
+        // — the keep rules live in src/main/keepRules/zovex.keep — while
         // staying on the ".debug" applicationId so devices already running the
         // debug-signed build upgrade in place. It is built unsigned on purpose:
         // p2.keystore never leaves the VPS, which re-signs this APK with the

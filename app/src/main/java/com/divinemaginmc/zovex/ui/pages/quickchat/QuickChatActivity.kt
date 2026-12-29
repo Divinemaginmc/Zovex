@@ -40,7 +40,7 @@ import com.divinemaginmc.zovex.ui.context.LocalSettings
 import com.divinemaginmc.zovex.ui.context.LocalToaster
 import com.divinemaginmc.zovex.ui.context.Navigator
 import com.divinemaginmc.zovex.ui.theme.LocalDarkMode
-import com.divinemaginmc.zovex.ui.theme.RikkahubTheme
+import com.divinemaginmc.zovex.ui.theme.ZovexTheme
 import okhttp3.OkHttpClient
 import org.koin.android.ext.android.inject
 import org.koin.compose.koinInject
@@ -129,7 +129,7 @@ class QuickChatActivity : ComponentActivity() {
         }
         readPanelExtras(intent)
         setContent {
-            RikkahubTheme {
+            ZovexTheme {
                 val settings by settingsStore.settingsFlow.collectAsStateWithLifecycle()
                 val toaster = rememberToasterState()
                 ConfigureImageLoader()

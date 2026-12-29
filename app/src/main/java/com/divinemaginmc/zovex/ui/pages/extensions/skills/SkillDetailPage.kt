@@ -73,7 +73,7 @@ import kotlinx.coroutines.launch
 import com.divinemaginmc.zovex.skills.SkillTestRunner
 import com.divinemaginmc.zovex.data.files.SkillMetadata
 import com.divinemaginmc.zovex.ui.components.nav.BackButton
-import com.divinemaginmc.zovex.ui.components.ui.RikkaConfirmDialog
+import com.divinemaginmc.zovex.ui.components.ui.ZovexConfirmDialog
 import com.divinemaginmc.zovex.ui.context.LocalToaster
 import com.divinemaginmc.zovex.ui.theme.CustomColors
 import com.divinemaginmc.zovex.utils.plus
@@ -179,7 +179,7 @@ fun SkillDetailPage(skillName: String) {
         )
     }
 
-    RikkaConfirmDialog(
+    ZovexConfirmDialog(
         show = deleteTarget != null,
         title = stringResource(R.string.skill_detail_page_delete_file),
         confirmText = stringResource(R.string.delete),

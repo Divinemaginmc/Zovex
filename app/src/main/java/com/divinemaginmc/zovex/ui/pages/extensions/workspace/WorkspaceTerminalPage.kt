@@ -59,7 +59,7 @@ import kotlinx.coroutines.flow.flowOf
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.ui.components.nav.BackButton
 import com.divinemaginmc.zovex.ui.theme.ColorMode
-import com.divinemaginmc.zovex.ui.theme.RikkahubTheme
+import com.divinemaginmc.zovex.ui.theme.ZovexTheme
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import org.koin.core.parameter.parametersOf
@@ -83,7 +83,7 @@ fun WorkspaceTerminalPage(id: String) {
         root?.let { sessionManager.ensureSession(it, shellCompatibilityMode) }
     }
 
-    RikkahubTheme(colorMode = ColorMode.DARK) {
+    ZovexTheme(colorMode = ColorMode.DARK) {
         Scaffold { innerPadding ->
             WorkspaceTerminalContent(
                 root = root,

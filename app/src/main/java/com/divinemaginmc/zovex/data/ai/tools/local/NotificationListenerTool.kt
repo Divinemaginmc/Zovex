@@ -17,7 +17,7 @@ import com.divinemaginmc.ai.ui.UIMessagePart
 import com.divinemaginmc.zovex.data.notifications.NotificationEntry
 import com.divinemaginmc.zovex.data.notifications.NotificationListenerPreferences
 import com.divinemaginmc.zovex.data.telegram.TelegramBotPreferences
-import com.divinemaginmc.zovex.service.RikkaNotificationListenerService
+import com.divinemaginmc.zovex.service.ZovexNotificationListenerService
 
 private fun NotificationEntry.toJson(): JsonObject = buildJsonObject {
     put("key", key)
@@ -218,22 +218,22 @@ fun notificationActionClickTool(): Tool = Tool(
         }
         val payload = NotificationListenerHandle.withListener { svc ->
             when (val res = svc.triggerAction(key, idx, title)) {
-                is RikkaNotificationListenerService.TriggerResult.Success -> buildJsonObject {
+                is ZovexNotificationListenerService.TriggerResult.Success -> buildJsonObject {
                     put("success", true)
                     put("action_used", res.actionTitle)
                 }
-                RikkaNotificationListenerService.TriggerResult.NotFound -> buildJsonObject {
+                ZovexNotificationListenerService.TriggerResult.NotFound -> buildJsonObject {
                     put("error", "not_found")
                 }
-                RikkaNotificationListenerService.TriggerResult.NoAction -> buildJsonObject {
+                ZovexNotificationListenerService.TriggerResult.NoAction -> buildJsonObject {
                     put("error", "no_action")
                 }
-                is RikkaNotificationListenerService.TriggerResult.RequiresInput -> buildJsonObject {
+                is ZovexNotificationListenerService.TriggerResult.RequiresInput -> buildJsonObject {
                     put("error", "requires_input")
                     put("action_title", res.actionTitle)
                     put("recovery", "This action takes user input (e.g. typing a reply). If the app launcher and screen automation tools are enabled, open the app with launch_app and drive the input UI with set_text + click_node; otherwise tell the user this notification needs manual input.")
                 }
-                is RikkaNotificationListenerService.TriggerResult.SendFailed -> buildJsonObject {
+                is ZovexNotificationListenerService.TriggerResult.SendFailed -> buildJsonObject {
                     put("error", "send_failed")
                     put("reason", res.reason)
                 }
@@ -289,25 +289,25 @@ fun notificationReplyTool(): Tool = Tool(
         }
         val payload = NotificationListenerHandle.withListener { svc ->
             when (val res = svc.triggerReplyAction(key, text)) {
-                is RikkaNotificationListenerService.TriggerResult.Success -> buildJsonObject {
+                is ZovexNotificationListenerService.TriggerResult.Success -> buildJsonObject {
                     put("success", true)
                     put("action_used", res.actionTitle)
                 }
-                RikkaNotificationListenerService.TriggerResult.NotFound -> buildJsonObject {
+                ZovexNotificationListenerService.TriggerResult.NotFound -> buildJsonObject {
                     put("error", "not_found")
                     put("recovery", "The notification is no longer in the status bar. Re-list active notifications.")
                 }
-                RikkaNotificationListenerService.TriggerResult.NoAction -> buildJsonObject {
+                ZovexNotificationListenerService.TriggerResult.NoAction -> buildJsonObject {
                     put("error", "no_action")
                     put("recovery", "This notification has no direct-reply action. If the app launcher and screen automation tools are enabled, open the app with launch_app and drive the input UI with set_text + click_node; otherwise tell the user this notification needs manual input.")
                 }
-                is RikkaNotificationListenerService.TriggerResult.RequiresInput -> buildJsonObject {
+                is ZovexNotificationListenerService.TriggerResult.RequiresInput -> buildJsonObject {
                     // triggerReplyAction never returns RequiresInput, but the sealed class
                     // demands exhaustiveness — treat it as a no-action fallback.
                     put("error", "no_action")
                     put("recovery", "If the app launcher and screen automation tools are enabled, open the app with launch_app and drive the input UI with set_text + click_node; otherwise tell the user this notification needs manual input.")
                 }
-                is RikkaNotificationListenerService.TriggerResult.SendFailed -> buildJsonObject {
+                is ZovexNotificationListenerService.TriggerResult.SendFailed -> buildJsonObject {
                     put("error", "send_failed")
                     put("reason", res.reason)
                 }
@@ -330,7 +330,7 @@ fun notificationStatusTool(
     parameters = { InputSchema.Obj(properties = buildJsonObject {}) },
     execute = {
         val bound = NotificationListenerHandle.isBound()
-        val ringSize = RikkaNotificationListenerService.instance?.recent?.value?.size ?: 0
+        val ringSize = ZovexNotificationListenerService.instance?.recent?.value?.size ?: 0
         val cfg = try { listenerPrefs.current() } catch (_: Throwable) { null }
         val tg = try { telegramPrefs.current() } catch (_: Throwable) { null }
         listOf(

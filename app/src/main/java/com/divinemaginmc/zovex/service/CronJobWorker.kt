@@ -426,6 +426,6 @@ class CronJobWorker(
     companion object {
         const val KEY_JOB_ID = "cron_job_id"
         const val KEY_MANUAL = "cron_job_manual"
-        const val CHANNEL_ID = "rikkahub_cron_jobs"
+        const val CHANNEL_ID = "zovex_cron_jobs"
     }
 }

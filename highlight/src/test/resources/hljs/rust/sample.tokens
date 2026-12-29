@@ -129,7 +129,7 @@ built_in	vec!
 	[User::
 title.function.invoke	new
 	(
-string	"Rikka"
+string	"Zovex"
 	, 
 number	18
 	), User::

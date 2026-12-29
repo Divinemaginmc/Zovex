@@ -19,7 +19,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.Executors
 import kotlin.coroutines.resume
 
-private const val TAG = "RikkaAccService"
+private const val TAG = "ZovexAccService"
 private const val GESTURE_TIMEOUT_MS = 5_000L
 private const val LOG_RING_SIZE = 50
 
@@ -30,12 +30,12 @@ data class ActionLogEntry(
     val timestampMs: Long,
 )
 
-class RikkaAccessibilityService : AccessibilityService() {
+class ZovexAccessibilityService : AccessibilityService() {
 
     private val gestureExecutor = Executors.newSingleThreadExecutor { r ->
-        Thread(r, "RikkaAcc-Gesture").apply { isDaemon = true }
+        Thread(r, "ZovexAcc-Gesture").apply { isDaemon = true }
     }
-    private val gestureHandlerThread = HandlerThread("RikkaAcc-Callback").apply { start() }
+    private val gestureHandlerThread = HandlerThread("ZovexAcc-Callback").apply { start() }
     private val gestureHandler = Handler(gestureHandlerThread.looper)
 
     private val _running = MutableStateFlow(false)
@@ -274,7 +274,7 @@ class RikkaAccessibilityService : AccessibilityService() {
 
     companion object {
         @Volatile
-        var instance: RikkaAccessibilityService? = null
+        var instance: ZovexAccessibilityService? = null
             private set
     }
 }

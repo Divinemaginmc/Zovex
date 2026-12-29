@@ -47,6 +47,10 @@ object ZovexSearchService : SearchService<SearchServiceOptions.ZovexOptions> {
     ): Result<SearchResult> = withContext(Dispatchers.IO) {
         runCatching {
             val query = params["query"]?.jsonPrimitive?.content ?: error("query is required")
+            val endpoint = serviceOptions.endpoint.trim()
+            require(endpoint.isNotEmpty()) {
+                "Search endpoint is not configured. Set Custom URL in Settings → Search → Zovex."
+            }
             val body = buildJsonObject {
                 put("q", JsonPrimitive(query))
                 put("depth", JsonPrimitive(serviceOptions.depth))
@@ -55,7 +59,7 @@ object ZovexSearchService : SearchService<SearchServiceOptions.ZovexOptions> {
             }
 
             val request = Request.Builder()
-                .url("https://api.rikka-ai.com/v1/search")
+                .url(endpoint)
                 .post(body.toString().toRequestBody())
                 .addHeader("Authorization", "Bearer ${serviceOptions.apiKey}")
                 .addHeader("Content-Type", "application/json")

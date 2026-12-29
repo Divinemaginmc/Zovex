@@ -190,7 +190,7 @@ fun transcribeAudioFileTool(context: Context): Tool = Tool(
         // sandbox (Termux's home is owned by Termux's uid, not ours), so the delete
         // silently no-ops and we'd just be lying about cleanup. The next call
         // overwrites in place.
-        val convertedWav = "/data/data/com.termux/files/home/rikkahub_transcribe_input.wav"
+        val convertedWav = "/data/data/com.termux/files/home/zovex_transcribe_input.wav"
 
         // Verify ffmpeg is installed before we try to use it.
         val ffmpegCheck = runCommandCapture(

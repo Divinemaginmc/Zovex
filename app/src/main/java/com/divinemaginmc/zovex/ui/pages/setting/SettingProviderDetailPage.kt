@@ -11,6 +11,8 @@ import com.divinemaginmc.hugeicons.stroke.Share01
 import com.divinemaginmc.hugeicons.stroke.Delete01
 import com.divinemaginmc.hugeicons.stroke.Cancel01
 import com.divinemaginmc.hugeicons.stroke.Settings03
+import com.divinemaginmc.zovex.data.datastore.API_KEY_PROVIDER_IDS
+import com.divinemaginmc.zovex.data.datastore.CREDENTIAL_BASE_URL_PROVIDER_IDS
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,6 +36,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -167,6 +170,18 @@ fun SettingProviderDetailPage(id: Uuid, vm: SettingVM = koinViewModel()) {
         )
         vm.updateSettings(newSettings)
         navController.popBackStack()
+    }
+
+    // Personal build: the built-in provider is pinned in code (DEFAULT_PROVIDERS) and re-applied
+    // on every settings load. There is no key to enter (no BYOK), no base URL and no model list to
+    // edit, so the three pager tabs would only lie about what they can change.
+    if (provider.builtIn) {
+        BuiltInProviderInfo(
+            provider = provider,
+            onEdit = onEdit,
+            onBack = { navController.popBackStack() },
+        )
+        return
     }
 
     Scaffold(
@@ -1783,3 +1798,102 @@ private fun ContextLengthInput(
         modifier = Modifier.fillMaxWidth(),
     )
 }
+
+/**
+ * The provider screen for a pinned provider.
+ *
+ * Endpoint, model list and capabilities come from `DEFAULT_PROVIDERS` and are display-only: editing
+ * them would be reverted by [pinnedProviders] on the next settings load. Credentials are the
+ * exception — an API key (NVIDIA, Cloudflare) and, for Cloudflare, the account-scoped base URL are
+ * the two things that survive a reload, so they are editable here.
+ */
+@Composable
+private fun BuiltInProviderInfo(
+    provider: ProviderSetting,
+    onEdit: (ProviderSetting) -> Unit,
+    onBack: () -> Unit,
+) {
+    val openAi = provider as? ProviderSetting.OpenAI
+    Scaffold(
+        containerColor = CustomColors.topBarColors.containerColor,
+        topBar = {
+            TopAppBar(
+                navigationIcon = { BackButton() },
+                colors = CustomColors.topBarColors,
+                title = {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        AutoAIIcon(provider.name, modifier = Modifier.size(22.dp))
+                        Text(text = provider.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                },
+            )
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            provider.description()
+
+            if (provider.id in CREDENTIAL_BASE_URL_PROVIDER_IDS && openAi != null) {
+                Text(
+                    text = stringResource(R.string.setting_provider_page_endpoint),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                OutlinedTextField(
+                    value = openAi.baseUrl,
+                    onValueChange = { onEdit(openAi.copy(baseUrl = it)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    shape = CircleShape,
+                )
+            } else if (openAi != null) {
+                BuiltInInfoRow(
+                    label = stringResource(R.string.setting_provider_page_endpoint),
+                    value = openAi.baseUrl + openAi.chatCompletionsPath,
+                )
+            }
+
+            if (provider.id in API_KEY_PROVIDER_IDS && openAi != null) {
+                Text(
+                    text = stringResource(R.string.setting_provider_page_api_key),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                OutlinedTextField(
+                    value = openAi.apiKey,
+                    onValueChange = { onEdit(openAi.copy(apiKey = it)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    shape = CircleShape,
+                )
+            } else {
+                BuiltInInfoRow(
+                    label = stringResource(R.string.setting_provider_page_api_key),
+                    value = stringResource(R.string.setting_provider_page_no_key_needed),
+                )
+            }
+
+            Text(
+                text = stringResource(R.string.setting_provider_page_locked_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            Text(
+                text = stringResource(R.string.setting_provider_page_models),
+                style = MaterialTheme.typography.titleSmall,
+            )
+            provider.models.forEach { model ->
+                BuiltInInfoRow(label = model.displayName, value = model.modelId)
+            }
+        }
+    }
+}
+

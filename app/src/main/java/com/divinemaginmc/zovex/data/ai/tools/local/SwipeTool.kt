@@ -48,7 +48,7 @@ fun swipeTool(
     },
     execute = { input ->
         AgentTurnTracker.recordAutomationAction()
-        val wakeOk = com.divinemaginmc.zovex.service.RikkaAccessibilityService.instance
+        val wakeOk = com.divinemaginmc.zovex.service.ZovexAccessibilityService.instance
             ?.let { wakeScreenIfNeeded(it) } ?: true
         val sx = numOrNull(input, "start_x")
         val sy = numOrNull(input, "start_y")

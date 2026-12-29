@@ -57,7 +57,7 @@ import com.divinemaginmc.zovex.data.notifications.NotificationListenerConfig
 import com.divinemaginmc.zovex.data.notifications.NotificationListenerPreferences
 import com.divinemaginmc.zovex.data.telegram.TelegramBotConfig
 import com.divinemaginmc.zovex.data.telegram.TelegramBotPreferences
-import com.divinemaginmc.zovex.service.RikkaNotificationListenerService
+import com.divinemaginmc.zovex.service.ZovexNotificationListenerService
 import com.divinemaginmc.zovex.ui.components.nav.BackButton
 import com.divinemaginmc.zovex.ui.components.ui.CardGroup
 import com.divinemaginmc.zovex.ui.context.LocalToaster
@@ -84,7 +84,7 @@ fun SettingNotificationsPage() {
 
     // Live service handle: collected via StateFlow when the service is bound; falls back to
     // empty defaults otherwise. Recompositions key off the listener's bound flag.
-    val svc = remember { RikkaNotificationListenerService.instance }
+    val svc = remember { ZovexNotificationListenerService.instance }
     val boundFlow: StateFlow<Boolean> = svc?.bound ?: remember { MutableStateFlow(false) }
     val bound by boundFlow.collectAsStateWithLifecycle()
     val recentFlow: StateFlow<List<NotificationEntry>> = svc?.recent ?: remember { MutableStateFlow(emptyList()) }
@@ -272,7 +272,7 @@ private data class InstalledAppRow(
  * name, plus a Switch per row that auto-saves on toggle. Search field at the top filters by
  * label or package; an optional filter chip narrows to currently-whitelisted only.
  *
- * The dialog NEVER lists the rikkahub package itself or com.android.systemui — both would
+ * The dialog NEVER lists the zovex package itself or com.android.systemui — both would
  * trigger the listener service's self-loop guard regardless of whether they're whitelisted.
  */
 @Composable

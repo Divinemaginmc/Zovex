@@ -14,7 +14,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import com.divinemaginmc.zovex.service.RikkaAccessibilityService
+import com.divinemaginmc.zovex.service.ZovexAccessibilityService
 
 // Pure core of the post-action screen-state envelope. Everything in this section is
 // JVM-testable: no framework calls, no Context.
@@ -110,7 +110,7 @@ private const val SETTLE_IDLE_MS = 250L
 private const val SETTLE_TIMEOUT_MS = 1_200L
 private const val HASH_NODE_CAP = 500
 
-internal fun surfaceFactsOf(svc: RikkaAccessibilityService): List<SurfaceFacts> =
+internal fun surfaceFactsOf(svc: ZovexAccessibilityService): List<SurfaceFacts> =
     try {
         svc.windows.orEmpty().map { w ->
             val r = Rect()
@@ -139,7 +139,7 @@ internal fun surfaceFactsOf(svc: RikkaAccessibilityService): List<SurfaceFacts> 
  * Hash of the filtered node tree; null when there is no active window. [root] lets a caller
  * that already holds the active root reuse it instead of triggering another fetch.
  */
-internal fun treeHash(svc: RikkaAccessibilityService, root: AccessibilityNodeInfo? = null): Long? {
+internal fun treeHash(svc: ZovexAccessibilityService, root: AccessibilityNodeInfo? = null): Long? {
     val r = root ?: svc.rootInActiveWindow ?: return null
     val parts = mutableListOf<String>()
     val rect = Rect()
@@ -168,7 +168,7 @@ private var cachedHashEventUptime: Long = -1L
  * — used for the post-action hash, so a silent change that emits no event is still noticed.
  */
 internal fun treeHashCached(
-    svc: RikkaAccessibilityService,
+    svc: ZovexAccessibilityService,
     force: Boolean = false,
     root: AccessibilityNodeInfo? = null,
 ): Long? {
@@ -194,7 +194,7 @@ internal fun treeHashCached(
  * the model knows the coordinate space.
  */
 internal fun screenStateJson(
-    svc: RikkaAccessibilityService,
+    svc: ZovexAccessibilityService,
     screenChanged: Boolean?,
     settleTimedOut: Boolean = false,
     root: AccessibilityNodeInfo? = null,
@@ -229,8 +229,8 @@ internal fun screenStateJson(
  * screen_changed=null.
  */
 internal suspend fun withActionEnvelope(
-    svc: RikkaAccessibilityService,
-    act: suspend (RikkaAccessibilityService) -> JsonObject,
+    svc: ZovexAccessibilityService,
+    act: suspend (ZovexAccessibilityService) -> JsonObject,
 ): JsonObject {
     // "before" reuses the previous action's "after" hash when nothing moved in between, so the
     // common action-after-action sequence pays for one tree walk instead of two.

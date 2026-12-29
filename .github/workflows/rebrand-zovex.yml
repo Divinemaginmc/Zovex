@@ -14,10 +14,10 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Rename RikkaHub to Zovex
+      - name: Rename Zovex to Zovex
         uses: kota65535/github-template-rename-action@v1
         with:
-          from-name: 'rikka-hub'
+          from-name: 'zovex-hub'
           to-name: 'zovex'
           paths-ignore: |
             .github/**

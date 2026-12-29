@@ -19,7 +19,7 @@ import com.divinemaginmc.ai.core.Tool
 import com.divinemaginmc.ai.ui.UIMessagePart
 import com.divinemaginmc.zovex.data.ai.tools.ToolInvocationContext
 import com.divinemaginmc.zovex.service.ActionLogEntry
-import com.divinemaginmc.zovex.service.RikkaAccessibilityService
+import com.divinemaginmc.zovex.service.ZovexAccessibilityService
 
 private const val DEFAULT_MAX_NODES = 300
 private const val MAX_NODES_HARD_CEILING = 2000
@@ -82,7 +82,7 @@ internal fun defaultFilter(n: AccessibilityNodeInfo, depth: Int): Boolean {
  * (API 33+). Returns null when no window is found on that display.
  */
 internal fun findRootOnDisplay(
-    svc: RikkaAccessibilityService,
+    svc: ZovexAccessibilityService,
     displayId: Int,
 ): AccessibilityNodeInfo? {
     val windows = try {
@@ -140,7 +140,7 @@ fun readWindowTreeTool(
         )
     },
     execute = { input ->
-        com.divinemaginmc.zovex.service.RikkaAccessibilityService.instance?.let { wakeScreenIfNeeded(it) }
+        com.divinemaginmc.zovex.service.ZovexAccessibilityService.instance?.let { wakeScreenIfNeeded(it) }
         val verbose = input.jsonObject["verbose"]?.jsonPrimitive?.booleanOrNull ?: false
         val maxNodesRaw = input.jsonObject["max_nodes"]?.jsonPrimitive?.intOrNull ?: DEFAULT_MAX_NODES
         val maxNodes = maxNodesRaw.coerceIn(1, MAX_NODES_HARD_CEILING)

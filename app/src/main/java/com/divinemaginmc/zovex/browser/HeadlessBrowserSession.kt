@@ -89,14 +89,14 @@ class HeadlessBrowserSession(private val context: Context) {
         val wv = WebView(context).apply {
             // Shared with foreground — every render-related setting (mixedContentMode,
             // hardware layer, autoplay, UA strip, file:// access) lives in
-            // configureWebViewForRikka. Before this helper existed, headless mode lacked
+            // configureWebViewForZovex. Before this helper existed, headless mode lacked
             // the white-page render fixes from `1ac54c4b` / `3ac3b4b4` / `a1db859c` and
             // silently streamed all-white PNGs to the user's Telegram chat on the long
             // tail of mainstream sites. See BrowserWebViewConfig.kt for the history.
-            configureWebViewForRikka(this)
+            configureWebViewForZovex(this)
             // Headless mode renders via WebView.draw(canvas), which CANNOT capture
             // hardware-accelerated layers — those go straight from the WebView's HW layer to
-            // the GPU compositor without ever touching a software canvas. configureWebViewForRikka
+            // the GPU compositor without ever touching a software canvas. configureWebViewForZovex
             // sets LAYER_TYPE_HARDWARE for the foreground Compose-AndroidView interop case.
             // Override here: the headless WebView is offscreen, has no Compose host, and must
             // paint into a software bitmap. Without this override the streamed PNG is all

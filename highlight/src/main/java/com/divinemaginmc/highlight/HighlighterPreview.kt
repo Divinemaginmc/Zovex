@@ -42,7 +42,7 @@ private class HighlightPreviewProvider : PreviewParameterProvider<HighlightPrevi
             language = "json",
             code = """
                 {
-                  "name": "Rikka",
+                  "name": "Zovex",
                   "age": 18,
                   "active": true
                 }
@@ -52,7 +52,7 @@ private class HighlightPreviewProvider : PreviewParameterProvider<HighlightPrevi
             language = "bash",
             code = """
                 #!/usr/bin/env bash
-                name="Rikka"
+                name="Zovex"
                 echo "Hello, ${'$'}name!"
             """.trimIndent(),
         ),
@@ -64,7 +64,7 @@ private class HighlightPreviewProvider : PreviewParameterProvider<HighlightPrevi
                 import "fmt"
 
                 func main() {
-                    user := "Rikka"
+                    user := "Zovex"
                     fmt.Println("Hello,", user)
                 }
             """.trimIndent(),
@@ -73,7 +73,7 @@ private class HighlightPreviewProvider : PreviewParameterProvider<HighlightPrevi
             language = "toml",
             code = """
                 [user]
-                name = "Rikka"
+                name = "Zovex"
                 age = 18
                 active = true
             """.trimIndent(),
@@ -92,7 +92,7 @@ private class HighlightPreviewProvider : PreviewParameterProvider<HighlightPrevi
             language = "yaml",
             code = """
                 user:
-                  name: Rikka
+                  name: Zovex
                   age: 18
                   tags:
                     - chat
@@ -111,7 +111,7 @@ private class HighlightPreviewProvider : PreviewParameterProvider<HighlightPrevi
         HighlightPreviewSample(
             language = "javascript",
             code = """
-                const user = "Rikka"
+                const user = "Zovex"
 
                 function greet(name) {
                   console.log(`Hello, ${'$'}{name}!`)
@@ -137,7 +137,7 @@ private class HighlightPreviewProvider : PreviewParameterProvider<HighlightPrevi
             language = "html",
             code = """
                 <div class="chat">
-                  <p>Hello, Rikka!</p>
+                  <p>Hello, Zovex!</p>
                   <img src="logo.svg" alt="logo" />
                 </div>
             """.trimIndent(),
@@ -220,7 +220,7 @@ private class HighlightPreviewProvider : PreviewParameterProvider<HighlightPrevi
             code = """
                 function Get-Greeting {
                     param(
-                        [string]${'$'}Name = "Rikka",
+                        [string]${'$'}Name = "Zovex",
                         [int]${'$'}Age = 18
                     )
 
@@ -268,7 +268,7 @@ private class HighlightPreviewProvider : PreviewParameterProvider<HighlightPrevi
 
                 int main(void)
                 {
-                    const char *name = "Rikka";
+                    const char *name = "Zovex";
                     printf("Hello, %s!\n", name);
                     return 0;
                 }
@@ -281,7 +281,7 @@ private class HighlightPreviewProvider : PreviewParameterProvider<HighlightPrevi
                 #include <string>
 
                 int main() {
-                    const std::string name = "Rikka";
+                    const std::string name = "Zovex";
                     std::cout << "Hello, " << name << std::endl;
                     return 0;
                 }
@@ -297,7 +297,7 @@ private class HighlightPreviewProvider : PreviewParameterProvider<HighlightPrevi
                     public string Greet() => ${'$'}"Hello, {Name}!";
                 }
 
-                Console.WriteLine(new User("Rikka").Greet());
+                Console.WriteLine(new User("Zovex").Greet());
             """.trimIndent(),
         ),
         HighlightPreviewSample(
@@ -310,7 +310,7 @@ private class HighlightPreviewProvider : PreviewParameterProvider<HighlightPrevi
                 }
 
                 fn main() {
-                    let user = User { name: "Rikka".to_string(), age: 18 };
+                    let user = User { name: "Zovex".to_string(), age: 18 };
                     println!("Hello, {}!", user.name);
                 }
             """.trimIndent(),
@@ -348,7 +348,7 @@ private class HighlightPreviewProvider : PreviewParameterProvider<HighlightPrevi
                     }
                 }
 
-                print(User(name: "Rikka").greet())
+                print(User(name: "Zovex").greet())
             """.trimIndent(),
         ),
         HighlightPreviewSample(
@@ -402,8 +402,8 @@ private class HighlightPreviewProvider : PreviewParameterProvider<HighlightPrevi
             language = "cmake",
             code = """
                 cmake_minimum_required(VERSION 3.22)
-                project(rikka LANGUAGES CXX)
-                add_executable(rikka main.cpp)
+                project(zovex LANGUAGES CXX)
+                add_executable(zovex main.cpp)
             """.trimIndent(),
         ),
     )

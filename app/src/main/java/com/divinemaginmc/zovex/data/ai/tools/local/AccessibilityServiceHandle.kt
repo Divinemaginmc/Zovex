@@ -4,11 +4,11 @@ import android.content.ComponentName
 import android.content.Context
 import android.provider.Settings
 import kotlinx.serialization.json.JsonObject
-import com.divinemaginmc.zovex.service.RikkaAccessibilityService
+import com.divinemaginmc.zovex.service.ZovexAccessibilityService
 
 /**
  * Bridge between the LLM tool factories and the live AccessibilityService.
- * The service publishes itself via [RikkaAccessibilityService.instance]; this object
+ * The service publishes itself via [ZovexAccessibilityService.instance]; this object
  * wraps the access pattern in a uniform "service-not-active" envelope so every tool
  * gets the same recovery hint.
  */
@@ -29,7 +29,7 @@ object AccessibilityServiceHandle {
 
     /** True iff our component is listed in Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES. */
     fun isEnabledInSettings(ctx: Context): Boolean {
-        val expected = ComponentName(ctx, RikkaAccessibilityService::class.java).flattenToString()
+        val expected = ComponentName(ctx, ZovexAccessibilityService::class.java).flattenToString()
         val enabled = Settings.Secure.getString(
             ctx.contentResolver,
             Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
@@ -38,7 +38,7 @@ object AccessibilityServiceHandle {
     }
 
     /** True iff the service has connected and the singleton is live. */
-    fun isRunning(): Boolean = RikkaAccessibilityService.instance != null
+    fun isRunning(): Boolean = ZovexAccessibilityService.instance != null
 
     /**
      * Runs [block] with the live service if it's connected; otherwise returns the standard
@@ -46,9 +46,9 @@ object AccessibilityServiceHandle {
      * body in this call.
      */
     suspend fun withService(
-        block: suspend (RikkaAccessibilityService) -> JsonObject
+        block: suspend (ZovexAccessibilityService) -> JsonObject
     ): JsonObject {
-        val svc = RikkaAccessibilityService.instance
+        val svc = ZovexAccessibilityService.instance
             ?: return notActiveEnvelope()
         return block(svc)
     }

@@ -44,7 +44,7 @@ import com.divinemaginmc.zovex.data.ai.tools.local.PermissionHelper
 import com.divinemaginmc.zovex.data.permissions.KeepAliveVendor
 import com.divinemaginmc.zovex.data.permissions.keepAliveVendorOf
 import com.divinemaginmc.zovex.service.ActionLogEntry
-import com.divinemaginmc.zovex.service.RikkaAccessibilityService
+import com.divinemaginmc.zovex.service.ZovexAccessibilityService
 import com.divinemaginmc.zovex.shizuku.ACCESSIBILITY_REPAIR_TIMEOUT_MS
 import com.divinemaginmc.zovex.shizuku.ShizukuManager
 import com.divinemaginmc.zovex.shizuku.ShizukuStatus
@@ -75,7 +75,7 @@ fun SettingAccessibilityPage() {
     // So the three facts that make up the status are kept in state, re-read on resume and on a
     // light tick, and "is it enabled at all" falls back to the system setting - the page then
     // corrects itself within a second instead of lying until it is reopened.
-    var liveService by remember { mutableStateOf(RikkaAccessibilityService.instance) }
+    var liveService by remember { mutableStateOf(ZovexAccessibilityService.instance) }
     var enabledInSettings by remember {
         mutableStateOf(AccessibilityServiceHandle.isEnabledInSettings(context))
     }
@@ -111,7 +111,7 @@ fun SettingAccessibilityPage() {
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                liveService = RikkaAccessibilityService.instance
+                liveService = ZovexAccessibilityService.instance
                 enabledInSettings = AccessibilityServiceHandle.isEnabledInSettings(context)
                 overlayGranted = Settings.canDrawOverlays(context)
                 ignoresBatteryOpt = PermissionHelper.ignoresBatteryOptimizations(context)
@@ -125,7 +125,7 @@ fun SettingAccessibilityPage() {
     // composition still flips the status without the user having to reopen the page.
     LaunchedEffect(Unit) {
         while (true) {
-            val svc = RikkaAccessibilityService.instance
+            val svc = ZovexAccessibilityService.instance
             if (svc != liveService) liveService = svc
             if (svc == null) {
                 val enabled = AccessibilityServiceHandle.isEnabledInSettings(context)
@@ -236,7 +236,7 @@ fun SettingAccessibilityPage() {
                             }
                             val component = ComponentName(
                                 context,
-                                RikkaAccessibilityService::class.java,
+                                ZovexAccessibilityService::class.java,
                             ).flattenToString()
                             val result = ShizukuManager.exec(
                                 context,
@@ -247,7 +247,7 @@ fun SettingAccessibilityPage() {
                             // whole reason it carries two write paths - so ask the system instead.
                             val repaired = AccessibilityServiceHandle.isEnabledInSettings(context)
                             enabledInSettings = repaired
-                            liveService = RikkaAccessibilityService.instance
+                            liveService = ZovexAccessibilityService.instance
                             if (repaired) {
                                 toaster.show(repairOkFmt)
                             } else {
@@ -392,7 +392,7 @@ fun SettingAccessibilityPage() {
                 item(
                     onClick = {
                         scope.launch {
-                            val live = RikkaAccessibilityService.instance
+                            val live = ZovexAccessibilityService.instance
                             if (live == null) {
                                 toaster.show(
                                     String.format(captureFailFmt, "service not active"),
@@ -402,7 +402,7 @@ fun SettingAccessibilityPage() {
                             }
                             val result = live.captureScreenshot(0)
                             when (result) {
-                                is RikkaAccessibilityService.ScreenshotOutcome.Success -> {
+                                is ZovexAccessibilityService.ScreenshotOutcome.Success -> {
                                     val cacheDir = File(context.cacheDir, "screenshots")
                                         .apply { mkdirs() }
                                     val ts = System.currentTimeMillis()
@@ -418,7 +418,7 @@ fun SettingAccessibilityPage() {
                                     }
                                     toaster.show(String.format(captureOkFmt, file.name))
                                 }
-                                is RikkaAccessibilityService.ScreenshotOutcome.Failure -> {
+                                is ZovexAccessibilityService.ScreenshotOutcome.Failure -> {
                                     toaster.show(
                                         String.format(captureFailFmt, result.reason),
                                         type = ToastType.Error,

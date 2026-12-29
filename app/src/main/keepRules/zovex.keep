@@ -95,7 +95,7 @@
 # off the class that implements it, and horizontally merges the anonymous implementor created
 # inside LlamaCppJni.generate into LlamaCppJni's own singleton, which never had an onToken
 # method. GetMethodID then returns null and the process crashes with "no non-static method
-# Lme/rerere/llamacpp/RealLlamaCppNative;.onToken([B)Z" the first time a local GGUF model
+# Lcom/divinemaginmc/llamacpp/RealLlamaCppNative;.onToken([B)Z" the first time a local GGUF model
 # streams a token. -dontobfuscate above does not help here: nothing is renamed, this is R8's
 # optimizer (inlining, class merging, member removal) erasing the method outright, so only a
 # -keep closes it. Keep the whole JNI-facing surface: LlamaCppJni itself and its native

@@ -149,7 +149,7 @@
     android:icon="@mipmap/ic_launcher"
     android:label="@string/app_name"
     android:supportsRtl="true"
-    android:theme="@style/Theme.Rikkahub"
+    android:theme="@style/Theme.Zovex"
     android:usesCleartextTraffic="true"
     tools:targetApi="37">
     <!--
@@ -167,13 +167,13 @@
       android:name=".ui.activity.SafeModeActivity"
       android:exported="false"
       android:label="@string/title_activity_safe_mode"
-      android:theme="@style/Theme.Rikkahub" />
+      android:theme="@style/Theme.Zovex" />
     <activity
       android:name=".RouteActivity"
       android:configChanges="keyboardHidden|orientation|screenSize|uiMode|screenLayout|smallestScreenSize|density"
       android:exported="true"
       android:importantForAutofill="noExcludeDescendants"
-      android:theme="@style/Theme.Rikkahub"
+      android:theme="@style/Theme.Zovex"
       android:windowSoftInputMode="adjustResize">
       <intent-filter>
         <action android:name="android.intent.action.MAIN" />
@@ -215,7 +215,7 @@
 
         <data
           android:host="shortcut"
-          android:scheme="rikkahub" />
+          android:scheme="zovex" />
       </intent-filter>
     </activity>
     <activity
@@ -231,7 +231,7 @@
         <data
           android:host="codex"
           android:path="/oauth"
-          android:scheme="rikkahub" />
+          android:scheme="zovex" />
       </intent-filter>
     </activity>
     <activity
@@ -247,7 +247,7 @@
         <data
           android:host="gemini"
           android:path="/oauth"
-          android:scheme="rikkahub" />
+          android:scheme="zovex" />
       </intent-filter>
     </activity>
     <activity
@@ -257,7 +257,7 @@
       android:name=".data.ai.tools.local.ToolHostActivity"
       android:exported="false"
       android:excludeFromRecents="true"
-      android:theme="@style/Theme.Rikkahub.ToolHost" />
+      android:theme="@style/Theme.Zovex.ToolHost" />
 
     <!-- In-app Browser Activity. Hosts the WebView the LLM drives via the browser_*
          tools. INTERNET is already declared at the top of this manifest; nothing else
@@ -268,7 +268,7 @@
       android:exported="false"
       android:configChanges="screenSize|orientation|keyboardHidden"
       android:hardwareAccelerated="true"
-      android:theme="@style/Theme.Rikkahub" />
+      android:theme="@style/Theme.Zovex" />
 
     <!-- Always-available quick-chat panel, opened by the floating ball. Translucent so whatever
          app the user is in stays visible behind the half-screen panel, and excluded from recents
@@ -285,7 +285,7 @@
       android:excludeFromRecents="true"
       android:launchMode="singleTop"
       android:taskAffinity="com.divinemaginmc.zovex.quickchat"
-      android:theme="@style/Theme.Rikkahub.QuickChat"
+      android:theme="@style/Theme.Zovex.QuickChat"
       android:windowSoftInputMode="adjustResize" />
 
     <!-- Phase 13: External Automation Intent API. Exported activity that accepts
@@ -347,7 +347,7 @@
     </receiver>
 
     <service
-      android:name=".service.RikkaAccessibilityService"
+      android:name=".service.ZovexAccessibilityService"
       android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
       android:exported="true"
       android:label="@string/app_name">
@@ -360,7 +360,7 @@
     </service>
 
     <service
-      android:name=".service.RikkaNotificationListenerService"
+      android:name=".service.ZovexNotificationListenerService"
       android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
       android:exported="true"
       android:label="@string/app_name">

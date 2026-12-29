@@ -18,7 +18,7 @@ import com.divinemaginmc.zovex.data.ai.AgentTurnTracker
 import com.divinemaginmc.zovex.data.ai.AutomationRecorder
 import com.divinemaginmc.zovex.data.ai.tools.ToolInvocationContext
 import com.divinemaginmc.zovex.service.ActionLogEntry
-import com.divinemaginmc.zovex.service.RikkaAccessibilityService
+import com.divinemaginmc.zovex.service.ZovexAccessibilityService
 
 private val ALLOWED_BY = setOf("text", "content_description", "view_id_resource_name")
 private const val MATCH_CAP = 50
@@ -35,7 +35,7 @@ private data class NodeMatch(val node: AccessibilityNodeInfo, val traversalIndex
  * matched nodes are retained for clicking.
  */
 private fun findMatchesUnified(
-    svc: RikkaAccessibilityService,
+    svc: ZovexAccessibilityService,
     root: AccessibilityNodeInfo,
     by: String,
     value: String,
@@ -63,7 +63,7 @@ private fun findMatchesUnified(
  * is no longer visible.
  */
 private fun resolveByNodeId(
-    svc: RikkaAccessibilityService,
+    svc: ZovexAccessibilityService,
     root: AccessibilityNodeInfo,
     windowId: Int,
     traversalIndex: Int,
@@ -102,7 +102,7 @@ private fun axisValue(node: AccessibilityNodeInfo, by: String): String? = when (
  * a node_id. Runs over the same traversal as the match itself, so a suggested node_id is valid.
  */
 private fun collectAxisValues(
-    svc: RikkaAccessibilityService,
+    svc: ZovexAccessibilityService,
     root: AccessibilityNodeInfo,
     by: String,
 ): List<Pair<String, Int>> {
@@ -124,7 +124,7 @@ private fun collectAxisValues(
  * `read_window_tree`. Empty when nothing is close enough to be worth suggesting.
  */
 private fun suggestAlternativesJson(
-    svc: RikkaAccessibilityService,
+    svc: ZovexAccessibilityService,
     root: AccessibilityNodeInfo,
     by: String,
     value: String,
@@ -178,7 +178,7 @@ fun findNodeTool(
         )
     },
     execute = { input ->
-        com.divinemaginmc.zovex.service.RikkaAccessibilityService.instance?.let { wakeScreenIfNeeded(it) }
+        com.divinemaginmc.zovex.service.ZovexAccessibilityService.instance?.let { wakeScreenIfNeeded(it) }
         val (by, value, pkgFilter) = parseSelector(input)
         if (by == null || by !in ALLOWED_BY || value == null) {
             return@Tool listOf(
@@ -282,7 +282,7 @@ fun clickNodeTool(
     },
     execute = { input ->
         AgentTurnTracker.recordAutomationAction()
-        RikkaAccessibilityService.instance?.let { wakeScreenIfNeeded(it) }
+        ZovexAccessibilityService.instance?.let { wakeScreenIfNeeded(it) }
         val (by, value, pkgFilter) = parseSelector(input)
         val nth = input.jsonObject["nth"]?.jsonPrimitive?.intOrNull ?: 0
         val rawNodeId = input.jsonObject["node_id"]?.jsonPrimitive?.contentOrNull
@@ -459,7 +459,7 @@ fun setTextTool(
     },
     execute = { input ->
         AgentTurnTracker.recordAutomationAction()
-        RikkaAccessibilityService.instance?.let { wakeScreenIfNeeded(it) }
+        ZovexAccessibilityService.instance?.let { wakeScreenIfNeeded(it) }
         val (by, value, pkgFilter) = parseSelector(input)
         val nth = input.jsonObject["nth"]?.jsonPrimitive?.intOrNull ?: 0
         val newText = input.jsonObject["text"]?.jsonPrimitive?.contentOrNull

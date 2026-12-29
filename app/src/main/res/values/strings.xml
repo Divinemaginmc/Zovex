@@ -707,7 +707,7 @@
   <string name="regenerate">Regenerate</string>
   <string name="regenerate_confirm_message">Are you sure you want to regenerate this message?</string>
   <string name="render_with_webview">Render with WebView</string>
-  <string name="rikkahub_provider_description">Official free AI service, using user sponsorship funds to provide some free models for new users as fallback, no API key required. Has strict rate limits, if you have purchased your own provider, please use your own provider as much as possible.</string>
+  <string name="zovex_provider_description">Official free AI service, using user sponsorship funds to provide some free models for new users as fallback, no API key required. Has strict rate limits, if you have purchased your own provider, please use your own provider as much as possible.</string>
   <string name="safe_mode_assistants">Assistants</string>
   <string name="safe_mode_copy">Copy</string>
   <string name="safe_mode_crash_cause_internal">an internal app error</string>
@@ -818,7 +818,7 @@
   <string name="setting_asr_configure_step_itn">Enable ITN</string>
   <string name="setting_asr_configure_step_itn_desc">Inverse Text Normalization: convert spoken numbers to digits (e.g. 三百 → 300)</string>
   <string name="setting_asr_configure_step_timestamp">Enable Timestamps</string>
-  <string name="setting_asr_configure_step_timestamp_desc">Return word-level timestamps in delta events. Disabled by default to save tokens (rikkahub does not consume them yet)</string>
+  <string name="setting_asr_configure_step_timestamp_desc">Return word-level timestamps in delta events. Disabled by default to save tokens (zovex does not consume them yet)</string>
   <string name="setting_asr_configure_step_hotwords">Hotwords</string>
   <string name="setting_asr_configure_step_hotwords_desc">Comma-separated list of hotwords to boost recognition accuracy for proper nouns / domain terms</string>
   <string name="setting_asr_page_add_provider">Add ASR Provider</string>
@@ -1158,7 +1158,7 @@
   <string name="setting_page_search_web_fetch_tools_desc">Let the assistant fetch and read web page content directly. On by default; turn off to rely only on your configured search provider.</string>
   <string name="setting_page_share">Share</string>
   <string name="setting_page_share_desc">Share this app with friends</string>
-  <string name="setting_page_share_text">Zovex Agent · Pure - Open Source Android AI Assistant\n\nProject: https://github.com/wuyhong715/rikkahub-agent-pure/releases/latest</string>
+  <string name="setting_page_share_text">Zovex Agent · Pure - Open Source Android AI Assistant\n\nProject: https://github.com/Divinemaginmc/Zovex/releases/latest</string>
   <string name="setting_page_theme_setting">Custom themes</string>
   <string name="setting_page_theme_setting_desc">Customize app color scheme</string>
   <string name="setting_theme_page_preset_themes">Preset Themes</string>
@@ -1222,6 +1222,9 @@
   <string name="setting_provider_page_claude_prompt_cache_ttl_1h">1 hour</string>
   <string name="setting_provider_page_claude_prompt_cache_ttl_5m">5 minutes</string>
   <string name="setting_provider_page_claude_prompt_caching">Prompt caching (cache_control)</string>
+  <string name="setting_provider_page_endpoint">Endpoint</string>
+  <string name="setting_provider_page_locked_note">Locked in this build: the endpoint and model list come from the app itself, so there is nothing to configure and no API key to enter.</string>
+  <string name="setting_provider_page_no_key_needed">Not required</string>
   <string name="setting_provider_page_configuration">Configuration</string>
   <string name="setting_provider_page_configure_provider_override">Configure Provider Override</string>
   <string name="setting_provider_page_delete_dialog_text">Are you sure you want to delete this provider? This action cannot be undone.</string>

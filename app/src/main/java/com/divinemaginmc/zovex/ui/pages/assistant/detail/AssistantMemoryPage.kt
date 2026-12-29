@@ -54,7 +54,7 @@ import com.divinemaginmc.zovex.data.repository.WorkspaceRepository
 import com.divinemaginmc.zovex.ui.components.ai.WorkspaceCwdPickerSheet
 import com.divinemaginmc.zovex.ui.components.nav.BackButton
 import com.divinemaginmc.zovex.ui.components.ui.CardGroup
-import com.divinemaginmc.zovex.ui.components.ui.RikkaConfirmDialog
+import com.divinemaginmc.zovex.ui.components.ui.ZovexConfirmDialog
 import com.divinemaginmc.zovex.ui.hooks.EditStateContent
 import com.divinemaginmc.zovex.ui.hooks.useEditState
 import com.divinemaginmc.zovex.ui.theme.CustomColors
@@ -443,7 +443,7 @@ private fun AssistantMemoryContent(
         )
     }
 
-    RikkaConfirmDialog(
+    ZovexConfirmDialog(
         show = pendingDeleteMemory != null,
         title = stringResource(R.string.confirm_delete),
         confirmText = stringResource(R.string.confirm),

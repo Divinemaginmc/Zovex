@@ -47,7 +47,7 @@ import com.divinemaginmc.hugeicons.stroke.Zap
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.data.model.QuickMessage
 import com.divinemaginmc.zovex.ui.components.nav.BackButton
-import com.divinemaginmc.zovex.ui.components.ui.RikkaConfirmDialog
+import com.divinemaginmc.zovex.ui.components.ui.ZovexConfirmDialog
 import com.divinemaginmc.zovex.ui.theme.CustomColors
 import com.divinemaginmc.zovex.utils.plus
 import org.koin.androidx.compose.koinViewModel
@@ -150,7 +150,7 @@ fun QuickMessagesPage(vm: QuickMessagesVM = koinViewModel()) {
         )
     }
 
-    RikkaConfirmDialog(
+    ZovexConfirmDialog(
         show = deleteTarget != null,
         title = stringResource(R.string.quick_messages_page_delete_title),
         confirmText = stringResource(R.string.delete),

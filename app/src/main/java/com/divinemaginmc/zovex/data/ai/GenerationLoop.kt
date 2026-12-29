@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import com.divinemaginmc.zovex.service.AgentOverlay
-import com.divinemaginmc.zovex.service.RikkaAccessibilityService
+import com.divinemaginmc.zovex.service.ZovexAccessibilityService
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
@@ -1505,7 +1505,7 @@ class GenerationLoop(
         // the user back to Zovex in that case defeats the purpose of the request.
         if (!AgentTurnTracker.didAutomate()) return
         val destination = AgentTurnTracker.lastDestination()
-        val currentForeground = RikkaAccessibilityService.instance
+        val currentForeground = ZovexAccessibilityService.instance
             ?.rootInActiveWindow?.packageName?.toString()
 
         val userSwitchedAway = destination != null

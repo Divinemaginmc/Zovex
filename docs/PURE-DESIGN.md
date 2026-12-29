@@ -7,10 +7,10 @@
 ## Why another fork
 
 ```
-rikkahub/rikkahub                      the original native Android LLM chat client
-   └─ ExTV/rikkahub-agent              adds the agent layer: device tools, workflows,
-        │                              Shizuku/Termux shells, sub-agents, Telegram bot…
-        └─ wuyhong715/rikkahub-agent-pure   ★ this repo — the "Pure" hardening pass
+upstream chat client                   the original native Android LLM chat client
+   └─ agent-layer fork                 device tools, workflows, Shizuku/Termux shells,
+        │                              sub-agents, Telegram bot…
+        └─ Divinemaginmc/Zovex   ★ this repo — the "Pure" hardening pass
 ```
 
 Upstream's agent layer was built feature-first: the goal was to *add capabilities*, not to
@@ -110,7 +110,7 @@ the findings from that pass are kept in
 
 ### 为什么再 fork
 
-血统：`rikkahub/rikkahub` → `ExTV/rikkahub-agent` → 本仓库。上游 agent 层是**功能优先**建的，没为"长任务自身的输出"兜底，于是有六个卡点：工具 schema 每轮全量注入 / 压缩只能靠阈值 / 工具结果无上限 / 子 agent 只收一个 `task` 字符串 / token 有计数无归属 / 无头路径全自动批准。
+血统：上游原生安卓 LLM 聊天客户端 → agent 层分支 → 本仓库。上游 agent 层是**功能优先**建的，没为"长任务自身的输出"兜底，于是有六个卡点：工具 schema 每轮全量注入 / 压缩只能靠阈值 / 工具结果无上限 / 子 agent 只收一个 `task` 字符串 / token 有计数无归属 / 无头路径全自动批准。
 
 「纯化」**不删功能**：保留上游全部能力，只加一层，回答一个问题——**能不能跑几个小时，而不炸上下文、不炸钱包？**
 

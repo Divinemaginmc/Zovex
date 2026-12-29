@@ -11,23 +11,23 @@
 
 | 项 | 内容 |
 |---|---|
-| 安装包 | **debug 包 `excp.rikkahub.debug`**（一期收尾已装机，与 release 并存）。检查：`pm list packages \| grep rikkahub` |
+| 安装包 | **debug 包 `com.divinemaginmc.zovex.debug`**（一期收尾已装机，与 release 并存）。检查：`pm list packages \| grep zovex` |
 | 代码版本 | **master = `e394e221`**（含 P2-14 / P2-15）。装机前确认 APK 来自该 commit 的 CI artifact（`assembleDebug`） |
 | 助手配置 | 建议建两个：**①「全能」**（本地工具全开 + 派子开）**②「混合」**（部分工具 + 派子开）——A 组多数用例要在这两个之间切 |
 | logcat | `logcat -c && logcat \| grep -iE "subagent\|orchestration\|budget"`（Tag 见各条） |
-| 账本查库（可选） | `/data/data/excp.rikkahub.debug/databases/`：`usage_records` 在主库，`agent_definitions` 在 **`agent_definitions.db`**（独立库）。需要 shell 权限（Shizuku 可读） |
+| 账本查库（可选） | `/data/data/com.divinemaginmc.zovex.debug/databases/`：`usage_records` 在主库，`agent_definitions` 在 **`agent_definitions.db`**（独立库）。需要 shell 权限（Shizuku 可读） |
 | 语言 | P2-14d 要在 **三语言**（en / zh / zh-rTW）各看一眼 |
 
 **取证工具速查**
 ```bash
 # 当前前台服务（验 P2-08「无活跃 run 时不起服务」）
-dumpsys activity services excp.rikkahub.debug | grep -i foreground
+dumpsys activity services com.divinemaginmc.zovex.debug | grep -i foreground
 # 账本行数（验 P2-12a）
-sqlite3 /data/data/excp.rikkahub.debug/databases/rikka_hub "select count(*) from usage_records;"
+sqlite3 /data/data/com.divinemaginmc.zovex.debug/databases/zovex "select count(*) from usage_records;"
 # 专家库（验 P2-06 重启后仍在）
-sqlite3 /data/data/excp.rikkahub.debug/databases/agent_definitions.db "select id,name from agent_definitions;"
+sqlite3 /data/data/com.divinemaginmc.zovex.debug/databases/agent_definitions.db "select id,name from agent_definitions;"
 ```
-> 注：库文件名以 `ls /data/data/excp.rikkahub.debug/databases/` 实际为准。
+> 注：库文件名以 `ls /data/data/com.divinemaginmc.zovex.debug/databases/` 实际为准。
 > 注：A15 要看的是**工具调用的返回体** —— 可让模型把返回体复述出来，或抓 logcat 里该次工具结果。
 
 ---
@@ -235,7 +235,7 @@ sqlite3 /data/data/excp.rikkahub.debug/databases/agent_definitions.db "select id
 
 - **发现**：2026-10-03 20:19，装机 debug 包，实测派发「插件专家」（截图 `qa-evidence/6d793c2c-….jpg`，对话 `Agent-全能 / deepseek-flash`）
 - **实测事实（子代理亲测）**：
-  1. **UI 工具可下放**：派发时把 UI 组放进 `tools` 白名单 → 子代理确拿到，`read_window_tree` 调用成功（前台 `excp.rikkahub.debug`，1440×3168）⇒ 文档里「device-UI 工具不能给 headless」的说法**比实际严格**。
+  1. **UI 工具可下放**：派发时把 UI 组放进 `tools` 白名单 → 子代理确拿到，`read_window_tree` 调用成功（前台 `com.divinemaginmc.zovex.debug`，1440×3168）⇒ 文档里「device-UI 工具不能给 headless」的说法**比实际严格**。
   2. **安装类工具硬拒**：`mcp_add` / `mcp_update` / `skill_install_from_text` / `skill_install_from_url` → `tool_not_authorized`（属**逐次审批类**）。⇒「插件专家」只能拿只读面（`mcp_list` / `mcp_get` / `mcp_list_tools` / `mcp_test`、`skill_get_content`、抓取、Termux），**最后点「安装」那一下必须留在主代理**。
 - **用户意见**：**防御过度**。建议改为 —— **安装动作可授权（不硬拒），但安装产物默认不启用，须用户在 UI 手动配置 / 启用**（"装 = 落盘 + 关着"，风险由用户显式点开承担）。
 - **对照现有口径**：P2-04 当时拍「被冻结类工具（设备 UI / 逐次确认 / `subagent_*`）一律拒」；本轮实测显示 **device-UI 类实际可下放且调用成功**（口径偏严），安装类则确被硬拒。
@@ -303,7 +303,7 @@ sqlite3 /data/data/excp.rikkahub.debug/databases/agent_definitions.db "select id
 - **现象**：编排树两个子 run 节点（`Qwen3.8-Flash 定价查询`、`UI工具面可用性实测`）均 `succeeded`，却显示 **「无账本记录」、token 0**（父行「1 次运行 0」）。**同时**同页「按用途 → 子智能体 **8 次 222.0K**」「按模型 → `qwen3.8-flash` **6 次 208.3K**」证实**账本确有子代理调用**。
 - **用户确认**：2026-10-03 20:52 —— 「**确实进入统计，无账本记录**」。
 - **定性（疑似）**：**run 归因缺失** —— `usage_records.run_id` / `parent_run_id` 未写入（P2-12d 的 `UsageRunContexts` 未生效），或编排树读取的 run 键与账本不匹配。
-- **★ 验证结论（2026-10-03 只读取证：`shizuku` → `run-as excp.rikkahub.debug` → `sqlite3`，未改任何数据）**：
+- **★ 验证结论（2026-10-03 只读取证：`shizuku` → `run-as com.divinemaginmc.zovex.debug` → `sqlite3`，未改任何数据）**：
   - 账本 `usage_ledger.db.usage_records`：**48 行**，其中 **8 行带 `run_id` / `parent_run_id`**（= 「按用途 → 子智能体 8 次」）⇒ **归因确实写入了，P2-12d 生效**（原"未写入"猜测**撤回**）。
   - 但**两处用了不同字段**：
     | | 使用的键 |

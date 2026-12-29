@@ -9,7 +9,7 @@ import com.divinemaginmc.zovex.workflow.model.WorkflowDefinition
 
 /**
  * Phase 12 — `notification_received` trigger. Hooks into the existing
- * [com.divinemaginmc.zovex.service.RikkaNotificationListenerService] via
+ * [com.divinemaginmc.zovex.service.ZovexNotificationListenerService] via
  * [NotificationTriggerDispatcher]. We don't register a second listener; the existing
  * one calls our dispatcher on every posted notification, and the family decides whether
  * any workflow matches.
@@ -105,7 +105,7 @@ internal class NotificationTriggerFamily(
     }
 }
 
-/** Bridge from RikkaNotificationListenerService.onNotificationPosted to the family. */
+/** Bridge from ZovexNotificationListenerService.onNotificationPosted to the family. */
 object NotificationTriggerDispatcher {
     @Volatile private var family: NotificationTriggerFamily? = null
     internal fun bind(f: NotificationTriggerFamily) { family = f }

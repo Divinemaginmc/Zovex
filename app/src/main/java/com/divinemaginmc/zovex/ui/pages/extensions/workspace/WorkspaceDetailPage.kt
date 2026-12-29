@@ -92,7 +92,7 @@ import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.ui.components.nav.BackButton
 import com.divinemaginmc.zovex.ui.components.ui.CardGroup
 import com.divinemaginmc.zovex.ui.components.ui.ImagePreviewDialog
-import com.divinemaginmc.zovex.ui.components.ui.RikkaConfirmDialog
+import com.divinemaginmc.zovex.ui.components.ui.ZovexConfirmDialog
 import com.divinemaginmc.zovex.ui.context.LocalNavController
 import com.divinemaginmc.zovex.ui.theme.CustomColors
 import com.divinemaginmc.zovex.utils.fileSizeToString
@@ -408,7 +408,7 @@ fun WorkspaceDetailPage(id: String) {
     }
 
     deleteTarget?.let { entry ->
-        RikkaConfirmDialog(
+        ZovexConfirmDialog(
             show = true,
             title = if (entry.isDirectory) stringResource(R.string.workspace_detail_delete_directory) else stringResource(R.string.workspace_detail_delete_file),
             confirmText = stringResource(R.string.common_delete),

@@ -19,7 +19,7 @@ import com.divinemaginmc.ai.ui.UIMessagePart
 import com.divinemaginmc.zovex.data.ai.AgentTurnTracker
 import com.divinemaginmc.zovex.data.ai.AutomationRecorder
 import com.divinemaginmc.zovex.data.ai.tools.ToolInvocationContext
-import com.divinemaginmc.zovex.service.RikkaAccessibilityService
+import com.divinemaginmc.zovex.service.ZovexAccessibilityService
 
 private suspend fun waitForForegroundPackage(
     expectedPkg: String,
@@ -29,7 +29,7 @@ private suspend fun waitForForegroundPackage(
     val deadline = System.currentTimeMillis() + timeoutMs
     var current: String? = null
     while (System.currentTimeMillis() < deadline) {
-        val svc = RikkaAccessibilityService.instance ?: return null
+        val svc = ZovexAccessibilityService.instance ?: return null
         current = svc.rootInActiveWindow?.packageName?.toString()
         if (current == expectedPkg) return current
         delay(stepMs)
@@ -106,7 +106,7 @@ fun launchAppTool(
             // ignored and subsequent screen-automation calls will loop on
             // wrong_foreground_app. Only meaningful when AccessibilityService is bound;
             // when unbound we cannot verify and report confirmed_foreground:false.
-            val accessibilityRunning = RikkaAccessibilityService.instance != null
+            val accessibilityRunning = ZovexAccessibilityService.instance != null
             val finalForeground: String? = if (accessibilityRunning && !keyLocked) {
                 waitForForegroundPackage(pkg)
             } else null
@@ -156,7 +156,7 @@ fun launchAppTool(
                                     put("warn", "Screen is woken but PIN/biometric keyguard is up. The user must unlock for the launched app to be visible and drivable.")
                                 }
                             }
-                            RikkaAccessibilityService.instance?.let { svc ->
+                            ZovexAccessibilityService.instance?.let { svc ->
                                 put("after", screenStateJson(svc, screenChanged = null))
                             }
                             putAppPlaybook(playbook)
@@ -621,7 +621,7 @@ fun launchActivityTool(
                     .setClassName(pkg, activity)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             )
-            val accessibilityRunning = RikkaAccessibilityService.instance != null
+            val accessibilityRunning = ZovexAccessibilityService.instance != null
             val finalForeground: String? = if (accessibilityRunning && !keyLocked) {
                 waitForForegroundPackage(pkg)
             } else null
@@ -641,7 +641,7 @@ fun launchActivityTool(
                                 put("warn", "Screen is woken but PIN/biometric keyguard is up. The user must unlock before this screen is visible.")
                             }
                         }
-                        RikkaAccessibilityService.instance?.let { svc ->
+                        ZovexAccessibilityService.instance?.let { svc ->
                             put("after", screenStateJson(svc, screenChanged = null))
                         }
                     }.toString()

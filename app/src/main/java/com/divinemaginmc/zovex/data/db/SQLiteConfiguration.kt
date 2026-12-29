@@ -7,7 +7,7 @@ import io.requery.android.database.sqlite.SQLiteDatabaseConfiguration
 
 /** Use the same SQLite extensions for the live database and backup validation. */
 internal object SQLiteConfiguration {
-    const val DATABASE_NAME = "rikka_hub"
+    const val DATABASE_NAME = "zovex"
 
     fun configure(context: Context, configuration: SQLiteDatabaseConfiguration): SQLiteDatabaseConfiguration {
         configuration.customExtensions.add(

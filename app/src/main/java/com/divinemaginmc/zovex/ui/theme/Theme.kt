@@ -38,7 +38,7 @@ enum class ColorMode {
 }
 
 @Composable
-fun RikkahubTheme(
+fun ZovexTheme(
     colorMode: ColorMode = rememberCurrentColorMode(),
     content: @Composable () -> Unit
 ) {

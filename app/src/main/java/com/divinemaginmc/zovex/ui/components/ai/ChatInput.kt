@@ -121,7 +121,7 @@ import com.divinemaginmc.zovex.ui.components.ui.cleanPanelOutline
 import com.divinemaginmc.zovex.ui.components.ui.permission.PermissionManager
 import com.divinemaginmc.zovex.ui.components.ui.permission.PermissionRecordAudio
 import com.divinemaginmc.zovex.ui.components.ui.permission.rememberPermissionState
-import com.divinemaginmc.zovex.ui.components.ui.rikkaGlassStyle
+import com.divinemaginmc.zovex.ui.components.ui.zovexGlassStyle
 import com.divinemaginmc.zovex.ui.context.LocalASRState
 import com.divinemaginmc.zovex.ui.context.LocalSettings
 import com.divinemaginmc.zovex.ui.context.LocalToaster
@@ -272,7 +272,7 @@ fun ChatInput(
     // Clean layout non-glass branch: a flat card with a hairline (Kelivo-style). Fill and rim come
     // from the shared clean-panel helpers, so the header above is made of exactly the same pair.
     // The opacity slider scales both materials: the flat fill directly, the glass tint through
-    // rikkaGlassStyle's tintStrength (0 = clear, 1 = the recipe's own tint).
+    // zovexGlassStyle's tintStrength (0 = clear, 1 = the recipe's own tint).
     val darkTheme = LocalDarkMode.current
     val cleanOpacity = if (cleanLayout) settings.displaySetting.cleanLayoutBottomOpacity else 1f
     val cleanCardColor = cleanPanelFill(cleanOpacity)
@@ -310,7 +310,7 @@ fun ChatInput(
                         if (useGlass) {
                             Modifier.hazeGlass(
                                 input = HazeInput.Sources(hazeState),
-                                style = rikkaGlassStyle(
+                                style = zovexGlassStyle(
                                     containerShape,
                                     blurRadius = 12.dp,
                                     depth = 0.4f,

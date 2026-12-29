@@ -27,5 +27,5 @@ module Zovex
   end
 end
 
-users = [Zovex::User.new("Rikka")]
+users = [Zovex::User.new("Zovex")]
 users.each { |user| puts user.greet }

@@ -1,6 +1,6 @@
 # Zovex Agent 纯化版 · 二期工程（PHASE2）
 
-> 立项：2026-10-02 ｜ 仓库：`wuyhong715/rikkahub-agent-pure`（公开，AGPL-3.0）
+> 立项：2026-10-02 ｜ 仓库：`Divinemaginmc/Zovex`（公开，AGPL-3.0）
 > 一期（T-01~T-12）已全部完成并 squash 合并；唯一遗留 = **T-03 前缀缓存旧结论作废，待假代理复测**。
 
 ---
@@ -95,14 +95,14 @@
 ### 3.5 ★ token 现状（P2-11 的落点，本轮新实核）
 
 - **AI 核心在独立模块 `ai/`**（非 app 模块）。
-- `ai/src/main/java/me/rerere/ai/core/Usage.kt` →
+- `ai/src/main/java/com/divinemaginmc/ai/core/Usage.kt` →
   ```kotlin
   data class TokenUsage(promptTokens=0, completionTokens=0, cachedTokens=0, totalTokens=0, cost: Double? = null)
   fun TokenUsage?.merge(other: TokenUsage): TokenUsage   // ★ 语义有坑，见下
   ```
 - **采集/聚合点**：
   - provider 流式解码器产 `StreamChunk.Usage`（`ChatCompletionsStreamDecoder.kt:80` 解析 `payload["usage"]`；`GoogleStreamDecoder.kt:50`）
-  - **回合聚合点** = `ai/src/main/java/me/rerere/ai/ui/StreamChunkHandler.kt:338` → `usage = last().usage.merge(result.usage ?: TokenUsage())`
+  - **回合聚合点** = `ai/src/main/java/com/divinemaginmc/ai/ui/StreamChunkHandler.kt:338` → `usage = last().usage.merge(result.usage ?: TokenUsage())`
 - **已有单测**：`ai/src/test/.../ChatCompletionsUsageParsingTest.kt`、`ai/src/test/.../UsageTest.kt` ⇒ **P2-11 有现成测试落点**。
 - 持久化：`ui/.../message/ChatMessageNerdLine.kt:73-78` 渲染 footer；`MessageNodeDAO.kt:59` `cachedTokens: Long = 0`。
 - 统计页**已存在**：`ui/pages/stats/StatsPage.kt` / `StatsVM.kt`（含 `totalCachedTokens`、`stats_page_cache_hit_rate`）。
@@ -272,10 +272,10 @@ P2-05(调色板) 服务于 P2-06 的 UI
 
 ## 7. 关键路径速查
 
-- 仓库：`wuyhong715/rikkahub-agent-pure`；master = `f518a65deabb0666d35412127cee1e9ef8b418c3`（P2-14 合并后）
+- 仓库：`Divinemaginmc/Zovex`；master = `f518a65deabb0666d35412127cee1e9ef8b418c3`（P2-14 合并后）
 - 容器工作副本：`/tmp/pure-t01`（`/workspace/vps.sh 'cd /tmp/pure-t01 && …'`）
 - 模块：`app/`（UI·服务·数据）+ **`ai/`（AI 核心：provider / StreamingChunk / Usage）**
-- 一期文档：`/workspace/rikkahub-pure/`（HANDOFF.md / PLAN.md / PROJECT.md / TASKS.md / TASK_PLAN.md）
+- 一期文档：`/workspace/zovex-pure/`（HANDOFF.md / PLAN.md / PROJECT.md / TASKS.md / TASK_PLAN.md）
 - 本期本文档 = `PHASE2.md`
 
 ---
@@ -330,7 +330,7 @@ P2-05(调色板) 服务于 P2-06 的 UI
 
 ### P2-11c 用量账本存储层 ✅ 已合并（2026-10-02，PR #15 / squash `9445f178`）
 
-交付：`app/src/main/java/me/rerere/rikkahub/data/usage/` 五个新文件 + 一个单测（+396 行，**零既有文件改动**）。
+交付：`app/src/main/java/com/divinemaginmc/zovex/data/usage/` 五个新文件 + 一个单测（+396 行，**零既有文件改动**）。
 
 - `UsagePurpose`（12 类：MAIN/TOOL_LOOP/COMPACTION/TITLE/SUGGESTION/MEMORY_EXTRACT/SUBAGENT/CRON/WORKFLOW/SKILL_TEST/TRANSLATION/UNKNOWN，按枚举名入库）。
 - `UsageRecordEntity`（`usage_records`：**一次模型往返一行**，只存元数据不存消息内容；带 P2-11a 的 provenance 列，`cached_tokens_reported=false` 才能把「没报」与「报了 0」分开；成本列留空、写入时冻结，待 P2-11d 价格表）。
@@ -1100,7 +1100,7 @@ P2-22（#43）把安装类工具改为「放行 + 产物默认 disabled」（`mc
 
 ### 9.1 必做（有明确验收条件，但尚未装机验证）
 
-> ★ **逐条勾选清单**：`/workspace/rikkahub-pure/QA-PHASE2.md`（A＝二期 15 条 / B＝一期 T-03 假代理复测 3 条 / C＝§6 待决 4/5；含前置准备、取证命令与结果汇总表）。
+> ★ **逐条勾选清单**：`/workspace/zovex-pure/QA-PHASE2.md`（A＝二期 15 条 / B＝一期 T-03 假代理复测 3 条 / C＝§6 待决 4/5；含前置准备、取证命令与结果汇总表）。
 1. ✅ **二期整体装机实测＝2026-10-03 已跑完（通过）** —— 用户结论：「**二期功能基本实现，没有明显恶性 bug**」（A 组 15 条视为通过）。过程发现 **13 条问题**全部记录在 `QA-PHASE2.md` **§D**：**二期内 8 条均非恶性**（唯一确诊代码缺陷＝**D11** `OrchestrationTree.build` 用 `run.id` 查 `usageByRun`、键应为 `run.domainId`，1 行可修、影响面限编排树展示）；**二期外 5 条**留产品改进池。★ **未跑**：B 组（一期 T-03 假代理复测）、C 组（§6 待决 4/5）。以下为原逐条验收清单（存档）：
    - **P2-02**：关掉一个工具 → 模型收到 `tool_not_found`；重开恢复。
    - **P2-04**：子 agent 能用父**未启用**的本地工具；被冻结类工具（设备 UI / 逐次确认 / `subagent_*`）一律拒且信封可读。

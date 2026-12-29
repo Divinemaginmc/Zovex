@@ -215,8 +215,8 @@ class SkillZipImporterTest {
         // must NOT trip the up-front rejection. The canonical-path check is the safety
         // floor; spaces alone are legitimate.
         val zip = buildZip(listOf(
-            "rikka skill/SKILL.md" to sampleSkillMd.toByteArray(Charsets.UTF_8),
-            "rikka skill/notes file.txt" to "with space".toByteArray(Charsets.UTF_8),
+            "zovex skill/SKILL.md" to sampleSkillMd.toByteArray(Charsets.UTF_8),
+            "zovex skill/notes file.txt" to "with space".toByteArray(Charsets.UTF_8),
         ))
         val result = SkillZipImporter.extractZipToDir(ByteArrayInputStream(zip), destDir)
         // The up-front filter must NOT reject spaces — only leading slashes, backslashes,

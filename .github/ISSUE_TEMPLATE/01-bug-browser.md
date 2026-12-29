@@ -37,7 +37,7 @@ Attach a clip or screenshot. For headless mode, the streamed photo from your Tel
 
 If the app reaches the chat, ask the assistant: *"generate a bug report"*. It produces a redacted ZIP via the `generate_bug_report` tool. Attach it here.
 
-If you can attach an adb logcat: `adb logcat -d | grep -E "RikkaWebView|BrowserController|RikkaWebViewConsole" > browser.log` and attach `browser.log`.
+If you can attach an adb logcat: `adb logcat -d | grep -E "ZovexWebView|BrowserController|ZovexWebViewConsole" > browser.log` and attach `browser.log`.
 
 ## Version + device
 

@@ -78,7 +78,7 @@ internal class AppForegroundTriggerFamily(
     companion object { private const val TAG = "WorkflowTrigger" }
 }
 
-/** Bridge from [com.divinemaginmc.zovex.service.RikkaAccessibilityService] to the family. */
+/** Bridge from [com.divinemaginmc.zovex.service.ZovexAccessibilityService] to the family. */
 object AppForegroundDispatcher {
     @Volatile private var family: AppForegroundTriggerFamily? = null
     @Volatile private var foregroundConsumerCount: Int = 0

@@ -52,7 +52,7 @@ fun tapTool(
     execute = { input ->
         AgentTurnTracker.recordAutomationAction()
         // Wake screen so gestures land on a visible surface, not a dark screen.
-        val wakeOk = com.divinemaginmc.zovex.service.RikkaAccessibilityService.instance
+        val wakeOk = com.divinemaginmc.zovex.service.ZovexAccessibilityService.instance
             ?.let { wakeScreenIfNeeded(it) } ?: true
         val x = coordOrError(input, "x")
         val y = coordOrError(input, "y")
@@ -133,7 +133,7 @@ fun longPressTool(
     },
     execute = { input ->
         AgentTurnTracker.recordAutomationAction()
-        val wakeOk = com.divinemaginmc.zovex.service.RikkaAccessibilityService.instance
+        val wakeOk = com.divinemaginmc.zovex.service.ZovexAccessibilityService.instance
             ?.let { wakeScreenIfNeeded(it) } ?: true
         val x = coordOrError(input, "x")
         val y = coordOrError(input, "y")

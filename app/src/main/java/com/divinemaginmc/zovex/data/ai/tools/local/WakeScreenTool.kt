@@ -42,7 +42,7 @@ internal object ScreenWaker {
             PowerManager.FULL_WAKE_LOCK or
                 PowerManager.ACQUIRE_CAUSES_WAKEUP or
                 PowerManager.ON_AFTER_RELEASE,
-            "rikkahub:wake_screen"
+            "zovex:wake_screen"
         )
         return try {
             wl.acquire(holdMs)

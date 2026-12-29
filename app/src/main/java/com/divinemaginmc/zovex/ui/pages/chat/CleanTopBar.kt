@@ -48,7 +48,7 @@ import com.divinemaginmc.zovex.data.usage.TurnFooter
 import com.divinemaginmc.zovex.ui.components.ui.cleanHeaderShape
 import com.divinemaginmc.zovex.ui.components.ui.cleanPanelFill
 import com.divinemaginmc.zovex.ui.components.ui.cleanPanelOutline
-import com.divinemaginmc.zovex.ui.components.ui.rikkaGlassStyle
+import com.divinemaginmc.zovex.ui.components.ui.zovexGlassStyle
 import com.divinemaginmc.zovex.ui.context.LocalToaster
 import com.divinemaginmc.zovex.ui.theme.LocalDarkMode
 import org.koin.androidx.compose.koinViewModel
@@ -204,7 +204,7 @@ internal fun CleanTopBarPanel(
                 if (glass) {
                     Modifier.hazeGlass(
                         input = HazeInput.Sources(hazeState),
-                        style = rikkaGlassStyle(
+                        style = zovexGlassStyle(
                             shape,
                             blurRadius = 12.dp,
                             depth = 0.4f,

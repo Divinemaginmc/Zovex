@@ -17,7 +17,6 @@ import com.divinemaginmc.zovex.data.ai.GenerationLoop
 import com.divinemaginmc.zovex.data.ai.TranslationHandler
 import com.divinemaginmc.zovex.data.ai.transformers.TemplateTransformer
 import com.divinemaginmc.zovex.data.api.HuggingFaceAPI
-import com.divinemaginmc.zovex.data.api.ZovexAPI
 import com.divinemaginmc.zovex.data.codex.CodexAccountRepository
 import com.divinemaginmc.zovex.data.codex.CodexCredentialStore
 import com.divinemaginmc.zovex.data.codex.CodexOAuthManager
@@ -45,13 +44,10 @@ import com.divinemaginmc.zovex.data.network.SettingsSocks5Authenticator
 import com.divinemaginmc.zovex.data.sync.webdav.WebDavSync
 import com.divinemaginmc.search.SearchService
 import com.divinemaginmc.zovex.data.sync.S3Sync
-import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import org.koin.dsl.module
 import org.koin.core.qualifier.named
-import retrofit2.Retrofit
-import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
@@ -451,14 +447,4 @@ val dataSourceModule = module {
         )
     }
 
-    single<Retrofit> {
-        Retrofit.Builder()
-            .baseUrl("https://api.rikka-ai.com")
-            .addConverterFactory(get<Json>().asConverterFactory("application/json; charset=UTF8".toMediaType()))
-            .build()
-    }
-
-    single<ZovexAPI> {
-        get<Retrofit>().create(ZovexAPI::class.java)
-    }
 }

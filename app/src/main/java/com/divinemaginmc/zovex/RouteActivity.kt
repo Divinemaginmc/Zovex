@@ -143,7 +143,7 @@ import com.divinemaginmc.zovex.ui.pages.stats.StatsPage
 import com.divinemaginmc.zovex.ui.pages.translator.TranslatorPage
 import com.divinemaginmc.zovex.ui.pages.webview.WebViewPage
 import com.divinemaginmc.zovex.ui.theme.LocalDarkMode
-import com.divinemaginmc.zovex.ui.theme.RikkahubTheme
+import com.divinemaginmc.zovex.ui.theme.ZovexTheme
 import com.divinemaginmc.zovex.utils.CrashHandler
 import com.divinemaginmc.zovex.utils.openUsageAccessSettings
 import com.divinemaginmc.zovex.utils.resolveInitialChatStack
@@ -202,7 +202,7 @@ class RouteActivity : ComponentActivity() {
             handleIntent(intent)
         }
         setContent {
-            RikkahubTheme {
+            ZovexTheme {
                 @OptIn(coil3.annotation.ExperimentalCoilApi::class)
                 setSingletonImageLoaderFactory { context ->
                     ImageLoader.Builder(context)

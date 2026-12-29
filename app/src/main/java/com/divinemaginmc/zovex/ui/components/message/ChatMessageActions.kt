@@ -62,7 +62,7 @@ import com.divinemaginmc.hugeicons.stroke.WebDesign01
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.data.model.MessageNode
 import com.divinemaginmc.zovex.ui.components.ui.FrostedPlateSpec
-import com.divinemaginmc.zovex.ui.components.ui.RikkaConfirmDialog
+import com.divinemaginmc.zovex.ui.components.ui.ZovexConfirmDialog
 import com.divinemaginmc.zovex.ui.components.ui.frostedPlate
 import com.divinemaginmc.zovex.ui.context.LocalSettings
 import com.divinemaginmc.zovex.ui.context.LocalTTSState
@@ -268,7 +268,7 @@ fun ColumnScope.ChatMessageActionButtons(
     }
 
     // Regenerate confirmation dialog
-    RikkaConfirmDialog(
+    ZovexConfirmDialog(
         show = showRegenerateConfirm,
         title = stringResource(R.string.regenerate),
         confirmText = stringResource(R.string.confirm),

@@ -75,7 +75,7 @@ import com.divinemaginmc.zovex.data.files.SkillMetadata
 import com.divinemaginmc.zovex.Screen
 import com.divinemaginmc.zovex.skills.CatalogEntry
 import com.divinemaginmc.zovex.ui.components.nav.BackButton
-import com.divinemaginmc.zovex.ui.components.ui.RikkaConfirmDialog
+import com.divinemaginmc.zovex.ui.components.ui.ZovexConfirmDialog
 import com.divinemaginmc.zovex.ui.context.LocalNavController
 import com.divinemaginmc.zovex.ui.context.LocalToaster
 import com.divinemaginmc.zovex.ui.theme.CustomColors
@@ -369,7 +369,7 @@ fun SkillsPage() {
         )
     }
 
-    RikkaConfirmDialog(
+    ZovexConfirmDialog(
         show = deleteTarget != null,
         title = stringResource(R.string.skills_page_delete_title),
         confirmText = stringResource(R.string.delete),
@@ -385,7 +385,7 @@ fun SkillsPage() {
 
     // Group deletion — one dialog, two modes: keep skills (they fall back to Ungrouped) or
     // uninstall them along with the group.
-    RikkaConfirmDialog(
+    ZovexConfirmDialog(
         show = deleteGroupTarget != null,
         title = stringResource(R.string.skills_page_group_delete),
         confirmText = stringResource(R.string.delete),

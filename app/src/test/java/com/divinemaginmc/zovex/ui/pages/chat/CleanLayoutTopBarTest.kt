@@ -9,20 +9,20 @@ class CleanLayoutTopBarTest {
 
     @Test
     fun `subtitle keeps assistant model and token count`() {
-        assertEquals("Rikka / GPT / 1234 tokens", topBarSubtitle("Rikka", "GPT", 1234L))
-        assertEquals("Rikka / GPT / 1 token", topBarSubtitle("Rikka", "GPT", 1L))
-        assertEquals("Rikka / GPT / 0 tokens", topBarSubtitle("Rikka", "GPT", 0L))
+        assertEquals("Zovex / GPT / 1234 tokens", topBarSubtitle("Zovex", "GPT", 1234L))
+        assertEquals("Zovex / GPT / 1 token", topBarSubtitle("Zovex", "GPT", 1L))
+        assertEquals("Zovex / GPT / 0 tokens", topBarSubtitle("Zovex", "GPT", 0L))
     }
 
     @Test
     fun `regular subtitle token suffix stays a complete trailing piece`() {
-        assertEquals("Rikka / GPT", topBarSubtitleName("Rikka", "GPT"))
+        assertEquals("Zovex / GPT", topBarSubtitleName("Zovex", "GPT"))
         assertEquals(" / 0 tokens", topBarTokenSuffix(0L))
         assertEquals(" / 1 token", topBarTokenSuffix(1L))
         assertEquals(" / 1234 tokens", topBarTokenSuffix(1234L))
         assertEquals(
-            topBarSubtitleName("Rikka", "GPT") + topBarTokenSuffix(1234L),
-            topBarSubtitle("Rikka", "GPT", 1234L),
+            topBarSubtitleName("Zovex", "GPT") + topBarTokenSuffix(1234L),
+            topBarSubtitle("Zovex", "GPT", 1234L),
         )
         // The count is a suffix of the full line, so the bar can ellipsize the name and still
         // show this piece whole. "0 tokens" must not collapse to "0 t".

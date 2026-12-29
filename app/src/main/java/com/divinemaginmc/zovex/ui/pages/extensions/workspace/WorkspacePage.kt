@@ -49,7 +49,7 @@ import com.divinemaginmc.zovex.data.db.entity.WorkspaceEntity
 import androidx.compose.ui.res.stringResource
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.ui.components.nav.BackButton
-import com.divinemaginmc.zovex.ui.components.ui.RikkaConfirmDialog
+import com.divinemaginmc.zovex.ui.components.ui.ZovexConfirmDialog
 import com.divinemaginmc.zovex.ui.context.LocalNavController
 import com.divinemaginmc.zovex.ui.theme.CustomColors
 import com.divinemaginmc.zovex.utils.plus
@@ -129,7 +129,7 @@ fun WorkspacePage(vm: WorkspaceVM = koinViewModel()) {
         )
     }
 
-    RikkaConfirmDialog(
+    ZovexConfirmDialog(
         show = deleteTarget != null,
         title = stringResource(R.string.workspace_page_delete),
         confirmText = stringResource(R.string.common_delete),

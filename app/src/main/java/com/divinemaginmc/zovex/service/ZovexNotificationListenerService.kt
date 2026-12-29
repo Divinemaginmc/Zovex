@@ -19,14 +19,14 @@ import com.divinemaginmc.zovex.data.telegram.TelegramBotClient
 import com.divinemaginmc.zovex.data.telegram.TelegramBotPreferences
 import org.koin.android.ext.android.inject
 
-private const val TAG = "RikkaNListener"
+private const val TAG = "ZovexNListener"
 // Generous ring so a busy morning (school bus app + Slack + WhatsApp + Instagram +
 // dozen others piling notifications on while the user wakes up) does not silently roll
 // over within ~10 minutes. The ring is held in memory only; entries cost ~200 bytes
 // each so 500 entries is ~100KB — well below the per-process Java heap budget.
 private const val RING_SIZE = 500
 private const val MAX_TEXT_BYTES = 4096
-// Cache window for [RikkaNotificationListenerService.listActive]'s mapped entries.
+// Cache window for [ZovexNotificationListenerService.listActive]'s mapped entries.
 // Short enough that a freshly posted notification appears on the next user turn (loop
 // guard's freshness TTL is 5 s) but long enough that a single LLM tool turn that calls
 // list_active_notifications + dismiss_notification + list_active_notifications again
@@ -41,7 +41,7 @@ private const val ACTIVE_LIST_CACHE_TTL_MS = 1_000L
  * Bound by the OS once the user enables Zovex in Settings -> Notification access.
  * The companion singleton lets tool factories reach the live instance synchronously.
  */
-class RikkaNotificationListenerService : NotificationListenerService() {
+class ZovexNotificationListenerService : NotificationListenerService() {
 
     private val whitelistPrefs: NotificationListenerPreferences by inject()
     private val telegramPrefs: TelegramBotPreferences by inject()
@@ -303,7 +303,7 @@ class RikkaNotificationListenerService : NotificationListenerService() {
 
     companion object {
         @Volatile
-        var instance: RikkaNotificationListenerService? = null
+        var instance: ZovexNotificationListenerService? = null
             private set
     }
 }

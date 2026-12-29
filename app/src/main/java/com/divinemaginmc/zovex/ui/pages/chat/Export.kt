@@ -104,7 +104,7 @@ import com.divinemaginmc.zovex.ui.context.LocalNavController
 import com.divinemaginmc.zovex.ui.context.LocalSettings
 import com.dokar.sonner.rememberToasterState
 import com.divinemaginmc.zovex.ui.context.LocalToaster
-import com.divinemaginmc.zovex.ui.theme.RikkahubTheme
+import com.divinemaginmc.zovex.ui.theme.ZovexTheme
 import com.divinemaginmc.zovex.utils.exportImage
 import com.divinemaginmc.zovex.utils.getActivity
 import com.divinemaginmc.zovex.utils.JsonInstantPretty
@@ -464,7 +464,7 @@ private fun ExportedChatImage(
     val navBackStack = remember { mutableStateListOf<NavKey>() }
     val navigator = Navigator(navBackStack)
     val toasterState = rememberToasterState()
-    RikkahubTheme {
+    ZovexTheme {
         CompositionLocalProvider(
             LocalNavController provides navigator,
             LocalToaster provides toasterState
@@ -491,7 +491,7 @@ private fun ExportedChatImage(
                                 fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
                             )
                             Text(
-                                text = "${LocalDateTime.now().toLocalString()}  github.com/wuyhong715/rikkahub-agent-pure",
+                                text = "${LocalDateTime.now().toLocalString()}  github.com/Divinemaginmc/Zovex",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

@@ -27,7 +27,7 @@ fun rememberAppTypography(displaySetting: DisplaySetting): Typography {
 
 /**
  * The system font scale before [DisplaySetting.uiFontScale] was applied. Provided by the
- * outermost [RikkahubTheme] so a nested theme (e.g. the terminal's forced-dark one) does not
+ * outermost [ZovexTheme] so a nested theme (e.g. the terminal's forced-dark one) does not
  * multiply the scale a second time.
  */
 internal val LocalBaseFontScale = staticCompositionLocalOf<Float?> { null }

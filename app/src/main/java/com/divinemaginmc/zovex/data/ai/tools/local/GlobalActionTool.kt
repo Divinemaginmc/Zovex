@@ -50,7 +50,7 @@ fun globalActionTool(
     },
     execute = { input ->
         AgentTurnTracker.recordAutomationAction()
-        val wakeOk = com.divinemaginmc.zovex.service.RikkaAccessibilityService.instance
+        val wakeOk = com.divinemaginmc.zovex.service.ZovexAccessibilityService.instance
             ?.let { wakeScreenIfNeeded(it) } ?: true
         val action = input.jsonObject["action"]?.jsonPrimitive?.contentOrNull
         val code = action?.let { ACTION_MAP[it] }

@@ -3,7 +3,7 @@ punctuation	{
 attr	"name"
 punctuation	:
 	 
-string	"rikkahub"
+string	"zovexhub"
 punctuation	,
 	\n  
 attr	"version"

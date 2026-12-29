@@ -314,10 +314,17 @@ sealed class SearchServiceOptions {
     ) : SearchServiceOptions()
 
     @Serializable
-    @SerialName("rikkahub")
+    @SerialName("zovex")
     data class ZovexOptions(
         override val id: Uuid = Uuid.random(),
         val apiKey: String = "",
+        /**
+         * Full URL of the search endpoint, path included (e.g. `https://host/v1/search`).
+         *
+         * Empty means "not configured": [ZovexSearchService] then fails with a message pointing
+         * the user at this setting rather than calling a host this app does not operate.
+         */
+        val endpoint: String = "",
         val depth: String = "standard",
     ) : SearchServiceOptions()
 

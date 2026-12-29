@@ -6,7 +6,7 @@ import android.util.Log
 import com.divinemaginmc.zovex.data.ai.tools.ToolInvocationContext
 import com.divinemaginmc.zovex.data.ai.tools.local.InteractiveToolStreamer
 import com.divinemaginmc.zovex.data.repository.TelegramChatRepository
-import com.divinemaginmc.zovex.service.RikkaAccessibilityService
+import com.divinemaginmc.zovex.service.ZovexAccessibilityService
 import java.io.File
 import java.io.FileOutputStream
 
@@ -47,7 +47,7 @@ object TelegramStreamSignal {
 
 /**
  * [InteractiveToolStreamer] implementation that captures the real device screen via
- * [RikkaAccessibilityService] and sends the PNG to the originating Telegram chat.
+ * [ZovexAccessibilityService] and sends the PNG to the originating Telegram chat.
  *
  * Flow:
  *  1. Guard: non-headless invocations bail immediately (no-op).
@@ -121,11 +121,11 @@ class TelegramInteractiveToolStreamer(
 
     private suspend fun captureScreenOrNull(): Bitmap? {
         return runCatching {
-            val svc = RikkaAccessibilityService.instance ?: return null
+            val svc = ZovexAccessibilityService.instance ?: return null
             val outcome = svc.captureScreenshot(displayId = 0)
             when (outcome) {
-                is RikkaAccessibilityService.ScreenshotOutcome.Success -> outcome.bitmap
-                is RikkaAccessibilityService.ScreenshotOutcome.Failure -> {
+                is ZovexAccessibilityService.ScreenshotOutcome.Success -> outcome.bitmap
+                is ZovexAccessibilityService.ScreenshotOutcome.Failure -> {
                     Log.d(TAG, "captureScreenOrNull: capture failed: ${outcome.reason}")
                     null
                 }

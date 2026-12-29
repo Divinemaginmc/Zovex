@@ -73,7 +73,7 @@ import com.divinemaginmc.hugeicons.stroke.PlusSign
 import com.divinemaginmc.hugeicons.stroke.Tick01
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.ui.components.nav.BackButton
-import com.divinemaginmc.zovex.ui.components.ui.RikkaConfirmDialog
+import com.divinemaginmc.zovex.ui.components.ui.ZovexConfirmDialog
 import com.divinemaginmc.zovex.ui.context.LocalToaster
 import com.divinemaginmc.zovex.ui.pages.setting.components.PresetThemeButtonGroup
 import com.divinemaginmc.zovex.ui.theme.CustomColors
@@ -286,7 +286,7 @@ fun SettingThemePage(vm: SettingVM = koinViewModel()) {
         )
     }
 
-    RikkaConfirmDialog(
+    ZovexConfirmDialog(
         show = deletingTheme != null,
         title = stringResource(R.string.setting_theme_page_delete_theme_title),
         confirmText = stringResource(android.R.string.ok),

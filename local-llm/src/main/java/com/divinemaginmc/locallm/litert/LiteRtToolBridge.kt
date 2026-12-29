@@ -8,12 +8,12 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import com.divinemaginmc.ai.core.InputSchema
-import com.divinemaginmc.ai.core.Tool as RikkaTool
+import com.divinemaginmc.ai.core.Tool as ZovexTool
 
 private const val TAG = "LiteRtToolDeclaration"
 
 /**
- * Declares one Rikka tool to the LiteRT-LM runtime under its real name and real JSON
+ * Declares one Zovex tool to the LiteRT-LM runtime under its real name and real JSON
  * schema.
  *
  * The SDK builds its tool description from [getToolDescriptionJsonString]: it parses the
@@ -37,7 +37,7 @@ private const val TAG = "LiteRtToolDeclaration"
  * local model could invoke a destructive tool with no prompt and no HARDLINE check, and its
  * calls never appeared in the transcript as tool steps.
  */
-internal class LiteRtToolDeclaration(private val tool: RikkaTool) : OpenApiTool {
+internal class LiteRtToolDeclaration(private val tool: ZovexTool) : OpenApiTool {
 
     /**
      * The rendered declaration. Built once: [LiteRtProvider] measures its length to fit the

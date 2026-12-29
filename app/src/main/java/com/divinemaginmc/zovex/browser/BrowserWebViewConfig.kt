@@ -27,7 +27,7 @@ import android.webkit.WebView
  * Pulling the configuration into one shared function means future fixes for either
  * mode automatically benefit the other.
  */
-internal fun configureWebViewForRikka(webView: WebView) {
+internal fun configureWebViewForZovex(webView: WebView) {
     webView.settings.apply {
         javaScriptEnabled = true
         domStorageEnabled = true

@@ -273,12 +273,12 @@ class ChatServiceTest {
     fun `auto with the built-in provider disabled resolves to the current chat model`() {
         val chatModel = Model(modelId = "gpt-5")
         val autoModel = Model(id = DEFAULT_AUTO_MODEL_ID, modelId = "auto")
-        val rikkaHub = ProviderSetting.OpenAI(enabled = false, name = "Zovex", models = listOf(autoModel))
+        val zovexHub = ProviderSetting.OpenAI(enabled = false, name = "Zovex", models = listOf(autoModel))
         val chatProvider = ProviderSetting.OpenAI(enabled = true, name = "OpenAI", models = listOf(chatModel))
         val settings = Settings(
             compressModelId = autoModel.id,
             chatModelId = chatModel.id,
-            providers = listOf(rikkaHub, chatProvider),
+            providers = listOf(zovexHub, chatProvider),
         )
 
         assertEquals(chatModel, resolveCompressionModel(settings))
@@ -289,13 +289,13 @@ class ChatServiceTest {
         val chatModel = Model(modelId = "gpt-5")
         val autoModel = Model(id = DEFAULT_AUTO_MODEL_ID, modelId = "auto")
         val fallbackModel = Model(modelId = "fallback-model")
-        val rikkaHub = ProviderSetting.OpenAI(enabled = false, name = "Zovex", models = listOf(autoModel))
+        val zovexHub = ProviderSetting.OpenAI(enabled = false, name = "Zovex", models = listOf(autoModel))
         val chatProvider = ProviderSetting.OpenAI(enabled = false, name = "OpenAI", models = listOf(chatModel))
         val enabledProvider = ProviderSetting.OpenAI(enabled = true, name = "Groq", models = listOf(fallbackModel))
         val settings = Settings(
             compressModelId = autoModel.id,
             chatModelId = chatModel.id,
-            providers = listOf(rikkaHub, chatProvider, enabledProvider),
+            providers = listOf(zovexHub, chatProvider, enabledProvider),
         )
 
         assertEquals(fallbackModel, resolveCompressionModel(settings))
@@ -305,12 +305,12 @@ class ChatServiceTest {
     fun `no enabled provider at all resolves to null`() {
         val chatModel = Model(modelId = "gpt-5")
         val autoModel = Model(id = DEFAULT_AUTO_MODEL_ID, modelId = "auto")
-        val rikkaHub = ProviderSetting.OpenAI(enabled = false, name = "Zovex", models = listOf(autoModel))
+        val zovexHub = ProviderSetting.OpenAI(enabled = false, name = "Zovex", models = listOf(autoModel))
         val chatProvider = ProviderSetting.OpenAI(enabled = false, name = "OpenAI", models = listOf(chatModel))
         val settings = Settings(
             compressModelId = autoModel.id,
             chatModelId = chatModel.id,
-            providers = listOf(rikkaHub, chatProvider),
+            providers = listOf(zovexHub, chatProvider),
         )
 
         assertNull(resolveCompressionModel(settings))

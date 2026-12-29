@@ -74,7 +74,7 @@ keyword	end
 	\n\nusers = [
 title.class	Zovex::User
 	.new(
-string	"Rikka"
+string	"Zovex"
 	)]\nusers.each { |
 params	user
 	| puts user.greet }\n

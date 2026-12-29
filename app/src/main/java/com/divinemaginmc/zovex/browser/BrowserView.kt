@@ -431,7 +431,7 @@ internal fun enqueueBrowserDownload(
             ?: throw ActivityNotFoundException("no DownloadManager")
         Toast.makeText(ctx, ctx.getString(R.string.browser_download_started, fileName), Toast.LENGTH_SHORT).show()
     }.onFailure {
-        Log.w("RikkaWebView", "download failed for $url", it)
+        Log.w("ZovexWebView", "download failed for $url", it)
         Toast.makeText(ctx, R.string.browser_download_failed, Toast.LENGTH_SHORT).show()
     }
 }
@@ -481,9 +481,9 @@ private fun WebViewHost(
 
             // Shared with HeadlessBrowserSession — every render-related setting
             // (mixedContentMode, hardware layer, autoplay, UA strip, file:// access)
-            // lives in configureWebViewForRikka so foreground + headless behave
+            // lives in configureWebViewForZovex so foreground + headless behave
             // identically. See BrowserWebViewConfig.kt for the why.
-            configureWebViewForRikka(this)
+            configureWebViewForZovex(this)
 
             // Profile dir is informational — the global WebView databases live where the
             // WebView wants. We create the dir ourselves in BrowserActivity.onCreate so
@@ -555,8 +555,8 @@ private fun WebViewHost(
                     if (url != null) onUrlChange(url)
                     onCanGoBackChange(view?.canGoBack() == true)
                     onCanGoForwardChange(view?.canGoForward() == true)
-                    // Adb-friendly white-page diagnostic. Tag = "RikkaWebView". Filter:
-                    //   adb logcat -s RikkaWebView
+                    // Adb-friendly white-page diagnostic. Tag = "ZovexWebView". Filter:
+                    //   adb logcat -s ZovexWebView
                     // Dumps body innerText length + first 100 chars + meta viewport so
                     // you can tell at a glance whether the DOM is populated (render bug)
                     // or empty (load bug) without needing chrome://inspect.
@@ -572,7 +572,7 @@ private fun WebViewHost(
                         })
                         """.trimIndent(),
                     ) { json ->
-                        Log.d("RikkaWebView", "onPageFinished $url -> $json")
+                        Log.d("ZovexWebView", "onPageFinished $url -> $json")
                     }
                 }
 
@@ -584,7 +584,7 @@ private fun WebViewHost(
                     super.onReceivedError(view, request, error)
                     val isMainFrame = request?.isForMainFrame == true
                     Log.w(
-                        "RikkaWebView",
+                        "ZovexWebView",
                         "onReceivedError mainFrame=$isMainFrame url=${request?.url} code=${error?.errorCode} desc=${error?.description}",
                     )
                     // Main-frame failures otherwise render as a silent white page.
@@ -660,7 +660,7 @@ private fun WebViewHost(
                         }
                         Log.println(
                             priority,
-                            "RikkaWebViewConsole",
+                            "ZovexWebViewConsole",
                             "${message.sourceId()}:${message.lineNumber()} ${message.message()}",
                         )
                     }

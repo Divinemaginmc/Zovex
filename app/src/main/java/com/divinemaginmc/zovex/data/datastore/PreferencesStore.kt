@@ -636,73 +636,14 @@ class SettingsStore(
             )
         }
         .map {
-            val deletedDefaultIds = it.deletedBuiltInProviderIds
-            var providers = it.providers.ifEmpty {
-                DEFAULT_PROVIDERS.filter { p -> p.id !in deletedDefaultIds }
-            }.toMutableList()
-            // One-shot cleanup (2026-10): the upstream-sponsored built-in providers carrying
-            // affiliate links (AiHubMix / APIMart / 小马算力 / 随想AI网关 / MaruCode / AckAI /
-            // UnifyLLM) are no longer shipped in DEFAULT_PROVIDERS. Fresh installs never seed
-            // them; existing installs already have them, so drop only the rows the user never
-            // touched (still disabled, no API key, no models) and leave a configured one be.
-            providers.removeAll { provider ->
-                provider.builtIn &&
-                    provider.id in REMOVED_SPONSORED_PROVIDER_IDS &&
-                    !provider.enabled &&
-                    provider.models.isEmpty() &&
-                    when (provider) {
-                        is ProviderSetting.OpenAI -> provider.apiKey.isBlank()
-                        is ProviderSetting.Google -> provider.apiKey.isBlank()
-                        is ProviderSetting.Claude -> provider.apiKey.isBlank()
-                        else -> true
-                    }
-            }
-            // For existing installs that pre-date the on-device AICore provider being
-            // promoted to first-place, hoist it to the top so the user does not have to
-            // scroll past every legacy aggregator to find it.
-            val aicoreIndex = providers.indexOfFirst { it is ProviderSetting.AICore }
-            if (aicoreIndex > 0) {
-                val aicoreRow = providers.removeAt(aicoreIndex)
-                providers.add(0, aicoreRow)
-            }
-            DEFAULT_PROVIDERS.forEach { defaultProvider ->
-                if (defaultProvider.id in deletedDefaultIds) return@forEach
-                if (providers.none { it.id == defaultProvider.id }) {
-                    // On-device built-in providers (AICore, LiteRT) are pinned to the top of
-                    // the list in the order they appear in DEFAULT_PROVIDERS. Remote provider
-                    // defaults continue to append at the end so existing users see no
-                    // reordering of their configured remote providers.
-                    when (defaultProvider) {
-                        is ProviderSetting.AICore -> providers.add(0, defaultProvider.copyProvider())
-                        is ProviderSetting.LiteRtLocal -> {
-                            // Insert right after AICore, or at 0 if AICore is absent.
-                            // indexOfFirst returns -1 when absent; -1 + 1 = 0, so insert at 0.
-                            val insertAt = providers.indexOfFirst { it is ProviderSetting.AICore } + 1
-                            providers.add(insertAt, defaultProvider.copyProvider())
-                        }
-                        is ProviderSetting.LlamaCppLocal -> {
-                            // Insert right after LiteRtLocal, so it groups with the other
-                            // on-device provider instead of appending after every remote
-                            // provider below. Falls back to right after AICore, or 0, if
-                            // LiteRtLocal is absent - same absent-index fallback as above.
-                            val insertAt = providers.indexOfFirst { it is ProviderSetting.LiteRtLocal }
-                                .let { if (it >= 0) it + 1 else providers.indexOfFirst { p -> p is ProviderSetting.AICore } + 1 }
-                            providers.add(insertAt, defaultProvider.copyProvider())
-                        }
-                        else -> providers.add(defaultProvider.copyProvider())
-                    }
-                }
-            }
-            providers = providers.map { provider ->
-                val defaultProvider = DEFAULT_PROVIDERS.find { it.id == provider.id }
-                if (defaultProvider != null) {
-                    provider.copyProvider(
-                        builtIn = defaultProvider.builtIn,
-                        description = defaultProvider.description,
-                        shortDescription = defaultProvider.shortDescription,
-                    )
-                } else provider
-            }.toMutableList()
+            // Personal build: the provider list is closed. Whatever an older install stored —
+            // BYOK rows, a hand-edited base URL, extra models — is replaced by the pinned set on
+            // every load, so the app can only ever talk to the shipped endpoint.
+            //
+            // `deletedBuiltInProviderIds` is deliberately ignored: there is nothing to delete
+            // from a one-row list, and honouring it would leave the app with no provider at all.
+            // The persisted key stays so older settings JSON still decodes.
+            var providers = pinnedProviders(it.providers).toMutableList()
             var assistants = it.assistants.ifEmpty { DEFAULT_ASSISTANTS }.toMutableList()
             DEFAULT_ASSISTANTS.forEach { defaultAssistant ->
                 if (assistants.none { it.id == defaultAssistant.id }) {
@@ -1297,7 +1238,7 @@ data class WebDavConfig(
     val url: String = "",
     val username: String = "",
     val password: String = "",
-    val path: String = "rikkahub_backups",
+    val path: String = "zovex_backups",
     // Backed-up slices. New installs default to everything; a pre-granular `["DATABASE","FILES"]`
     // still decodes because BackupItem keeps the legacy FILES value, and is expanded on the next
     // write by BackupItem.normalize.

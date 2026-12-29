@@ -137,22 +137,10 @@ fun SettingProviderPage(vm: SettingVM = koinViewModel()) {
                 navigationIcon = {
                     BackButton()
                 },
-                actions = {
-                    ImportProviderButton {
-                        vm.updateSettings(
-                            settings.copy(
-                                providers = listOf(it.copyProvider(Uuid.random())) + settings.providers
-                            )
-                        )
-                    }
-                    AddButton {
-                        vm.updateSettings(
-                            settings.copy(
-                                providers = listOf(it) + settings.providers
-                            )
-                        )
-                    }
-                },
+                // Personal build: the provider list is closed — no add, no import. The single
+                // pinned provider comes from DEFAULT_PROVIDERS and is re-applied on every load,
+                // so anything added here would vanish on the next launch anyway.
+                actions = {},
                 scrollBehavior = scrollBehavior,
                 colors = CustomColors.topBarColors
             )
@@ -235,9 +223,9 @@ fun SettingProviderPage(vm: SettingVM = koinViewModel()) {
                                 onClick = {
                                     navController.navigate(Screen.SettingProviderDetail(providerId = provider.id.toString()))
                                 },
-                                onLongClick = {
-                                    providerToDelete = provider
-                                }
+                                // Deletion is closed too: the pinned provider is re-seeded on
+                                // every settings load, so the row would come straight back.
+                                onLongClick = {}
                             )
                         }
                     }

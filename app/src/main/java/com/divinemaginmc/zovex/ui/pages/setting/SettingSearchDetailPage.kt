@@ -832,6 +832,21 @@ internal fun ZovexOptions(
 ) {
     FormItem(
         label = {
+            Text(stringResource(R.string.search_detail_custom_url))
+        }
+    ) {
+        OutlinedTextField(
+            value = options.endpoint,
+            onValueChange = {
+                onUpdateOptions(options.copy(endpoint = it))
+            },
+            placeholder = { Text("https://host/v1/search") },
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+
+    FormItem(
+        label = {
             Text(stringResource(R.string.search_detail_api_key))
         }
     ) {
