@@ -919,6 +919,7 @@ private fun SelectionActionBar(
     }
 }
 
+/**
  * 抽屉控件胶囊。
  *
  * 抽屉的功能区不再是一张盖住列表的卡片：身份、入口、文件夹、底部动作都是这种小胶囊，
@@ -930,7 +931,6 @@ private val DrawerCapsuleShape = RoundedCornerShape(percent = 50)
 @Composable
 private fun drawerCapsuleColor(): Color = MaterialTheme.colorScheme.surfaceContainerHighest
 
-/**
 /**
  * ChatGPT-style drawer menu row: icon + label, full-width tap target.
  */
@@ -969,6 +969,7 @@ private fun DrawerRow(
 }
 
 
+/**
  * 让列表在顶部/底部控件所在的那一段淡出。
  *
  * 卡片被拿掉以后，滚过去的文字会直接穿过胶囊之间的缝隙。这里用 DstIn 只擦列表自己的像素，
