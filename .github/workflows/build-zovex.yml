@@ -21,6 +21,17 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
 
+      # :web:installWebUiDeps runs `bun install --frozen-lockfile` and
+      # :web:buildWebUi runs `pnpm run build`; neither is guaranteed on the
+      # runner image, and a missing bun fails the whole build in ~2 min.
+      - name: Set up Bun (web-ui dependency install)
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Ensure pnpm (web-ui build)
+        run: pnpm --version || npm install -g pnpm@latest
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
