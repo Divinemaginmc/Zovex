@@ -96,9 +96,8 @@ import com.divinemaginmc.zovex.ui.pages.extensions.PromptPage
 import com.divinemaginmc.zovex.ui.pages.extensions.QuickMessagesPage
 import com.divinemaginmc.zovex.ui.pages.extensions.skills.SkillDetailPage
 import com.divinemaginmc.zovex.ui.pages.extensions.skills.SkillsPage
-import com.divinemaginmc.zovex.ui.pages.gettingstarted.GETTING_STARTED_SEEN_KEY
-import com.divinemaginmc.zovex.ui.pages.gettingstarted.GettingStartedPage
-import com.divinemaginmc.zovex.ui.pages.gettingstarted.hasConfiguredModel
+import com.divinemaginmc.zovex.ui.pages.welcome.WELCOME_SEEN_KEY
+import com.divinemaginmc.zovex.ui.pages.welcome.WelcomePage
 import com.divinemaginmc.zovex.ui.pages.extensions.workspace.WorkspaceDetailPage
 import com.divinemaginmc.zovex.ui.pages.extensions.workspace.WorkspaceFileEditorPage
 import com.divinemaginmc.zovex.ui.pages.extensions.workspace.WorkspacePage
@@ -310,7 +309,28 @@ class RouteActivity : ComponentActivity() {
             )
         }
 
-        val backStack = if (initialChatIds.size > 1) {
+        // First launch. The old guide was gated on "no configured model", and Vexia ships keyless
+        // with a default model — so the gate was false on every fresh install and the guide never
+        // appeared at all. This one is gated on the welcome alone, so every install sees it once.
+        //
+        // It is the *root* of the stack, not something pushed over the chat: pushing it would put
+        // an empty conversation behind the pages (visible on the way back), and the first frame of
+        // that chat would flash before the guide arrived. A launch that already carries a
+        // destination — a share, a process-text selection, a deep link — skips it, because that
+        // intent is why the app was opened.
+        val welcomeSeen = remember { readBooleanPreference(WELCOME_SEEN_KEY, false) }
+        val startWithWelcome = remember {
+            !welcomeSeen &&
+                deepLinkConversationId == null &&
+                intent?.action != Intent.ACTION_SEND &&
+                intent?.action != Intent.ACTION_PROCESS_TEXT &&
+                intent?.action != ACTION_TRANSLATE
+        }
+        val chatStack = remember(initialChatIds) { initialChatIds.map { Screen.Chat(it) } }
+
+        val backStack = if (startWithWelcome) {
+            rememberNavBackStack(Screen.Welcome)
+        } else if (initialChatIds.size > 1) {
             rememberNavBackStack(Screen.Chat(initialChatIds[0]), Screen.Chat(initialChatIds[1]))
         } else {
             rememberNavBackStack(Screen.Chat(initialChatIds[0]))
@@ -322,18 +342,13 @@ class RouteActivity : ComponentActivity() {
             }
         }
 
-        // First-run guide. The stock app opens into an empty chat with no model, no tools and
-        // no permissions — the usual "installed it, now what?" dead end. If the user has not
-        // seen this guide and still has no usable model, push the checklist on top of the
-        // initial chat so the very first screen a new install sees explains what to do.
-        // Gated on `!settings.init` so we wait for the real settings, and on a single-entry
-        // Chat stack so we never hijack a share / deep-link launch.
-        val gettingStartedSeen = remember { readBooleanPreference(GETTING_STARTED_SEEN_KEY, false) }
-        LaunchedEffect(settings.init) {
-            if (!gettingStartedSeen && !settings.init && !settings.hasConfiguredModel() &&
-                backStack.size == 1 && backStack.firstOrNull() is Screen.Chat
-            ) {
-                backStack.add(Screen.GettingStarted)
+        // Leaving the welcome swaps it for the chat the app would otherwise have opened.
+        val finishWelcome: () -> Unit = {
+            if (backStack.lastOrNull() is Screen.Welcome) {
+                backStack.clear()
+                backStack.addAll(chatStack)
+            } else {
+                backStack.removeLastOrNull()
             }
         }
 
@@ -593,8 +608,8 @@ class RouteActivity : ComponentActivity() {
                                 com.divinemaginmc.zovex.ui.pages.setting.doctor.DoctorScreen()
                             }
 
-                            entry<Screen.GettingStarted> {
-                                GettingStartedPage()
+                            entry<Screen.Welcome> {
+                                WelcomePage(onFinish = finishWelcome)
                             }
 
                             entry<Screen.SettingToolApprovals> {
@@ -881,7 +896,7 @@ sealed interface Screen : NavKey {
     data object SettingDoctor : Screen
 
     @Serializable
-    data object GettingStarted : Screen
+    data object Welcome : Screen
 
     @Serializable
     data object SettingToolApprovals : Screen

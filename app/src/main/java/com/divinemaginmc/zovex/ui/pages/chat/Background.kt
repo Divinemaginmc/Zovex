@@ -117,7 +117,7 @@ private const val FRAME_INTERVAL_MS = 33L // 约 30fps 上限;漂移很慢,肉�
  * STARTED(切后台、锁屏)时循环挂起,不再消耗 CPU。
  */
 @Composable
-private fun MeshGround(modifier: Modifier = Modifier) {
+internal fun MeshGround(modifier: Modifier = Modifier) {
     val elapsedMillis = remember { mutableFloatStateOf(0f) }
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(lifecycleOwner) {

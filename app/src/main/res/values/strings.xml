@@ -3153,6 +3153,31 @@ HARDLINE protections still apply: rm -rf /, mkfs, shutdown / reboot, dd to block
   <string name="setting_ssh_page_error_credential_missing">Provide a password or a private key</string>
 
   <!-- Getting started (first-run guide) -->
+  <string name="welcome_wordmark">ZOVEX</string>
+  <string name="welcome_tagline">A private AI workspace that runs on your phone.</string>
+  <string name="welcome_ready">Vexia is ready — no API key needed</string>
+  <string name="welcome_capabilities_title">What it does</string>
+  <string name="welcome_cap_chat_title">Chat with tools</string>
+  <string name="welcome_cap_chat_desc">Ask anything, attach files, search the web, use your apps.</string>
+  <string name="welcome_cap_automation_title">Screen-aware automation</string>
+  <string name="welcome_cap_automation_desc">It can read the screen and act on it — with your say-so.</string>
+  <string name="welcome_cap_workspace_title">Workspace and files</string>
+  <string name="welcome_cap_workspace_desc">Terminals, files and documents in one place.</string>
+  <string name="welcome_personalise_title">Make it yours</string>
+  <string name="welcome_personalise_desc">One accent, and the glass is lit with it. You can change both later.</string>
+  <string name="welcome_accent_preview">Liquid Glass</string>
+  <string name="welcome_accent_label">Accent</string>
+  <string name="welcome_theme_mode">Theme</string>
+  <string name="welcome_mode_system">System</string>
+  <string name="welcome_mode_light">Light</string>
+  <string name="welcome_mode_dark">Dark</string>
+  <string name="welcome_continue">Continue</string>
+  <string name="welcome_skip">Skip</string>
+  <string name="welcome_enter">Enter Zovex</string>
+  <string name="setup_card_title">Finish setting up</string>
+  <string name="setup_card_desc">Only what is still left.</string>
+  <string name="setup_card_later">Later</string>
+  <string name="setup_card_dismiss">Dismiss</string>
   <string name="getting_started_title">Getting started</string>
   <string name="getting_started_intro_title">Before your first chat</string>
   <string name="getting_started_intro_desc">The app ships with nothing configured: no model, tools off, no permissions. Do these four things and it becomes the agent you installed it for.</string>

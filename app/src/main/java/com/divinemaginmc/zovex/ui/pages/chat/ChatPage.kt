@@ -102,6 +102,7 @@ import com.divinemaginmc.zovex.ui.components.ui.glassPlateSpec
 import com.divinemaginmc.zovex.ui.context.LocalNavController
 import com.divinemaginmc.zovex.ui.context.LocalToaster
 import com.divinemaginmc.zovex.ui.context.Navigator
+import com.divinemaginmc.zovex.ui.pages.gettingstarted.SetupCard
 import com.divinemaginmc.zovex.ui.hooks.ChatInputState
 import com.divinemaginmc.zovex.subagent.SubAgentRegistry
 import com.divinemaginmc.zovex.subagent.SubAgentRun
@@ -490,10 +491,8 @@ private fun ChatPageContent(
                                 context.getString(R.string.chat_select_model_first),
                                 type = ToastType.Error,
                             )
-                            // Dead-end fix: instead of only refusing, take the user to the
-                            // first-run checklist so they can see everything that still needs
-                            // setting up — and land on the "add a model" step.
-                            navController.navigate(Screen.GettingStarted)
+                            // The SetupCard sitting above the conversation lists what is
+                            // unfinished, so this only has to refuse.
                             return@ZovexChatBar
                         }
                         if (inputState.isEditing()) {
@@ -663,6 +662,22 @@ private fun ChatPageContent(
                         vm.saveConversationAsync()
                     },
                 )
+                // Setup leftovers live in the conversation, not in front of it: only in a
+                // conversation with nothing in it yet, only the steps that are actually
+                // unfinished, and gone once they are done or dismissed.
+                if (conversation.currentMessages.isEmpty()) {
+                    SetupCard(
+                        settings = setting,
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .fillMaxWidth()
+                            .padding(
+                                start = 12.dp,
+                                end = 12.dp,
+                                top = topBarHeight + 8.dp,
+                            ),
+                    )
+                }
                 val darkTheme = LocalDarkMode.current
                 // Fade scrims over the list: content dissolves as it slides under the top bar
                 // (top dissolve) and down into the floating input bar (bottom dissolve), while
