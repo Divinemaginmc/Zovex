@@ -43,14 +43,15 @@ jobs:
       # the Kotlin port of material-color-utilities (srcDir
       # material-color-utilities/kotlin, package `dynamiccolor`) and
       # :llama-cpp's externalNativeBuild add_subdirectory()s llama.cpp.
-      # llama.cpp is pinned to b11530: the last tag before the
-      # "chat : refactor API" change (#30210, first released in b11531), which
-      # removed common_peg_arena::load/save and common_chat_tool_choice_parse_oaicompat
-      # that llama-cpp's JNI glue compiles against.
-      - name: Clone vendored sources (material-color-utilities, llama.cpp@b11530)
+      # llama.cpp is pinned to b10584: the newest tag the llama-cpp JNI glue
+      # compiles against. Later tags break it in two steps — b10585 introduced
+      # the common/json.h abstraction (ambiguous common_json_value conversion),
+      # and b11531 shipped the "chat : refactor API" change (#30210) that removed
+      # common_peg_arena::load/save and common_chat_tool_choice_parse_oaicompat.
+      - name: Clone vendored sources (material-color-utilities, llama.cpp@b10584)
         run: |
           git clone --depth 1 https://github.com/material-foundation/material-color-utilities.git material3/material-color-utilities
-          git clone --depth 1 --branch b11530 https://github.com/ggml-org/llama.cpp.git llama-cpp/native/llama.cpp
+          git clone --depth 1 --branch b10584 https://github.com/ggml-org/llama.cpp.git llama-cpp/native/llama.cpp
 
       - name: Build Debug APK
         shell: bash
