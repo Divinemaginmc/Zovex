@@ -1,0 +1,75 @@
+name: Apply Zovex UI Theme
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'inspect (list theme files first) or apply (overwrite Color.kt)'
+        required: true
+        default: 'inspect'
+        type: choice
+        options:
+          - inspect
+          - apply
+
+permissions:
+  contents: write
+
+jobs:
+  theme:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Inspect or Apply Zovex Theme
+        env:
+          MODE: ${{ github.event.inputs.mode }}
+        run: |
+          THEME_DIR=$(find app/src/main/java -type d -name "theme" | head -n 1)
+          echo "Found theme directory: $THEME_DIR"
+          ls -la "$THEME_DIR"
+
+          if [ "$MODE" = "inspect" ]; then
+            echo "--- Current Color.kt ---"
+            cat "$THEME_DIR/Color.kt" || true
+            echo "--- Current Theme.kt ---"
+            cat "$THEME_DIR/Theme.kt" || true
+            exit 0
+          fi
+
+          # Detect package declaration dynamically
+          PKG_LINE=$(grep -m 1 "^package " "$THEME_DIR/Color.kt")
+
+          cat <<EOF > "$THEME_DIR/Color.kt"
+          $PKG_LINE
+
+          import androidx.compose.ui.graphics.Color
+
+          // Zovex Obsidian Dark Palette (Matches Zovex Icon)
+          val ZovexObsidianBg = Color(0xFF090B10)       // Deep carbon-black background
+          val ZovexSurfaceDark = Color(0xFF11151F)      // Elevated cards & chat bubbles
+          val ZovexSurfaceVariant = Color(0xFF1A2030)   // Input bar & secondary containers
+          val ZovexCyanPrimary = Color(0xFF00E5FF)      // Electric cyan neon accent
+          val ZovexCyanContainer = Color(0xFF00363F)    // Subtle cyan tint container
+          val ZovexVioletSecondary = Color(0xFF9D4EDD)  // Deep neon violet accent
+          val ZovexVioletContainer = Color(0xFF2D1447)  // Subtle violet tint container
+          val ZovexTextPrimary = Color(0xFFF1F5F9)      // Crisp cool-white text
+          val ZovexTextMuted = Color(0xFF94A3B8)        // Muted slate secondary text
+          val ZovexOutline = Color(0xFF283248)          // Glassmorphism border stroke
+
+          // Legacy / Standard Material3 Aliases for compatibility
+          val Purple80 = ZovexCyanPrimary
+          val PurpleGrey80 = ZovexVioletSecondary
+          val Pink80 = Color(0xFF38BDF8)
+
+          val Purple40 = Color(0xFF008394)
+          val PurpleGrey40 = Color(0xFF6B21A8)
+          val Pink40 = Color(0xFF0284C7)
+          EOF
+
+      - name: Commit Zovex theme changes
+        if: github.event.inputs.mode == 'apply'
+        uses: EndBug/add-and-commit@v9
+        with:
+          message: "Apply Zovex obsidian cyan & violet theme palette"
