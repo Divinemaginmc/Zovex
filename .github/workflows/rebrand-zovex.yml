@@ -5,23 +5,39 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
 
 jobs:
-  rename:
+  rebrand:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Rename RikkaHub to Zovex
-        uses: kota65535/github-template-rename-action@v1
-        with:
-          from-name: 'rikka-hub'
-          to-name: 'zovex'
-          paths-ignore: |
-            .github/**
-            **/*.jar
-            **/*.so
-            **/*.png
-            **/*.webp
+      - name: Rebrand package ID and app name
+        run: |
+          # 1. Replace package ID inside code, XML, and Gradle files
+          find . -type f -not -path '*/.git/*' -not -path '*/.github/*' -exec sed -i 's/me\.rerere\.rikkahub/com.divinemaginmc.zovex/g' {} +
+
+          # 2. Replace display name RikkaHub -> Zovex
+          find . -type f -not -path '*/.git/*' -not -path '*/.github/*' -exec sed -i 's/RikkaHub/Zovex/g' {} +
+
+          # 3. Move Java/Kotlin package directories from me/rerere/rikkahub to com/divinemaginmc/zovex
+          for src_dir in $(find . -type d -path "*/me/rerere/rikkahub" -not -path "*/.git/*"); do
+            base_dir=$(echo "$src_dir" | sed 's|/me/rerere/rikkahub||')
+            mkdir -p "$base_dir/com/divinemaginmc/zovex"
+            cp -rn "$src_dir/." "$base_dir/com/divinemaginmc/zovex/"
+            rm -rf "$base_dir/me/rerere/rikkahub"
+            rmdir -p "$base_dir/me/rerere" 2>/dev/null || true
+          done
+
+      - name: Commit and push rebrand
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@github.com"
+          git add .
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Rebrand package and app name to Zovex"
+            git push
+          fi
