@@ -72,7 +72,7 @@ jobs:
           # app's catalog coordinate (com.github.rikkahub).
           sed -i 's/groupId = "com.divinemaginmc.hugeicons"/groupId = "com.github.rikkahub"/' \
             /tmp/hugeicons/library/build.gradle.kts
-          cd /tmp/hugeicons && ./gradlew :library:publishToMavenLocal --no-daemon 2>&1 | tee /home/runner/work/Zovex/Zovex/hugeicons-build.log
+          cd /tmp/hugeicons && chmod +x gradlew && ./gradlew :library:publishToMavenLocal --no-daemon 2>&1 | tee /home/runner/work/Zovex/Zovex/hugeicons-build.log
 
       - name: Build Debug APK
         shell: bash
