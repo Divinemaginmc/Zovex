@@ -13,8 +13,8 @@ class AppPlaybookFileTest {
 
     @Test
     fun `a document without markers is all prose`() {
-        val (prose, lines) = AppPlaybookFile.split("WeChat: 通讯录 → 搜索 → 发送")
-        assertEquals("WeChat: 通讯录 → 搜索 → 发送", prose)
+        val (prose, lines) = AppPlaybookFile.split("WeChat: Contacts → Search → Send")
+        assertEquals("WeChat: Contacts → Search → Send", prose)
         assertEquals(emptyList<String>(), lines)
     }
 
@@ -28,8 +28,8 @@ class AppPlaybookFileTest {
 
     @Test
     fun `render then split round trips prose and lines`() {
-        val prose = "# com.tencent.mm\n\n- Route: 通讯录 → 搜索"
-        val lines = listOf("- LauncherUI｜click text=\"搜索\"｜ok", "- LauncherUI｜miss text=\"Send\"")
+        val prose = "# com.tencent.mm\n\n- Route: Contacts → Search"
+        val lines = listOf("- LauncherUI｜click text=\"Search\"｜ok", "- LauncherUI｜miss text=\"Send\"")
 
         val rendered = AppPlaybookFile.render(prose, lines)
         val (proseAgain, linesAgain) = AppPlaybookFile.split(rendered)

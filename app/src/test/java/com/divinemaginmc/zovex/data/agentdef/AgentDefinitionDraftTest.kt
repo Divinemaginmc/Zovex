@@ -150,7 +150,7 @@ class AgentDefinitionDraftTest {
     @Test
     fun `the suggested namespace derives from the name and may be empty`() {
         assertEquals("deep-research", AgentDefinitionDraft.of(definition(name = "Deep Research")).suggestedNamespace())
-        assertEquals("", AgentDefinitionDraft.of(definition(name = "深度研究")).suggestedNamespace())
+        assertEquals("", AgentDefinitionDraft.of(definition(name = "深層研究")).suggestedNamespace())
     }
 
     @Test
@@ -179,7 +179,7 @@ class AgentDefinitionDraftTest {
 
     @Test
     fun `a namespace that normalises to nothing cannot be saved`() {
-        val draft = AgentDefinitionDraft.of(definition(name = "深度研究")).withNamespace("深度研究")
+        val draft = AgentDefinitionDraft.of(definition(name = "深度研究")).withNamespace("深層研究")
 
         assertEquals(NamespaceProblem.EMPTY, draft.namespaceProblem(emptyList()))
         assertFalse(draft.canSave(emptyList()))

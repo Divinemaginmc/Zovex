@@ -237,15 +237,15 @@ private fun ChatListNormal(
         }
     }
 
-    // 聊天选择
+    // Chat selection
     val selectedItems = remember { mutableStateListOf<Uuid>() }
     var selecting by remember { mutableStateOf(false) }
     var showExportSheet by remember { mutableStateOf(false) }
 
-    // 自动跟随键盘滚动
+    // Auto-follow scrolling
     ImeLazyListAutoScroller(lazyListState = state)
 
-    // 对话大小警告对话框
+    // Conversation-size warning dialog
     val sizeInfo = rememberConversationSizeInfo(conversation)
     var showSizeWarningDialog by rememberSaveable(conversation.id) { mutableStateOf(true) }
     if (sizeInfo.showWarning && showSizeWarningDialog) {
@@ -272,17 +272,17 @@ private fun ChatListNormal(
         modifier = Modifier
             .fillMaxSize(),
     ) {
-        // 自动滚动到底部
-        // 只在「本来就在跟随、且用户没有接管过滚动」时跟随流式输出：任何滚动一开始就暂停跟随，
-        // 直到列表真正停在末尾才恢复。判定见 ChatAutoFollow.kt —— 不能退化成「离底部近」，
-        // 那会在「拖动结束 → 惯性滑行开始」的那一帧把用户的快速滑动拽回底部
-        // （requestScrollToItem 会取消同优先级的 fling）。
+        // Auto-scroll to the bottom
+        // Follow streaming only while "already following and the user never took over": any scroll start pauses following,
+         // resuming only when the list truly rests at the end. See ChatAutoFollow.kt — it must not degrade to "near bottom",
+         // which yanks a quick flick back to the bottom on the drag-ended->fling-started frame
+         // (requestScrollToItem cancels a same-priority fling).
         if (settings.displaySetting.enableAutoScroll) {
             var following by remember { mutableStateOf(false) }
 
             LaunchedEffect(state) {
-                // 四个信号必须在同一个快照里读：拆成两个 collector 时，同一个 apply 里会读到
-                // 彼此错位的值（正是上面说的那一帧）。
+                // All four signals must be read in one snapshot: with two collectors, a single apply would read
+                 // mutually skewed values (exactly the frame described above).
                 snapshotFlow {
                     AutoFollowSample(
                         scrolling = state.isScrollInProgress,
@@ -302,7 +302,7 @@ private fun ChatListNormal(
             }
         }
 
-        // 判断最近是否滚动
+        // Whether a scroll happened recently
         LaunchedEffect(state.isScrollInProgress) {
             if (state.isScrollInProgress) {
                 isRecentScroll = true
@@ -377,7 +377,7 @@ private fun ChatListNormal(
                                 onDelete(node.currentMessage)
                             },
                             onShare = {
-                                selecting = true  // 使用 CoroutineScope 延迟状态更新
+                                selecting = true  // deferred state update via CoroutineScope
                                 selectedItems.clear()
                                 selectedItems.addAll(conversation.messageNodes.map { it.id }
                                     .subList(0, conversation.messageNodes.indexOf(node) + 1))
@@ -429,7 +429,7 @@ private fun ChatListNormal(
                 }
             }
 
-            // 为了能正确滚动到这
+            // So this can scroll into view correctly
             item(ScrollBottomKey) {
                 Spacer(
                     Modifier
@@ -446,7 +446,7 @@ private fun ChatListNormal(
                 .fillMaxSize()
                 .padding(innerPadding),
         ) {
-            // 错误消息卡片
+            // Error message card
             ErrorCardsDisplay(
                 errors = errors,
                 onDismissError = onDismissError,
@@ -456,7 +456,7 @@ private fun ChatListNormal(
                     .zIndex(5f)
             )
 
-            // 完成选择
+            // Finish selection
             AnimatedVisibility(
                 visible = selecting,
                 modifier = Modifier
@@ -523,7 +523,7 @@ private fun ChatListNormal(
                 }
             }
 
-            // 导出对话框
+            // Export dialog
             ChatExportSheet(
                 visible = showExportSheet,
                 onDismissRequest = {
@@ -537,7 +537,7 @@ private fun ChatListNormal(
 
             val captureProgress = LocalScrollCaptureInProgress.current
 
-            // 消息快速跳转
+            // Quick message jump
             MessageJumper(
                 show = isRecentScroll && !state.isScrollInProgress && settings.displaySetting.showMessageJumper && !captureProgress,
                 onLeft = settings.displaySetting.messageJumperOnLeft,
@@ -558,7 +558,7 @@ private fun ChatListNormal(
 }
 
 /**
- * 提取包含搜索词的文本片段，确保匹配词在开头可见
+ * Extract the text snippet containing the search term, keeping the match visible at the start
  */
 private fun extractMatchingSnippet(
     text: String,
@@ -573,10 +573,10 @@ private fun extractMatchingSnippet(
         return text
     }
 
-    // 直接从匹配词开始显示，确保匹配词在最前面
+    // Start the display at the match so it leads the snippet
     val snippet = text.substring(matchIndex)
 
-    // 只在前面有内容时添加省略号
+    // Add the ellipsis only when content precedes
     return if (matchIndex > 0) {
         "...$snippet"
     } else {
@@ -598,10 +598,10 @@ private fun buildHighlightedText(
         var index = text.indexOf(query, startIndex, ignoreCase = true)
 
         while (index >= 0) {
-            // 添加高亮前的文本
+            // Add the text before the highlight
             append(text.substring(startIndex, index))
 
-            // 添加高亮文本
+            // Add the highlighted text
             withStyle(
                 style = SpanStyle(
                     background = highlightColor,
@@ -615,7 +615,7 @@ private fun buildHighlightedText(
             index = text.indexOf(query, startIndex, ignoreCase = true)
         }
 
-        // 添加剩余文本
+        // Add the remaining text
         if (startIndex < text.length) {
             append(text.substring(startIndex))
         }
@@ -632,7 +632,7 @@ private fun ChatListPreview(
 ) {
     var searchQuery by remember { mutableStateOf("") }
 
-    // 过滤消息，同时保留原始 index 避免后续 O(n) indexOf 查找
+    // Filter messages, keeping original indexes to avoid O(n) indexOf lookups later
     // Key by node-count + last-node id to avoid list-reference comparison on every recomp.
     val nodesKey = conversation.messageNodes.size.toString() +
         (conversation.messageNodes.lastOrNull()?.id?.toString() ?: "")
@@ -650,7 +650,7 @@ private fun ChatListPreview(
             .padding(top = innerPadding.calculateTopPadding())
             .fillMaxSize(),
     ) {
-        // 搜索框
+        // Search field
         OutlinedTextField(
             value = searchQuery,
             onValueChange = { searchQuery = it },
@@ -681,7 +681,7 @@ private fun ChatListPreview(
             maxLines = 1,
         )
 
-        // 消息预览
+        // Message preview
         LazyColumn(
             contentPadding = PaddingValues(16.dp) + PaddingValues(bottom = 32.dp + innerPadding.calculateBottomPadding()),
             verticalArrangement = Arrangement.spacedBy(8.dp),

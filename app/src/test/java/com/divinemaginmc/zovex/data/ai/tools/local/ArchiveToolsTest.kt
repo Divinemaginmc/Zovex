@@ -149,9 +149,9 @@ class ArchiveToolsTest {
 
     @Test fun `GBK-encoded entry name round-trips through unzip_file`() {
         val gbkZip = File(tmp.root, "gbk.zip")
-        val chineseName = "测试文件.txt"
+        val nonAsciiName = "テストファイル.txt"
         ZipOutputStream(gbkZip.outputStream(), Charset.forName("GBK")).use { zos ->
-            zos.putNextEntry(ZipEntry(chineseName))
+            zos.putNextEntry(ZipEntry(nonAsciiName))
             zos.write("content".toByteArray())
             zos.closeEntry()
         }
@@ -161,18 +161,18 @@ class ArchiveToolsTest {
             """{"source":"${gbkZip.absolutePath}","destination_dir":"$destDir"}""",
         ))
         assertTrue("expected success, got $result", result["success"]!!.jsonPrimitive.content.toBoolean())
-        val extracted = File(destDir).walkTopDown().firstOrNull { it.name == chineseName }
+        val extracted = File(destDir).walkTopDown().firstOrNull { it.name == nonAsciiName }
         assertTrue(
-            "expected an entry named $chineseName under $destDir",
+            "expected an entry named $nonAsciiName under $destDir",
             extracted != null,
         )
     }
 
     @Test fun `GBK-encoded entry name round-trips through list_zip_contents`() {
         val gbkZip = File(tmp.root, "gbk_list.zip")
-        val chineseName = "报告.docx"
+        val nonAsciiName = "レポート.docx"
         ZipOutputStream(gbkZip.outputStream(), Charset.forName("GBK")).use { zos ->
-            zos.putNextEntry(ZipEntry(chineseName))
+            zos.putNextEntry(ZipEntry(nonAsciiName))
             zos.write("content".toByteArray())
             zos.closeEntry()
         }
@@ -182,7 +182,7 @@ class ArchiveToolsTest {
         ))
         val entries = result["entries"]!!.jsonArray
         assertEquals(1, entries.size)
-        assertEquals(chineseName, entries[0].jsonObject["name"]!!.jsonPrimitive.content)
+        assertEquals(nonAsciiName, entries[0].jsonObject["name"]!!.jsonPrimitive.content)
     }
 
     @Test fun `a UTF-8 entry name (with the UTF-8 flag set) still lists correctly`() {

@@ -159,8 +159,8 @@ class SkillManager(
     }
 
     fun saveSkill(name: String, content: String): SkillMetadata? {
-        // 通过原子写入(staging + rename)落盘，避免直接 mkdirs 失败时
-        // writeText 抛出 FileNotFoundException 导致崩溃
+        // Persist via atomic write (staging + rename) so a direct mkdirs failure
+         // cannot crash writeText with FileNotFoundException
         if (!saveSkillFileBytesAtomically(name, mapOf("SKILL.md" to content.toByteArray()))) {
             return null
         }
@@ -214,10 +214,10 @@ class SkillManager(
     }
 
     /**
-     * 清理所有助手 enabledSkills 中已不存在于磁盘的技能名。
+     * Prune skill names missing on disk from every assistant's enabledSkills.
      *
-     * 当用户在 App 外直接删除 /skills/ 目录下的技能时，不会走 [deleteSkill] 的清理逻辑，
-     * 导致 enabledSkills 残留"幽灵"技能名，使扩展入口角标计数偏大。
+     * Deleting a skill's directory outside the app bypasses [deleteSkill]'s cleanup,
+     * leaving ghost names in enabledSkills that inflate the extensions badge count.
      */
     suspend fun pruneOrphanedEnabledSkills(): List<SkillMetadata> = withContext(Dispatchers.IO) {
         val skills = listSkills()

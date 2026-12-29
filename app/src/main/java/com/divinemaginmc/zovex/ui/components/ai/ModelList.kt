@@ -358,18 +358,18 @@ private fun ColumnScope.ModelList(
         }
     }
 
-    // 计算当前选中模型的位置
+    // Locate the currently selected model
     val selectedModelPosition = remember(currentModel, favoriteModels, providers, typeFilteredModelsByProvider) {
         if (currentModel == null) return@remember 0
 
         var position = 0
 
-        // 跳过无providers提示
+        // Skip the no-providers notice
         if (providers.isEmpty()) {
             position += 1
         }
 
-        // 检查是否在收藏列表中
+        // Check whether it is in the favorites list
         val favoriteIndex = favoriteModels.indexOfFirst { it.first.id == currentModel }
         if (favoriteIndex >= 0) {
             if (favoriteModels.isNotEmpty()) {
@@ -379,13 +379,13 @@ private fun ColumnScope.ModelList(
             return@remember position
         }
 
-        // 跳过收藏列表
+        // Skip the favorites section
         if (favoriteModels.isNotEmpty()) {
             position += 1 // favorite header
             position += favoriteModels.size
         }
 
-        // 在providers中查找
+        // Search within providers
         for (provider in providers) {
             position += 1 // provider header
             val models = typeFilteredModelsByProvider[provider.id].orEmpty()
@@ -404,7 +404,7 @@ private fun ColumnScope.ModelList(
         initialFirstVisibleItemIndex = selectedModelPosition
     )
     val reorderableState = rememberReorderableLazyListState(lazyListState) { from, to ->
-        // 计算favorite models在列表中的位置偏移
+        // Compute the favorites' list-position offset
         var favoriteStartIndex = 0
         if (providers.isEmpty()) {
             favoriteStartIndex = 1 // no providers item
@@ -416,7 +416,7 @@ private fun ColumnScope.ModelList(
         val fromIndex = from.index - favoriteStartIndex
         val toIndex = to.index - favoriteStartIndex
 
-        // 只处理favorite models范围内的拖拽
+        // Handle drags only within the favorites range
         if (fromIndex >= 0 && toIndex >= 0 &&
             fromIndex < favoriteModels.size && toIndex < favoriteModels.size
         ) {
@@ -645,14 +645,14 @@ private fun ColumnScope.ModelList(
         }
     }
 
-    // 供应商Badge行
+    // Provider badge row
     val providerBadgeListState = rememberLazyListState()
     LaunchedEffect(lazyListState) {
-        // 当LazyColumn滚动时，LazyRow也跟随滚动
+        // Keep the LazyRow's scroll in sync with the LazyColumn's
         @OptIn(kotlinx.coroutines.FlowPreview::class)
         snapshotFlow { lazyListState.firstVisibleItemIndex }
             .distinctUntilChanged()
-            .debounce(100) // 防抖处理
+            .debounce(100) // debounced
             .collect { index ->
                 if (index > 0) {
                     val currentProvider = providerPositions.entries.findLast {
@@ -777,7 +777,7 @@ private fun ModelItem(
 
                         ModelAbilityTag(model = model)
 
-                        // 提供商跟在标签流末尾：随标签自动换行，不会和模型名抢同一行被截断
+                        // The provider row trails the tag flow: it wraps with the tags and never fights the model name for one line
                         if (providerSetting.name.isNotBlank()) {
                             Text(
                                 text = "· ${providerSetting.name}",

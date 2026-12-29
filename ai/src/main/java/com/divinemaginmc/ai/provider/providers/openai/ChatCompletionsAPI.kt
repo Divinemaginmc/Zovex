@@ -122,7 +122,7 @@ class ChatCompletionsAPI(
         val bodyStr = response.body.string()
         val bodyJson = json.parseToJsonElement(bodyStr).jsonObject
 
-        // 从 JsonObject 中提取必要的信息
+        // Extract the required information from the JsonObject
         val id = bodyJson["id"]?.jsonPrimitive?.contentOrNull ?: ""
         val model = bodyJson["model"]?.jsonPrimitive?.contentOrNull ?: ""
         val choice = bodyJson["choices"]?.jsonArray?.get(0)?.jsonObject ?: error("choices is null")
@@ -271,10 +271,10 @@ class ChatCompletionsAPI(
         val eventSource = EventSources.createFactory(client).newEventSource(request, listener)
 
         awaitClose {
-            println("[awaitClose] 关闭eventSource ")
+            println("[awaitClose] closing eventSource ")
             eventSource.cancel()
         }
-        // trySend 在缓冲满时会静默丢弃 delta，导致回复中间缺字 (#1295)，因此缓冲必须无界
+        // trySend silently drops deltas when the buffer is full, which loses characters mid-reply (#1295); the buffer must be unbounded
     }.buffer(Channel.UNLIMITED).flowOn(Dispatchers.IO)
 
     private fun buildChatCompletionRequest(
@@ -311,14 +311,14 @@ class ChatCompletionsAPI(
 
             put("stream", stream)
             if (stream) {
-                if (host != "api.mistral.ai") { // mistral 不支持 stream_options
+                if (host != "api.mistral.ai") { // mistral does not support stream_options
                     put("stream_options", buildJsonObject {
                         put("include_usage", true)
                     })
                 }
             }
 
-            // open router适配
+            // OpenRouter adaptations
             if(isOpenRouter) {
                 // Ask OpenRouter to report the real generation cost in the usage object
                 // (surfaced per-message in the UI). Works for both streamed and non-streamed.
@@ -361,25 +361,25 @@ class ChatCompletionsAPI(
                     }
 
                     "dashscope.aliyuncs.com" -> {
-                        // 阿里云百炼
+                        // Alibaba DashScope (Bailian)
                         // https://bailian.console.aliyun.com/console?tab=doc#/doc/?type=model&url=https%3A%2F%2Fhelp.aliyun.com%2Fdocument_detail%2F2870973.html&renderType=iframe
                         put("enable_thinking", level.isEnabled)
                         if (level != ReasoningLevel.AUTO) put("thinking_budget", level.budgetTokens)
                     }
 
                     "ark.cn-beijing.volces.com" -> {
-                        // 豆包 (火山)
+                        // Doubao (Volcengine)
                         put("thinking", buildJsonObject {
                             put("type", if (!level.isEnabled) "disabled" else "enabled")
                         })
                     }
 
                     "api.mistral.ai" -> {
-                        // Mistral 不支持
+                        // Mistral does not support it
                     }
 
                     "chat.intern-ai.org.cn" -> {
-                        // 书生
+                        // InternLM (Shanghai AI Lab)
                         // https://internlm.intern-ai.org.cn/api/document?lang=zh
                         put("thinking_mode", level.isEnabled)
                     }
@@ -430,7 +430,7 @@ class ChatCompletionsAPI(
                     }
 
                     "api.xiaomimimo.com", "token-plan-cn.xiaomimimo.com" -> {
-                        // 小米 MiMo
+                        // Xiaomi MiMo
                         // https://mimo.mi.com/docs/zh-CN/api/chat/openai-api
                         put("thinking", buildJsonObject {
                             put("type", if (!level.isEnabled) "disabled" else "enabled")
@@ -440,8 +440,8 @@ class ChatCompletionsAPI(
                     "api.moonshot.cn" -> {
                         put("thinking", buildJsonObject {
                             put("type", if (!level.isEnabled) "disabled" else "enabled")
-                            // K2.6 的 thinking.keep 默认为 null（忽略历史思考），思考开启时
-                            // 需显式传 "all" 才是保留式思考；文档推荐与 enabled 搭配（#1586）
+                            // K2.6's thinking.keep defaults to null (ignore prior thinking); when thinking is on,
+                            // "all" must be passed explicitly to keep it; docs recommend pairing with enabled (#1586)
                             if (level.isEnabled && ModelRegistry.KIMI_K2_6.match(params.model.modelId)) {
                                 put("keep", "all")
                             }
@@ -486,8 +486,8 @@ class ChatCompletionsAPI(
                     }
 
                     else -> {
-                        // OpenAI 官方
-                        // 文档中，completions API 只支持 "low", "medium", "high"
+                        // OpenAI official
+                        // per the docs, the completions API only supports "low", "medium", "high"
                         if (level != ReasoningLevel.AUTO) {
                             put("reasoning_effort", if (level.effort == "none") "low" else level.effort)
                         }
@@ -645,7 +645,7 @@ class ChatCompletionsAPI(
         for (group in groups) {
             when (group) {
                 is PartGroup.Content -> {
-                    // 从当前 group 中提取 reasoning（保持顺序）
+                    // Extract reasoning from the current group (order preserved)
                     if (includeReasoning) {
                         group.parts.filterIsInstance<UIMessagePart.Reasoning>().firstOrNull()?.let {
                             reasoningPart = it
@@ -657,7 +657,7 @@ class ChatCompletionsAPI(
                 }
 
                 is PartGroup.Tools -> {
-                    // 输出 assistant 消息（包含累积的内容 + tool_calls）
+                    // Emit the assistant message (accumulated content + tool_calls)
                     buildAssistantMessageJson(
                         contentParts = contentBuffer,
                         tools = group.tools,
@@ -668,12 +668,12 @@ class ChatCompletionsAPI(
                         add(assistantMessage)
                     }
                     contentBuffer.clear()
-                    reasoningPart = null // 清空，下一个 group 可能有新的 reasoning
+                    reasoningPart = null // cleared; the next group may bring new reasoning
 
-                    // 紧跟 tool 结果消息: 同一批工具调用的结果必须全部连续输出, 中间不能
-                    // 插入任何其他消息, 否则部分 provider 会报 "no tool output found for
-                    // tool call" (issue #104). ChatCompletions 的 role:"tool" 内容必须始终
-                    // 是纯字符串, 图片改为在本批全部结果之后统一以一条 role:"user" 消息带出。
+                    // Tool-result messages must follow immediately: all results of one batch of tool calls have to be
+                    // emitted contiguously with nothing in between, or some providers fail with "no tool output found for
+                    // tool call" (issue #104). ChatCompletions role:"tool" content must always
+                    // be a plain string; images are sent afterwards in one role:"user" message covering the whole batch.
                     val liftedImages = mutableListOf<Pair<UIMessagePart.Tool, UIMessagePart.Image>>()
                     group.tools.forEach { tool ->
                         add(buildJsonObject {
@@ -721,7 +721,7 @@ class ChatCompletionsAPI(
             }
         }
 
-        // 输出剩余内容
+        // Emit the remaining content
         if (contentBuffer.isNotEmpty() || reasoningPart != null) {
             buildAssistantMessageJson(
                 contentParts = contentBuffer,
@@ -822,8 +822,8 @@ class ChatCompletionsAPI(
                             put("type", "function")
                             put("function", buildJsonObject {
                                 put("name", tool.toolName)
-                                // 使用 inputAsJson() 归一化，避免流式中断导致的残缺 JSON 被发送。
-                                // redactSecrets: password / private_key / token 等不得回灌给云端模型。
+                                // Normalize with inputAsJson() so a truncated JSON from a broken stream is never sent.
+                                // redactSecrets: password / private_key / token etc. must never be fed back to the cloud model.
                                 put("arguments", com.divinemaginmc.ai.util.redactSecrets(tool.inputAsJson()).toString())
                             })
                         })
@@ -951,9 +951,9 @@ class ChatCompletionsAPI(
             jsonObject["role"]?.jsonPrimitive?.contentOrNull?.uppercase() ?: "ASSISTANT"
         )
 
-        // 也许支持其他模态的输出content?
+        // Maybe other output modalities for content?
         val contentElement = jsonObject["content"]
-        // content可能是字符串, 也可能是block数组(如[{type:"text",text:"..."}]); 数组时拼接text块, 否则文本会丢失
+        // content can be a string or an array of blocks (e.g. [{type:"text",text:"..."}]); when it is an array, concatenate the text blocks or the text is lost
         val content = contentElement?.jsonPrimitiveOrNull?.contentOrNull
             ?: (contentElement as? JsonArray)?.mapNotNull { block ->
                 val obj = block.jsonObjectOrNull ?: return@mapNotNull null
@@ -966,8 +966,8 @@ class ChatCompletionsAPI(
         val reasoning = jsonObject["reasoning_content"]?.jsonPrimitiveOrNull?.contentOrNull
             ?: jsonObject["reasoning"]?.jsonPrimitiveOrNull?.contentOrNull
             ?: jsonObject["content"]?.takeIf { it is JsonArray }?.let { arr ->
-                // Mistral接口
-                // {"id":"","object":"chat.completion.chunk","created":1772351733,"model":"magistral-medium-2509","choices":[{"index":0,"delta":{"content":[{"type":"thinking","thinking":[{"type":"text","text":"好的"}]}]},"finish_reason":null}]}
+                // Mistral API
+                // {"id":"","object":"chat.completion.chunk","created":1772351733,"model":"magistral-medium-2509","choices":[{"index":0,"delta":{"content":[{"type":"thinking","thinking":[{"type":"text","text":"ok"}]}]},"finish_reason":null}]}
                 arr.jsonArrayOrNull?.getOrNull(0)?.jsonObject?.get("thinking")?.jsonArrayOrNull?.getOrNull(0)?.jsonObjectOrNull?.get(
                     "text"
                 )?.jsonPrimitiveOrNull?.contentOrNull
@@ -1063,8 +1063,8 @@ class ChatCompletionsAPI(
         if (jsonObject == null) return null
         // P2-11a: pull the hit count out first so that we can tell a reported zero apart
         // from a provider that simply does not report cache fields at all.
-        // 各 provider 汇报缓存命中的字段形状不统一，按方言兜底解析（#1576）：
-        // OpenAI 嵌套 -> Moonshot 顶层 cached_tokens -> DeepSeek prompt_cache_hit_tokens
+        // Providers report cache hits in different field shapes; fall back per dialect (#1576):
+        // OpenAI nested -> Moonshot top-level cached_tokens -> DeepSeek prompt_cache_hit_tokens
         val cacheHitTokens = jsonObject["prompt_tokens_details"]?.jsonObjectOrNull?.get("cached_tokens")?.jsonPrimitive?.intOrNull
             ?: jsonObject["cached_tokens"]?.jsonPrimitive?.intOrNull
             ?: jsonObject["prompt_cache_hit_tokens"]?.jsonPrimitive?.intOrNull

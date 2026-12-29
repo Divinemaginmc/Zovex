@@ -13,15 +13,15 @@ interface TTSProvider<T : TTSProviderSetting> {
     ): Flow<AudioChunk>
 
     /**
-     * 可选：指导 AI 如何在朗读文本中加入该 provider 支持的语气/情感标记的提示词。
+     * Optional: a prompt teaching the AI how to add this provider's supported tone/emotion markers to spoken text.
      *
-     * 默认空 = 不注入。支持内联标记的 provider 直接在实现类里覆盖此值（硬编码）。
-     * 该内容会在 text_to_speech 工具启用时被追加进 system prompt。
+     * Empty by default = nothing injected. Providers with inline markers override this in the implementation (hardcoded).
+     * Appended to the system prompt whenever the text_to_speech tool is enabled.
      *
-     * 注意（写内容时的两个约束）：
-     * 1. 要求 AI 仅把标记放进 text_to_speech 工具的 text 参数，不要出现在给用户看的正文里；
-     * 2. 标记需能扛过清洗管线：避免 `*` `_` 等会被 stripMarkdown 删除的符号，
-     *    且标记内部不要含 `。，！？…` 等会被 TextChunker 切断的标点。优先用方括号/尖括号。
+     * Constraints when writing the content:
+     * 1. Markers must stay inside the text_to_speech tool's text argument, never in the user-visible message body;
+     * 2. Markers must survive the cleaning pipeline: avoid `*`/`_` symbols stripMarkdown removes,
+     *    and no punctuation TextChunker splits on inside the markers. Prefer square/angle brackets.
      */
     val promptGuidance: String
         get() = ""

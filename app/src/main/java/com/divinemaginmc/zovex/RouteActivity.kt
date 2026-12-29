@@ -293,8 +293,8 @@ class RouteActivity : ComponentActivity() {
             eventBus.events.collect { event ->
                 when (event) {
                     is AppEvent.Speak -> tts.speak(event.text)
-                    is AppEvent.ChatGenerationUpdate -> Unit // 本 fork 使用自有的前台服务通知，不经事件总线消费
-                    is AppEvent.ChatGenerationEnded -> Unit // 本 fork 使用自有的前台服务通知，不经事件总线消费
+                    is AppEvent.ChatGenerationUpdate -> Unit // this fork surfaces generation updates via its own foreground-service notification, not the event bus
+                    is AppEvent.ChatGenerationEnded -> Unit // this fork surfaces generation updates via its own foreground-service notification, not the event bus
                 }
             }
         }
@@ -716,7 +716,7 @@ entry<Screen.SettingScheduledJobs> {
                     )
                     if (BuildConfig.DEBUG) {
                         Text(
-                            text = "[开发模式]",
+                            text = "[DEV MODE]",
                             modifier = Modifier
                                 .align(Alignment.TopCenter)
                                 .padding(top = 4.dp),

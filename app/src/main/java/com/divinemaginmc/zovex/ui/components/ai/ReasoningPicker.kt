@@ -129,7 +129,7 @@ fun ReasoningPicker(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            // 标题
+            // Title
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -146,7 +146,7 @@ fun ReasoningPicker(
                 )
             }
 
-            // 当前等级展示
+            // Current level display
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -224,18 +224,18 @@ internal fun ReasoningIcon(level: ReasoningLevel, modifier: Modifier = Modifier)
 }
 
 // ── Thinking-depth surge visuals ─────────────────────────────────────────────
-// 拍板 2026-10-17 (reverses the 2026-10-16 "hue only on the word" call): the surge itself
+// decided 2026-10-17 (reverses the 2026-10-16 "hue only on the word" call): the surge itself
 // carries the colour — a fixed cold→warm ramp that ignores the theme, ending in an animated
 // rainbow at MAX — plus sparks that multiply and quicken with depth. The level word follows
 // the bar: same fixed colour, or the same rainbow at MAX.
 
-private val SurgeOffColor = Color(0xFF8B96A3)         // 关闭 / Off — static grey
-private val SurgeAutoColor = Color(0xFF29B6F6)        // 自动 / Auto — ice blue
-private val SurgeFastColor = Color(0xFF26C6DA)        // 快速 / Fast — cyan
-private val SurgeBalancedColor = Color(0xFF66BB6A)    // 均衡 / Balanced — green
-private val SurgeDeepColor = Color(0xFFFFB300)        // 沉思 / Deep — amber
-private val SurgeResearchColor = Color(0xFFFB8C00)    // 研究 / Research — orange
-private val SurgeMaxFallbackColor = Color(0xFFE53935) // 极致 / Max — single-colour fallback
+private val SurgeOffColor = Color(0xFF8B96A3)         // Off — static grey
+private val SurgeAutoColor = Color(0xFF29B6F6)        // Auto — ice blue
+private val SurgeFastColor = Color(0xFF26C6DA)        // Fast — cyan
+private val SurgeBalancedColor = Color(0xFF66BB6A)    // Balanced — green
+private val SurgeDeepColor = Color(0xFFFFB300)        // Deep — amber
+private val SurgeResearchColor = Color(0xFFFB8C00)    // Research — orange
+private val SurgeMaxFallbackColor = Color(0xFFE53935) // Max — single-colour fallback
 
 /** Looped rainbow for MAX (first stop repeated at the end so TileMode.Repeated stays smooth). */
 private val SurgeRainbow = listOf(
@@ -249,7 +249,7 @@ private val SurgeRainbow = listOf(
 )
 
 /**
- * The surge colour for [level]: a fixed cold→warm palette, theme-independent (拍板 2026-10-17).
+ * The surge colour for [level]: a fixed cold→warm palette, theme-independent (decided 2026-10-17).
  * MAX returns a hot red used only where a single [Color] is unavoidable — the bar and the
  * level word render the animated rainbow instead.
  */
@@ -284,7 +284,7 @@ private fun reasoningSurgeRainbowBrush(label: String): Brush {
 }
 
 /**
- * The thinking-depth word, enlarged (拍板 2026-10-17) and coloured to follow the surge bar:
+ * The thinking-depth word, enlarged (decided 2026-10-17) and coloured to follow the surge bar:
  * the fixed level colour, or the bar's animated rainbow at MAX.
  */
 @Composable

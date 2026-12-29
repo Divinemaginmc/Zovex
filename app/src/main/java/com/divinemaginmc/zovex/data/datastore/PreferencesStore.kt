@@ -130,13 +130,13 @@ private fun dropDeniedGeminiOAuthModels(models: List<Model>): List<Model> =
 
 private const val SETTINGS_STORE_NAME = "settings"
 
-// 读取失败时的最大重试次数
+// Max retries on read failure
 private const val READ_MAX_RETRIES = 3
 
 @Volatile
 private var settingsDataStore: DataStore<Preferences>? = null
 
-// 进程内单例, 同一文件只能存在一个 DataStore 实例
+// Process-wide singleton: only one DataStore instance may exist per file
 private val Context.settingsStore: DataStore<Preferences>
     get() = settingsDataStore ?: synchronized(SettingsStore::class) {
         settingsDataStore ?: createSettingsDataStore(applicationContext).also { settingsDataStore = it }
@@ -146,7 +146,7 @@ private fun createSettingsDataStore(context: Context): DataStore<Preferences> {
     val file = context.preferencesDataStoreFile(SETTINGS_STORE_NAME)
     return PreferenceDataStoreFactory.create(
         corruptionHandler = ReplaceFileCorruptionHandler { exception ->
-            // 文件已损坏无法解析, 先留一份原文件用于排查/抢救, 再重建为空
+            // File is corrupt and unparseable: keep the original for forensics, then rebuild empty
             Log.e(TAG, "Settings datastore corrupted, resetting", exception)
             runCatching {
                 file.copyTo(File(file.parentFile, "${file.name}.corrupt-${System.currentTimeMillis()}"))
@@ -171,17 +171,17 @@ class SettingsStore(
     scope: AppScope,
 ) : KoinComponent {
     companion object {
-        // 版本号
+        // Version
         val VERSION = intPreferencesKey("data_version")
 
-        // UI设置
+        // UI settings
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         val THEME_ID = stringPreferencesKey("theme_id")
         val DISPLAY_SETTING = stringPreferencesKey("display_setting")
         val NETWORK_SETTING = stringPreferencesKey("network_setting")
         val DEVELOPER_MODE = booleanPreferencesKey("developer_mode")
 
-        // 模型选择
+        // Model selection
         val FAVORITE_MODELS = stringPreferencesKey("favorite_models")
         val SELECT_MODEL = stringPreferencesKey("chat_model")
         val FAST_MODEL = stringPreferencesKey("fast_model")
@@ -207,7 +207,7 @@ class SettingsStore(
         val CONTEXT_COMPACTION_TARGET_TOKENS_K = intPreferencesKey("context_compaction_target_tokens_k")
         val RESPONSE_STREAM_MAX_RETRIES = intPreferencesKey("response_stream_max_retries")
 
-        // 提供商
+        // Providers
         val PROVIDERS = stringPreferencesKey("providers")
         // IDs of built-in providers the user explicitly deleted; the re-seed pass
         // skips these so deletions are sticky across app restarts.
@@ -217,14 +217,14 @@ class SettingsStore(
         val DELETED_BUNDLED_SKILLS = stringPreferencesKey("deleted_bundled_skills")
         val SKILL_GROUPS = stringPreferencesKey("skill_groups")
 
-        // 助手
+        // Assistants
         val SELECT_ASSISTANT = stringPreferencesKey("select_assistant")
         val ASSISTANTS = stringPreferencesKey("assistants")
         val ASSISTANT_TAGS = stringPreferencesKey("assistant_tags")
-        // 这两个字段此前只存在于 `Settings` 数据类里, 没有对应 key, 也就没进逐键读写管道:
-        // 值只活在 settingsFlow 的内存快照中, 本进程内看着生效, 重启/升级后又回到默认值
-        // (子智能体归档夹显示「不归入」; 默认技能播种标记归零). 由
-        // SettingsPersistenceCoverageTest 守住这条不变量。
+        // These two fields previously existed only on the `Settings` data class with no backing key, so they never entered the per-key pipeline:
+        // the values lived only in settingsFlow's in-memory snapshot — seemingly working in-process, reverting to defaults after restart/upgrade
+        // (sub-agent archive folder showed "unassigned"; the default-skills seed flag reset).
+        // SettingsPersistenceCoverageTest guards this invariant.
         val SUB_AGENT_ARCHIVE_FOLDERS = stringPreferencesKey("sub_agent_archive_folders")
         val AUTO_ENABLED_DEFAULT_SKILLS = stringPreferencesKey("auto_enabled_default_skills")
         /**
@@ -235,7 +235,7 @@ class SettingsStore(
         val SUB_AGENT_GLOBAL_CONCURRENCY_CAP = intPreferencesKey("sub_agent_global_concurrency_cap")
         val SUB_AGENT_DISPATCH_PROFILE = stringPreferencesKey("sub_agent_dispatch_profile")
 
-        // 搜索
+        // Search
         val SEARCH_SERVICES = stringPreferencesKey("search_services")
         val SEARCH_COMMON = stringPreferencesKey("search_common")
         val SEARCH_SELECTED = intPreferencesKey("search_selected")
@@ -281,17 +281,17 @@ class SettingsStore(
         // AI logging
         val AI_LOG_LEVEL = stringPreferencesKey("ai_log_level")
 
-        // 提示词注入
+        // Prompt injection
         val MODE_INJECTIONS = stringPreferencesKey("mode_injections")
         val LOREBOOKS = stringPreferencesKey("lorebooks")
         val QUICK_MESSAGES = stringPreferencesKey("quick_messages")
         val MINI_APPS = stringPreferencesKey("mini_apps")
         val MINI_APP_RUNS = stringPreferencesKey("mini_app_runs")
 
-        // 备份提醒
+        // Backup reminder
         val BACKUP_REMINDER_CONFIG = stringPreferencesKey("backup_reminder_config")
 
-        // 统计
+        // Usage stats
         val LAUNCH_COUNT = intPreferencesKey("launch_count")
 
         // Uses the same DataStore singleton without starting settings flows or requiring Koin.
@@ -414,8 +414,8 @@ class SettingsStore(
 
     private val dataStore = context.settingsStore
 
-    // 读取失败时绝不能回退为空配置, 否则默认值会被当成用户数据写回, 覆盖全部设置
-    // 偶发 IO 错误重试, 仍失败则向上抛出 (文件损坏由 corruptionHandler 处理)
+    // On read failure never fall back to an empty config: defaults would be written back as user data, wiping all settings
+    // Retry transient IO errors, then rethrow (corrupt files are handled by corruptionHandler)
     val settingsFlowRaw = dataStore.data
         .retryWhen { cause, attempt ->
             val shouldRetry = cause is IOException && cause !is CorruptionException && attempt < READ_MAX_RETRIES
@@ -705,7 +705,7 @@ class SettingsStore(
             )
         }
         .map { settings ->
-            // 去重并清理无效引用
+            // Deduplicate and drop invalid references
             val validMcpServerIds = settings.mcpServers.map { it.id }.toSet()
             val validModeInjectionIds = settings.modeInjections.map { it.id }.toSet()
             val validLorebookIds = settings.lorebooks.map { it.id }.toSet()
@@ -753,19 +753,19 @@ class SettingsStore(
                 },
                 assistants = settings.assistants.distinctBy { it.id }.map { assistant ->
                     assistant.copy(
-                        // 过滤掉不存在的 MCP 服务器 ID
+                        // Drop MCP server ids that no longer exist
                         mcpServers = assistant.mcpServers.filter { serverId ->
                             serverId in validMcpServerIds
                         }.toSet(),
-                        // 过滤掉不存在的模式注入 ID
+                        // Drop mode-injection ids that no longer exist
                         modeInjectionIds = assistant.modeInjectionIds.filter { id ->
                             id in validModeInjectionIds
                         }.toSet(),
-                        // 过滤掉不存在的 Lorebook ID
+                        // Drop Lorebook ids that no longer exist
                         lorebookIds = assistant.lorebookIds.filter { id ->
                             id in validLorebookIds
                         }.toSet(),
-                        // 过滤掉不存在的快捷消息 ID
+                        // Drop quick-message ids that no longer exist
                         quickMessageIds = assistant.quickMessageIds.filter { id ->
                             id in validQuickMessageIds
                         }.toSet()
@@ -831,7 +831,7 @@ class SettingsStore(
         }
     }
 
-    // 只原子地修改单个 key, 不能用 update() 写回整份快照
+    // Mutate a single key atomically; never write the whole snapshot back via update()
     suspend fun incrementLaunchCount(): Int {
         var count = 0
         dataStore.edit { preferences ->
@@ -1007,7 +1007,7 @@ data class Settings(
      */
     val subAgentGlobalConcurrencyCap: Int = SubAgentDefaults.GLOBAL_CONCURRENCY_CAP,
     /**
-     * The five-level dispatch posture (拍板: default NEVER). See [SubAgentDispatchProfile].
+     * The five-level dispatch posture (decision: default NEVER). See [SubAgentDispatchProfile].
      */
     val subAgentDispatchProfile: SubAgentDispatchProfile = SubAgentDispatchProfile.NEVER,
     /**
@@ -1102,7 +1102,7 @@ data class Settings(
     val launchCount: Int = 0,
 ) {
     companion object {
-        // 构造一个用于初始化的settings, 但它不能用于保存，防止使用初始值存储
+        // Build a Settings instance for initialization only — never save it, or initial values get persisted
         fun dummy() = Settings(init = true)
     }
 }
@@ -1179,20 +1179,20 @@ data class DisplaySetting(
     val showUserAvatar: Boolean = true,
     val showAssistantBubble: Boolean = false,
     val bubbleOpacity: Float = 1.0f,
-    // 简洁布局：扁平顶栏 + 两行输入框。默认关，关时与原来完全一致。
+    // Clean layout: flat top bar + two-line input box. Off by default; off = exactly the original layout.
     val cleanLayout: Boolean = false,
-    // 简洁布局输入框液态玻璃材质。关时为扁平单色卡片。默认开。
+    // Liquid-glass material for the clean-layout input box. Off = flat monochrome card. On by default.
     val cleanLayoutGlass: Boolean = true,
-    // 简洁布局顶栏面板浓度：0 = 完全透明（只剩描边），1 = 材质默认浓度。默认 1。
+    // Clean-layout top-bar panel intensity: 0 = fully transparent (outline only), 1 = the material's default. Default 1.
     val cleanLayoutTopOpacity: Float = 1f,
-    // 简洁布局输入框面板浓度，语义同 cleanLayoutTopOpacity。
+    // Clean-layout input panel intensity; same semantics as cleanLayoutTopOpacity.
     val cleanLayoutBottomOpacity: Float = 1f,
-    // 简洁布局顶栏高度（dp）。默认 48，比 TopAppBar 的 64 矮一截；下限 40 保住两行文字，上限 72。
+    // Clean-layout top-bar height (dp). Default 48, shorter than TopAppBar's 64; min 40 keeps two lines, max 72.
     val cleanLayoutTopHeight: Float = 48f,
-    // 简洁布局输入框上下内边距（dp）。默认 6；0..24 由 CleanPanel 的常量给出，见那边的说明。
+    // Clean-layout input vertical padding (dp). Default 6; the 0..24 range comes from CleanPanel's constants — see the notes there.
     val cleanLayoutBottomPadding: Float = 6f,
-    // 抽屉上下功能区：开 = 没有底板，控件直接落在磨砂抽屉上，身份行/入口/文件夹/底部动作
-    // 各自是小胶囊，列表在控件所在的那一段渐隐；关 = 原来的上下两张浮岛卡片。默认开。
+    // Drawer top/bottom function zones: on = no backing plate, controls sit directly on the frosted drawer with identity/entries/folders/bottom actions
+    // each as small capsules, and the list fades where the controls are; off = the original two floating island cards. On by default.
     val showModelIcon: Boolean = true,
     val showModelName: Boolean = true,
     val showDateTimeInMessage: Boolean = false,
@@ -1205,14 +1205,14 @@ data class DisplaySetting(
     val showTokenUsage: Boolean = true,
     val showThinkingContent: Boolean = true,
     val autoCloseThinking: Boolean = true,
-    // 思考/工具步骤组折叠时尾部保留几步，0 = 只显示一行标题。默认 2 即原来的行为。
+    // Steps kept visible at the tail of a collapsed thinking/tool step group; 0 = title row only. Default 2 (original behavior).
     val thinkingStepsVisibleCount: Int = 2,
-    // 工具调用样式。默认经典时间线；旧设置没有该字段时也读回经典。
+    // Tool-call presentation. Default classic timeline; missing field in old settings also reads back classic.
     val toolCallStyle: ToolCallStyle = ToolCallStyle.CLASSIC,
-    // 弹出菜单样式。默认表现力（圆角分组 + spring）；可切回经典平面菜单。
+    // Popup menu style. Default expressive (rounded groups + spring); can switch back to the classic flat menu.
     val popupMenuStyle: PopupMenuStyle = PopupMenuStyle.EXPRESSIVE,
-    // 把夹在工具/思考轮次之间的过程旁白并进思考链，避免拆成多张「再显示 N 步」和正文穿插。
-    // 默认开；关掉则恢复旧的旁白当正文、步骤组被切开的布局。
+    // Merge narration trapped between tool/thinking turns into the chain of thought, avoiding several "show N more steps" cards interleaved with the body.
+    // On by default; off restores the old layout where narration became body text and step groups were split.
     val foldProcessNarration: Boolean = true,
     val updateCheckDisabledUntilEpochMillis: Long = 0L,
     val showMessageJumper: Boolean = true,
@@ -1232,7 +1232,7 @@ data class DisplaySetting(
     val pasteLongTextThreshold: Int = 1000,
     val sendOnEnter: Boolean = false,
     val enableAutoScroll: Boolean = true,
-    // 生成中发送消息 = 插话（并入当前回合）。关闭后回到排队，等本轮结束再发。
+    // Sending while generating = steer (merged into the current turn). Off returns to queuing until the turn ends.
     val enableInterject: Boolean = true,
     val enableLatexRendering: Boolean = true,
     val enableBlurEffect: Boolean = false,

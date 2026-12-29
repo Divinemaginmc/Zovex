@@ -243,8 +243,8 @@ object UsageTurnViewFactory {
         val usageByMessage = map(windowsFor(nodes.map { it.messageId to it.createdAtMs }), records)
         val result = LinkedHashMap<String, TurnFooter>()
         var lastUserStartMs: Long? = null
-        // 被插话打断、尚未 finalize 的前半：不单独出 footer，usage 结转到下一条，
-        // 最后一条显示整轮合并后的 tokens/耗时。
+        // A steered, not-yet-finalized first half: no separate footer; its usage carries to the next message,
+        // and the last one shows the merged tokens/duration for the whole turn.
         var carriedUsage: TurnUsageView? = null
         for (node in nodes) {
             if (node.role == MessageRole.USER) {
@@ -269,7 +269,7 @@ object UsageTurnViewFactory {
         return result
     }
 
-    /** 合并两段 turn usage（插话打断时前半结转到后半）。null 视为空。 */
+    /** Merge two turn usages (steer interrupts carry the first half into the second). null is treated as empty. */
     fun merge(a: TurnUsageView?, b: TurnUsageView?): TurnUsageView? {
         if (a == null) return b
         if (b == null) return a

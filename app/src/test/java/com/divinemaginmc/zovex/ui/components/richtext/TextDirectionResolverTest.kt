@@ -33,7 +33,7 @@ class TextDirectionResolverTest {
 
     @Test
     fun `cjk resolves to Ltr`() {
-        assertEquals(TextDirection.Ltr, resolveTextDirection("你好世界"))
+        assertEquals(TextDirection.Ltr, resolveTextDirection("こんにちは世界"))
     }
 
     @Test

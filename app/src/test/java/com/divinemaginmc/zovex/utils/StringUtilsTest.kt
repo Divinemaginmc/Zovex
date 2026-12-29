@@ -9,12 +9,12 @@ class StringUtilsTest {
 
     @Test
     fun `extract chinese double quotes`() {
-        assertEquals(listOf("你好"), "他说“你好”".extractQuotedContent())
+        assertEquals(listOf("こんにちは"), "彼は“こんにちは”".extractQuotedContent())
     }
 
     @Test
     fun `extract chinese single quotes`() {
-        assertEquals(listOf("世界"), "标题是‘世界’".extractQuotedContent())
+        assertEquals(listOf("せかい"), "タイトルは‘せかい’".extractQuotedContent())
     }
 
     @Test
@@ -29,19 +29,19 @@ class StringUtilsTest {
 
     @Test
     fun `extract corner brackets`() {
-        assertEquals(listOf("你好"), "他说「你好」".extractQuotedContent())
+        assertEquals(listOf("こんにちは"), "彼は「こんにちは」".extractQuotedContent())
     }
 
     @Test
     fun `extract white corner brackets`() {
-        assertEquals(listOf("世界"), "标题是『世界』".extractQuotedContent())
+        assertEquals(listOf("せかい"), "タイトルは『せかい』".extractQuotedContent())
     }
 
     @Test
     fun `extract multiple quotes`() {
         assertEquals(
-            listOf("你好", "世界"),
-            "“你好” 和 ‘世界’".extractQuotedContent(),
+            listOf("こんにちは", "せかい"),
+            "“こんにちは” と ‘せかい’".extractQuotedContent(),
         )
     }
 
@@ -52,37 +52,37 @@ class StringUtilsTest {
 
     @Test
     fun `no quotes returns empty`() {
-        assertTrue("没有任何引号".extractQuotedContent().isEmpty())
+        assertTrue("引用符がありません".extractQuotedContent().isEmpty())
     }
 
     @Test
     fun `extract as text joins with separator`() {
-        assertEquals("你好\n世界", "“你好”‘世界’".extractQuotedContentAsText())
+        assertEquals("こんにちは\nせかい", "“こんにちは”‘せかい’".extractQuotedContentAsText())
     }
 
     @Test
     fun `extract as text returns null when empty`() {
-        assertNull("没有引号".extractQuotedContentAsText())
+        assertNull("引用符なし".extractQuotedContentAsText())
     }
 
     @Test
     fun `remove english brackets`() {
-        assertEquals("你好世界", "你好(旁白)世界".removeBracketedContent())
+        assertEquals("こんにちは世界", "こんにちは(脱線)世界".removeBracketedContent())
     }
 
     @Test
     fun `remove chinese brackets`() {
-        assertEquals("你好世界", "你好（旁白）世界".removeBracketedContent())
+        assertEquals("こんにちは世界", "こんにちは（脱線）世界".removeBracketedContent())
     }
 
     @Test
     fun `remove multiple brackets`() {
-        assertEquals("你好世界", "你好(注释)世界（备注）".removeBracketedContent())
+        assertEquals("こんにちは世界", "こんにちは(注釈)世界（備考）".removeBracketedContent())
     }
 
     @Test
     fun `remove brackets keeps outside text trimmed`() {
-        assertEquals("你好", "(旁白) 你好 ".removeBracketedContent())
+        assertEquals("こんにちは", "(脱線) こんにちは ".removeBracketedContent())
     }
 
     @Test
@@ -92,16 +92,16 @@ class StringUtilsTest {
 
     @Test
     fun `remove brackets returns null when all removed`() {
-        assertNull("(全是旁白)".removeBracketedContent())
+        assertNull("(すべて脱線)".removeBracketedContent())
     }
 
     @Test
     fun `remove brackets returns null for blank result`() {
-        assertNull("（旁白） ".removeBracketedContent())
+        assertNull("（脱線） ".removeBracketedContent())
     }
 
     @Test
     fun `no brackets returns original text`() {
-        assertEquals("没有括号", "没有括号".removeBracketedContent())
+        assertEquals("括弧なし", "括弧なし".removeBracketedContent())
     }
 }

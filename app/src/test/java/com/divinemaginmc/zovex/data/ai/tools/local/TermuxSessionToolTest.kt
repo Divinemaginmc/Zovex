@@ -135,17 +135,17 @@ class TermuxSessionToolTest {
     fun takeLastUtf8Bytes_neverSplitsMultibyte() {
         // Each CJK char is 3 UTF-8 bytes. Budget 4 must keep only the last whole char (3 bytes),
         // never half of a 3-byte sequence.
-        val s = "你好" // two 3-byte chars, 6 bytes total
+        val s = "あい" // two 3-byte chars, 6 bytes total
         val out = takeLastUtf8Bytes(s, 4)
-        assertEquals("好", out)
+        assertEquals("い", out)
         assertTrue(out.toByteArray(Charsets.UTF_8).size <= 4)
     }
 
     @Test
     fun takeFirstUtf8Bytes_neverSplitsMultibyte() {
-        val s = "你好世" // three 3-byte chars, 9 bytes
+        val s = "あいう" // three 3-byte chars, 9 bytes
         val out = takeFirstUtf8Bytes(s, 4)
-        assertEquals("你", out) // only the first whole char fits in 4 bytes
+        assertEquals("あ", out) // only the first whole char fits in 4 bytes
         assertTrue(out.toByteArray(Charsets.UTF_8).size <= 4)
         assertEquals("abc", takeFirstUtf8Bytes("abcde", 3))
     }

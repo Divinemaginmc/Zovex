@@ -99,9 +99,9 @@ private fun rememberReasoningState(reasoning: UIMessagePart.Reasoning): Pair<Rea
         if (loading) {
             if (!state.expandState.expanded && settings.displaySetting.showThinkingContent)
                 state.expandState = ReasoningCardState.Preview
-            // 流式期间每个 delta 都调用：用 animateScrollTo 会在每次新 token 到来时取消
-            // 上一个动画协程再起一个新的，动画帧与列表自动跟随滚动抢同一帧的主线程时间。
-            // 直接 scrollTo 一步到位，视觉上没有区别（内容本来就在底部追加）。
+            // Called on every delta while streaming: animateScrollTo cancels the previous animation coroutine
+            // and starts a new one per token, with animation frames and the list's auto-follow scroll fighting for the same main-thread time.
+            // A direct scrollTo lands in one step — visually identical (content is appended at the bottom anyway).
             scrollState.scrollTo(scrollState.maxValue)
         } else {
             if (state.expandState.expanded) {
@@ -117,8 +117,8 @@ private fun rememberReasoningState(reasoning: UIMessagePart.Reasoning): Pair<Rea
         if (loading) {
             while (isActive) {
                 state.duration = (reasoning.finishedAt ?: Clock.System.now()) - reasoning.createdAt
-                // 这个计时器每 tick 都会重组整个思考卡（标题 + 内容）。50ms 是 20fps 的
-                // 无谓重组，而秒表本身只显示到 0.1s 精度，200ms 已经足够顺滑。
+                // This timer recomposes the whole thinking card (title + content) every tick. 50ms is a pointless 20fps
+                // recomposition; the stopwatch shows 0.1s precision, so 200ms is plenty smooth.
                 delay(200)
             }
         }
@@ -185,8 +185,8 @@ private fun ReasoningContent(
                 modifier = Modifier.fillMaxSize(),
             )
         }
-        // 流式生成期间不启用 SelectionContainer，避免 selectable 列表并发修改导致的
-        // ConcurrentModificationException（详见 ChatMessage.kt 文本块同样处理）。
+        // No SelectionContainer while streaming, avoiding the selectable-list concurrent modification
+        // ConcurrentModificationException (see ChatMessage.kt's text block for the same treatment).
         if (loading) {
             reasoningContent()
         } else {
@@ -286,9 +286,9 @@ private fun ReasoningTitle(title: String) {
 
 
 /**
- * 过程旁白：夹在工具/思考轮次之间的短说明，并进 CoT 时间线，不当正式回答气泡。
+ * Process narration: short notes trapped between tool/thinking turns, folded into the CoT timeline instead of a formal answer bubble.
  *
- * 短文本直接铺在步骤标题行；偏长时标题只留首行摘要，点开看全文（Markdown）。
+ * Short text lays out on the step title row; longer text keeps a first-line summary in the title, full text (Markdown) on tap.
  */
 @Composable
 fun ChainOfThoughtScope.ChatMessageNarrationStep(
@@ -309,7 +309,7 @@ fun ChainOfThoughtScope.ChatMessageNarrationStep(
         body.lineSequence().firstOrNull { it.isNotBlank() }?.trim().orEmpty()
             .ifEmpty { body.take(48) }
     }
-    // 大约两行以上或明显长于预览时，才做成可展开，避免每句旁白都带箭头。
+    // Make it expandable only for roughly 2+ lines or clearly-over-preview text, so not every narration line carries a chevron.
     val expandable = body.length > 96 || body != preview
 
     val icon = @Composable {

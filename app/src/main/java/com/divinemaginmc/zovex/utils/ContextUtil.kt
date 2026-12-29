@@ -99,7 +99,7 @@ fun Context.exportImage(
     bitmap: Bitmap,
     fileName: String = "Zovex_${System.currentTimeMillis()}.png"
 ) {
-    // 检查存储权限（Android 9及以下需要）
+    // Check storage permission (needed on Android 9 and below)
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE)
             != PackageManager.PERMISSION_GRANTED
@@ -113,11 +113,11 @@ fun Context.exportImage(
         }
     }
 
-    // 保存到相册
+    // Save to the gallery
     var outputStream: OutputStream? = null
     try {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            // Android 10及以上使用MediaStore API
+            // Android 10+ uses the MediaStore API
             val contentValues = ContentValues().apply {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
                 put(MediaStore.MediaColumns.MIME_TYPE, "image/png")
@@ -129,13 +129,13 @@ fun Context.exportImage(
                 ?: error("Could not open output stream for $fileName")
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, outputStream)
         } else {
-            // Android 9及以下直接写入文件
+            // Android 9 and below write the file directly
             val imagesDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)
             val image = File(imagesDir, fileName)
             outputStream = FileOutputStream(image)
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, outputStream)
 
-            // 通知图库更新
+            // Notify the gallery of the update
             @Suppress("DEPRECATION")  // MediaStore is the modern path; this still works for gallery refresh
             val mediaScanIntent = Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE)
             mediaScanIntent.data = Uri.fromFile(image)
@@ -155,7 +155,7 @@ fun Context.exportImageFile(
     file: File,
     fileName: String = "Zovex_${System.currentTimeMillis()}.png"
 ) {
-    // 检查存储权限（Android 9及以下需要）
+    // Check storage permission (needed on Android 9 and below)
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE)
             != PackageManager.PERMISSION_GRANTED
@@ -169,11 +169,11 @@ fun Context.exportImageFile(
         }
     }
 
-    // 保存到相册
+    // Save to the gallery
     var outputStream: OutputStream? = null
     try {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            // Android 10及以上使用MediaStore API
+            // Android 10+ uses the MediaStore API
             val contentValues = ContentValues().apply {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
                 put(MediaStore.MediaColumns.MIME_TYPE, "image/png")
@@ -185,12 +185,12 @@ fun Context.exportImageFile(
                 ?: error("Could not open output stream for $fileName")
             file.inputStream().copyTo(outputStream)
         } else {
-            // Android 9及以下直接写入文件
+            // Android 9 and below write the file directly
             val imagesDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)
             val image = File(imagesDir, fileName)
             file.copyTo(image, overwrite = true)
 
-            // 通知图库更新
+            // Notify the gallery of the update
             @Suppress("DEPRECATION")  // MediaStore is the modern path; this still works for gallery refresh
             val mediaScanIntent = Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE)
             mediaScanIntent.data = Uri.fromFile(image)
@@ -214,7 +214,7 @@ fun Context.exportVideoToGallery(
     file: File,
     fileName: String = "Zovex_${System.currentTimeMillis()}.mp4"
 ) {
-    // 检查存储权限（Android 9及以下需要）
+    // Check storage permission (needed on Android 9 and below)
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE)
             != PackageManager.PERMISSION_GRANTED

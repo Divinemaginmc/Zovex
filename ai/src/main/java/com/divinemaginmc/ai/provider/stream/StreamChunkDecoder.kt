@@ -3,19 +3,19 @@ package com.divinemaginmc.ai.provider.stream
 import com.divinemaginmc.ai.ui.StreamChunk
 
 /**
- * 一次 Provider 响应流所使用的有状态、传输无关解码器。
- * 每条响应流必须创建独立实例。
+ * A stateful, transport-agnostic decoder for one provider response stream.
+ * Each response stream must create its own instance.
  */
 interface StreamChunkDecoder {
-    /** 将单个原始 SSE 事件转换为通用流事件。解析失败时直接抛出异常。 */
+    /** Convert a single raw SSE event into a generic stream event. Throws on parse failure. */
     fun accept(event: SseEvent): DecodeResult
 
-    /** SSE 正常关闭时收尾。实现必须保证该方法及显式终止事件产生的 Finish 幂等。 */
+    /** Finalize on normal SSE close. Implementations must keep this and the explicit-termination Finish idempotent. */
     fun onClosed(): List<StreamChunk>
 }
 
 data class DecodeResult(
     val chunks: List<StreamChunk> = emptyList(),
-    /** Provider 协议已经明确结束，传输层可以主动关闭连接。 */
+    /** The provider protocol has clearly ended; the transport may close the connection. */
     val completed: Boolean = false,
 )

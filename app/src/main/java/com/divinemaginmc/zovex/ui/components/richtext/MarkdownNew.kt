@@ -144,8 +144,8 @@ fun MarkdownNew(
     LaunchedEffect(Unit) {
         snapshotFlow { updatedContent }
             .distinctUntilChanged()
-            // 与 MarkdownBlock 同理：流式时把高频的「Markdown → HTML」全量重写合并到
-            // 80ms 一次，尾部值仍然会发射，只是最多晚 80ms 渲染。
+            // Same idea as MarkdownBlock: while streaming, fold the frequent full Markdown -> HTML rewrites
+            // into one pass per 80ms; the tail value still emits, just rendering at most 80ms late.
             .sample(80)
             .mapLatest { generateMarkdownHtml(it) }
             .catch { Log.e(TAG, "MarkdownNew: failed to generate markdown HTML", it) }
@@ -707,7 +707,7 @@ private fun HtmlProgress(element: Element) {
 
 /**
  * Renders a list of inline Jsoup nodes as a single Text composable with AnnotatedString.
- * This prevents inline siblings (e.g. <strong>A</strong>和<strong>B</strong>) from being
+ * This prevents inline siblings (e.g. <strong>A</strong> and <strong>B</strong>) from being
  * rendered on separate lines.
  */
 @Composable

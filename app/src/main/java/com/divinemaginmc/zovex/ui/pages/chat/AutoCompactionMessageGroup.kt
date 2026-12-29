@@ -30,9 +30,9 @@ internal data class AutoCompactionMessageGroup(
         parts = nodes.flatMap { node ->
             val message = node.currentMessage
             if (message.role == MessageRole.USER) {
-                // 插话：转成带 `zovex.interjection` 标记的 Text part，
-                // 渲染层（ChatMessage）把它画成内嵌卡片，前后两段 assistant
-                // 在视觉上保持同一条连续消息。
+                // Steer: becomes a Text part tagged `zovex.interjection`;
+                // the render layer (ChatMessage) draws it as an inline card so the assistant segments
+                // before and after visually stay one continuous message.
                 listOf(interjectionPart(message))
             } else {
                 message.parts
@@ -43,15 +43,15 @@ internal data class AutoCompactionMessageGroup(
     )
 }
 
-/** 插话内容压成一段文本；非文本附件降级为占位符，卡片里至少能看到用户说了什么。 */
+/** Flatten the steer into one text; non-text attachments degrade to placeholders so the card at least shows what the user said. */
 private fun interjectionPart(message: UIMessage): UIMessagePart.Text {
     val text = message.parts.mapNotNull { part ->
         when (part) {
             is UIMessagePart.Text -> part.text
-            is UIMessagePart.Image -> "[图片]"
-            is UIMessagePart.Video -> "[视频]"
-            is UIMessagePart.Audio -> "[音频]"
-            is UIMessagePart.Document -> "[文件] ${part.fileName}"
+            is UIMessagePart.Image -> "[image]"
+            is UIMessagePart.Video -> "[video]"
+            is UIMessagePart.Audio -> "[audio]"
+            is UIMessagePart.Document -> "[file] ${part.fileName}"
             else -> null
         }
     }.filter { it.isNotBlank() }.joinToString("\n").ifBlank { "…" }
@@ -73,7 +73,7 @@ internal fun List<MessageNode>.groupAutomaticCompactionMessages(): List<AutoComp
             val next = getOrNull(index + 1)?.currentMessage
             val nextNext = getOrNull(index + 2)?.currentMessage
             when {
-                // 自动压缩续写：assistant(压缩工具) + assistant
+                // Auto-compaction continuation: assistant(compaction tool) + assistant
                 last.role == MessageRole.ASSISTANT &&
                     ContextCompactionPresentation.hasDisplayTool(last) &&
                     next?.role == MessageRole.ASSISTANT -> {
@@ -81,10 +81,10 @@ internal fun List<MessageNode>.groupAutomaticCompactionMessages(): List<AutoComp
                     groupedNodes += this[index]
                 }
 
-                // 插话三明治：assistant(未 finalize) + user + assistant。
-                // 前半 finishedAt == null 是插话打断的标记（GenerationLoop 只在整轮
-                // 真正结束时才设置它），据此把三段并成一组渲染为一条连续消息。
-                // 停止/失败的消息会被 finalize，不会误并入。
+                // Steer sandwich: assistant(not finalized) + user + assistant.
+                // finishedAt == null on the first half marks a steer interrupt (GenerationLoop only sets it when
+                // the whole turn truly ends); the three parts group into one continuous message.
+                // Stopped/failed messages get finalized, so they never merge by mistake.
                 last.role == MessageRole.ASSISTANT &&
                     last.finishedAt == null &&
                     next?.role == MessageRole.USER &&

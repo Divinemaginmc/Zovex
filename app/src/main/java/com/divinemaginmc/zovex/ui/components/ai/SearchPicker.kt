@@ -200,12 +200,12 @@ private fun SearchPicker(
     val navBackStack = LocalNavController.current
 
     val provider = model?.findProvider(settings.providers)
-    // Google 和使用 Responses API 的 OpenAI Provider 支持内置搜索
+    // Google and OpenAI providers on the Responses API support built-in search
     val supportsBuiltInSearch = provider is ProviderSetting.Google ||
         provider is ProviderSetting.OpenAI && provider.useResponseApi
-    // 模型是否已开启内置搜索（可能是不支持的模型残留的孤儿状态）
+    // Whether built-in search is on for the model (possibly orphan state left by an unsupported model)
     val hasBuiltInSearchEnabled = model?.tools?.contains(BuiltInTools.Search) == true
-    // 模型支持内置搜索，或已开启内置搜索（后者保证残留状态也能被关闭）时显示模型搜索卡片
+    // Show the model's search card when the model supports built-in search or it is already on (the latter keeps orphan state reachable)
     val showModelSearch = model != null && (supportsBuiltInSearch || hasBuiltInSearchEnabled)
     val isLocalSearchSelected = enableSearch && !hasBuiltInSearchEnabled
 

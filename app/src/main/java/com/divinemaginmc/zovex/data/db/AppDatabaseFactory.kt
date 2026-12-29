@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
-import com.divinemaginmc.zovex.data.db.fts.SimpleDictManager
 import com.divinemaginmc.zovex.data.db.migrations.Migration_6_7
 import com.divinemaginmc.zovex.data.db.migrations.Migration_11_12
 import com.divinemaginmc.zovex.data.db.migrations.Migration_13_14
@@ -21,36 +20,34 @@ internal object AppDatabaseFactory {
             .addMigrations(Migration_6_7, Migration_11_12, Migration_13_14, Migration_14_15, Migration_15_16, Migration_23_24, Migration_30_31)
             .addCallback(object : RoomDatabase.Callback() {
                 override fun onOpen(db: SupportSQLiteDatabase) {
-                    // Both steps below are best-effort FTS setup: a failure here (missing dict
-                    // assets, FTS5 module unavailable, native lib not loaded yet) must degrade
-                    // search, not crash every single app launch by throwing out of onOpen and
-                    // failing the whole database open.
+                    // Best-effort FTS setup: a failure here (FTS5 module unavailable) must
+                    // degrade search, not crash every single app launch by throwing out of
+                    // onOpen and failing the whole database open.
                     try {
-                        val dictDir = SimpleDictManager.extractDict(context)
-                        val cursor = db.query("SELECT jieba_dict(?)", arrayOf(dictDir.absolutePath))
-                        cursor.use {
-                            if (it.moveToFirst()) {
-                                val result = it.getString(0)
-                                val success = result?.trimEnd('/') == dictDir.absolutePath.trimEnd('/')
-                                if (!success) {
-                                    android.util.Log.e(
-                                        "DataSourceModule",
-                                        "jieba_dict failed: $result, path=${dictDir.absolutePath}"
-                                    )
-                                }
-                            }
-                        }
-                    } catch (e: Exception) {
-                        android.util.Log.e("DataSourceModule", "onOpen: jieba_dict setup failed", e)
-                    }
-
-                    try {
+                        migrateLegacyFtsTokenizer(db)
                         db.execSQL(com.divinemaginmc.zovex.data.db.fts.MESSAGE_FTS_CREATE_SQL.trimIndent())
                     } catch (e: Exception) {
-                        android.util.Log.e("DataSourceModule", "onOpen: message_fts table creation failed", e)
+                        android.util.Log.e("DataSourceModule", "onOpen: message_fts setup failed", e)
                     }
                 }
             })
             .openHelperFactory(SQLiteConfiguration.openHelperFactory(context))
             .build()
+
+    /**
+     * One-time migration: builds before the jieba/libsimple removal created message_fts with
+     * `tokenize = 'simple'`, which only the now-deleted native extension can service. Detect
+     * that stored DDL, drop the table, and recreate it with the current tokenizer — the index
+     * is repopulated lazily by [com.divinemaginmc.zovex.data.repository.ConversationRepository.ensureIndexed]
+     * when the search screen opens.
+     */
+    private fun migrateLegacyFtsTokenizer(db: SupportSQLiteDatabase) {
+        db.query("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'message_fts'").use { cursor ->
+            if (!cursor.moveToFirst()) return
+            val stored = cursor.getString(0) ?: return
+            if (!stored.contains("tokenize")) return
+        }
+        db.execSQL("DROP TABLE IF EXISTS message_fts")
+        android.util.Log.i("DataSourceModule", "message_fts rebuilt with default tokenizer (legacy 'simple' removed)")
+    }
 }

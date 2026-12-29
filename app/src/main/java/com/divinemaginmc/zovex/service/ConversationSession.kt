@@ -26,22 +26,22 @@ class ConversationSession(
     private val onIdle: (Uuid) -> Unit,
     private val onGenerationFinished: (Uuid, Throwable?) -> Unit = { _, _ -> },
 ) {
-    // 会话状态
+    // Conversation state
     val state = MutableStateFlow(initial)
     val messageQueue = MessageQueue()
 
-    // 从队列取出到写入会话历史之间，附件仍需作为有效引用保留。
+    // Between dequeue and writing to conversation history, attachments must stay valid references.
     @Volatile
     var submittingMessage: QueuedMessage? = null
         internal set
 
-    // 原子引用计数
+    // Atomic reference count
     private val refCount = AtomicInteger(0)
 
-    // 处理状态（如 OCR 识别中）
+    // Processing state (e.g. OCR in progress)
     val processingStatus = MutableStateFlow<String?>(null)
 
-    // 生成任务（内聚在 session 中）
+    // Generation job (co-located in the session)
     private val _generationJob = MutableStateFlow<Job?>(null)
     private val activeJobs = mutableSetOf<Job>()
     val generationJob: StateFlow<Job?> = _generationJob.asStateFlow()
@@ -50,7 +50,7 @@ class ConversationSession(
         get() = refCount.get() > 0 || _generationJob.value != null ||
                 messageQueue.state.value.messages.isNotEmpty()
 
-    // 空闲检查任务
+    // Idle-check job
     private var idleCheckJob: Job? = null
 
     fun acquire(): Int = refCount.incrementAndGet().also {
@@ -63,7 +63,7 @@ class ConversationSession(
         if (it <= 0) scheduleIdleCheck()
     }
 
-    // 作用域 API - 短请求（REST）
+    // Scoped API — short requests (REST)
     inline fun <T> withRef(block: () -> T): T {
         acquire()
         try {
@@ -73,7 +73,7 @@ class ConversationSession(
         }
     }
 
-    // 作用域 API - 长连接（SSE、挂起函数）
+    // Scoped API — long-lived connections (SSE, suspending calls)
     suspend inline fun <T> withRefSuspend(block: () -> T): T {
         acquire()
         try {

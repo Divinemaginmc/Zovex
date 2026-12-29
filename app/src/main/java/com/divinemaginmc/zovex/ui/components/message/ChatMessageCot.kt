@@ -4,7 +4,7 @@ import androidx.compose.ui.util.fastForEachIndexed
 import com.divinemaginmc.ai.ui.UIMessagePart
 
 /**
- * 思考步骤类型，用于分组 Reasoning、客户端 Tool、ServerTool，以及（可选）过程旁白 Text。
+ * Thinking-step kinds, for grouping Reasoning, client Tools, ServerTools and (optionally) narration Text.
  */
 sealed interface ThinkingStep {
     data class ReasoningStep(
@@ -20,13 +20,13 @@ sealed interface ThinkingStep {
     ) : ThinkingStep
 
     /**
-     * 夹在工具/思考轮次之间的过程旁白。
+     * Process narration trapped between tool/thinking turns.
      *
-     * 只在 [groupMessageParts] 开启 [foldProcessNarration] 时产生：后面还跟有
-     * Reasoning/Tool/ServerTool 的普通 Text 不再拆成正文气泡，而是并进同一条思考链，
-     * 避免「再显示 N 步」卡片和旁白正文来回穿插。
+     * Produced only when [groupMessageParts] enables [foldProcessNarration]: ordinary Text that is still followed by
+     * Reasoning/Tool/ServerTool no longer becomes its own body bubble — it folds into the same thinking chain,
+     * avoiding "show N more steps" cards interleaving with narration body text.
      *
-     * [index] 是该 Text 在原始 parts 里的下标，给 Compose key 用。
+     * [index] is the Text's index in the original parts, used as the Compose key.
      */
     data class NarrationStep(
         val text: UIMessagePart.Text,
@@ -35,7 +35,7 @@ sealed interface ThinkingStep {
 }
 
 /**
- * 消息部分块类型，用于保持渲染顺序
+ * Message-part block kinds, preserving render order
  */
 sealed interface MessagePartBlock {
     data class ThinkingBlock(val steps: List<ThinkingStep>) : MessagePartBlock
@@ -43,15 +43,15 @@ sealed interface MessagePartBlock {
 }
 
 /**
- * 将 parts 分组成 ThinkingBlock 和 ContentBlock。
+ * Groups parts into ThinkingBlock and ContentBlock.
  *
- * 连续的 Reasoning、客户端 Tool 和 ServerTool 会被分组到一个 ThinkingBlock 中；
- * 空白 Text 会被跳过，不会把一组步骤切开。
+ * Consecutive Reasoning, client Tool and ServerTool parts group into one ThinkingBlock;
+ * blank Text is skipped and never splits a step group.
  *
- * @param foldProcessNarration 为 true 时，若某段非空 Text 后面还跟有思考/工具 part，
- * 则把它收成 [ThinkingStep.NarrationStep] 留在当前思考链里，而不是 flush 成正文。
- * 最后一轮思考/工具之后的 Text（真正回答）仍是 ContentBlock。带 `zovex.webview`
- * 的 Text 始终当正文卡片，不并进思考链。
+ * @param foldProcessNarration when true, a non-blank Text still followed by thinking/tool parts
+ * folds into [ThinkingStep.NarrationStep] inside the current chain instead of flushing as body text.
+ * Text after the last thinking/tool round (the real answer) stays ContentBlock. Text tagged `zovex.webview`
+ * is always a body card, never folded into the chain.
  */
 fun List<UIMessagePart>.groupMessageParts(
     foldProcessNarration: Boolean = false,
@@ -66,8 +66,8 @@ fun List<UIMessagePart>.groupMessageParts(
         }
     }
 
-    // 开启折叠旁白时，预先找到「最后一次思考/工具」的下标：
-    // 它之前的普通 Text 都是过程旁白；它之后的 Text 才是正文回答。
+    // With narration folding on, pre-find the index of the last thinking/tool part:
+    // plain Text before it is narration; Text after it is the actual answer.
     val lastThinkingIndex = if (foldProcessNarration) {
         indices.lastOrNull { idx ->
             when (this[idx]) {
@@ -96,15 +96,15 @@ fun List<UIMessagePart>.groupMessageParts(
             }
 
             else -> {
-                // 空白 Text 不渲染，也不打断当前这组思考步骤（见 isVisuallyBlank）
+                // Blank Text renders nothing and never interrupts the current step group (see isVisuallyBlank)
                 if (part is UIMessagePart.Text && part.isVisuallyBlank()) return@fastForEachIndexed
 
                 val foldAsNarration = foldProcessNarration &&
                     part is UIMessagePart.Text &&
                     index < lastThinkingIndex &&
                     part.metadata?.containsKey("zovex.webview") != true &&
-                    // 插话卡片（合并渲染时用户插话转成的标记 Text）必须保持独立块，
-                    // 否则会被折进后半的思考链里，卡片就没了。
+                    // Steer cards (the tagged Text the merged renderer produces) must stay standalone blocks,
+                    // or they would fold into the second half's thinking chain and disappear.
                     part.metadata?.containsKey("zovex.interjection") != true
 
                 if (foldAsNarration) {
@@ -123,11 +123,11 @@ fun List<UIMessagePart>.groupMessageParts(
 }
 
 /**
- * workspace_shell 的内联输出要不要收起。
+ * Whether workspace_shell's inline output should collapse.
  *
- * 这个调用还是消息里的最后一步时保持展开，输出长出来的过程还在。
- * 它后面一旦出现推理 part 或正文 part（下一次思考或输出已经开始），就收起。
- * 后面如果只是另一个工具，先不收。非 shell 工具恒为 false。
+ * Stay expanded while this call is the message's last step, so the output's growth remains visible.
+ * Collapse once a reasoning or body part follows it (the next thinking or answer has started).
+ * A following tool alone keeps it open. Non-shell tools are always false.
  */
 fun shellInlineOutputShouldCollapse(parts: List<UIMessagePart>, tool: UIMessagePart.Tool): Boolean {
     if (tool.toolName != "workspace_shell") return false

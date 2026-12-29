@@ -64,7 +64,7 @@ class ConversationRepository(
             .getConversationsOfAssistant(assistantId.toString())
             .map { flow ->
                 flow.map { entity ->
-                    // 列表视图不需要完整的 nodes，使用空列表
+                    // List views do not need full nodes; use an empty list
                     conversationEntityToConversation(entity, emptyList())
                 }
             }
@@ -359,7 +359,7 @@ class ConversationRepository(
             conversationDAO.update(
                 conversationToConversationEntity(conversation)
             )
-            // 删除旧的节点，插入新的节点
+            // Delete the old nodes and insert the new ones
             messageNodeDAO.deleteByConversation(conversation.id.toString())
             saveMessageNodes(conversation.id.toString(), conversation.messageNodes)
         }
@@ -369,14 +369,14 @@ class ConversationRepository(
     }
 
     suspend fun deleteConversation(conversation: Conversation) {
-        // 获取完整的 Conversation（包含 messageNodes）以正确清理文件
+        // Load the full Conversation (with messageNodes) to clean up files correctly
         val fullConversation = if (conversation.messageNodes.isEmpty()) {
             getConversationById(conversation.id) ?: conversation
         } else {
             conversation
         }
         database.withTransaction {
-            // message_node 会通过 CASCADE 自动删除
+            // message_node rows go away automatically via CASCADE
             conversationDAO.delete(
                 conversationToConversationEntity(conversation)
             )
@@ -394,6 +394,19 @@ class ConversationRepository(
         sort: MessageSearchSort = MessageSearchSort.RELEVANCE,
         assistantId: Uuid? = null,
     ) = messageFtsManager.search(keyword, sort, assistantId?.toString())
+
+    /**
+     * Rebuild the FTS index only when it is empty while conversations exist. This heals the
+     * one-time tokenizer migration (legacy `simple` tokenizer removed -> message_fts dropped
+     * and recreated empty on first open after update) without paying a full re-index scan on
+     * every launch: after a successful rebuild the table is non-empty and this becomes a
+     * cheap two-count check.
+     */
+    suspend fun ensureIndexed() {
+        if (messageFtsManager.count() == 0 && conversationDAO.getAllIds().isNotEmpty()) {
+            rebuildAllIndexes()
+        }
+    }
 
     suspend fun rebuildAllIndexes(onProgress: (current: Int, total: Int) -> Unit = { _, _ -> }) {
         messageFtsManager.deleteAll()
@@ -439,7 +452,7 @@ class ConversationRepository(
         return ConversationEntity(
             id = conversation.id.toString(),
             title = conversation.title,
-            nodes = "[]",  // nodes 现在存储在单独的表中
+            nodes = "[]",  // nodes now live in a dedicated table
             createAt = conversation.createAt.toEpochMilli(),
             updateAt = conversation.updateAt.toEpochMilli(),
             assistantId = conversation.assistantId.toString(),
@@ -493,7 +506,7 @@ class ConversationRepository(
     }
 
     /**
-     * 单列更新会话的文件夹归属，folderId 为 null 表示移出文件夹（未归类）。
+     * Update one conversation's folder membership; null folderId removes it from any folder.
      */
     suspend fun updateConversationFolderId(conversationId: Uuid, folderId: Uuid?) {
         conversationDAO.updateFolderId(
@@ -503,22 +516,22 @@ class ConversationRepository(
     }
 
     /**
-     * 批量更新会话的文件夹归属，folderId 为 null 表示移出文件夹（未归类）。
+     * Batch-update conversations' folder membership; null folderId removes them from any folder.
      */
     suspend fun updateConversationsFolderId(conversationIds: Collection<Uuid>, folderId: Uuid?) {
         val ids = conversationIds.map { it.toString() }.distinct()
         if (ids.isEmpty()) return
         val folder = folderId?.toString() ?: ""
-        // SQLite 默认最多 999 个绑定变量；folderId 占 1 个，按 500 分批避免大批量 IN 失败。
+        // SQLite caps bound variables at 999; folderId takes one, so batch by 500 to keep large IN lists safe.
         ids.chunked(500).forEach { chunk ->
             conversationDAO.updateFolderIdBatch(ids = chunk, folderId = folder)
         }
     }
 
     /**
-     * 单列更新会话标题。刻意不走 [updateConversation]：抽屉列表项来自
-     * [LightConversationEntity] 投影，messageNodes 为空，若传入 updateConversation
-     * 会把消息节点全部删除重建，等于清空聊天记录。
+     * Update one conversation's title. Deliberately not [updateConversation]: drawer list rows come from
+     * the [LightConversationEntity] projection with empty messageNodes; routing through updateConversation
+     * would delete and re-insert every node — wiping the chat history.
      */
     suspend fun renameConversation(conversationId: Uuid, title: String) {
         conversationDAO.updateTitle(conversationId.toString(), title)
@@ -649,7 +662,7 @@ internal fun decodeChatModelId(stored: String): Uuid? {
 }
 
 /**
- * 轻量级的会话查询结果，不包含 nodes 和 suggestions 字段
+ * Lightweight conversation projection without the nodes and suggestions fields
  */
 data class LightConversationEntity(
     val id: String,

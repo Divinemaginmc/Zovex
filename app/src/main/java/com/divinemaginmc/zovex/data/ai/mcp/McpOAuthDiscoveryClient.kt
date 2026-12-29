@@ -20,7 +20,7 @@ import kotlin.coroutines.resumeWithException
 
 private const val TAG = "McpOAuthDiscovery"
 
-/** MCP 授权规范特有的资源服务器与授权服务器元数据发现。 */
+/** Protected-resource and authorization-server metadata discovery specific to the MCP authorization spec. */
 internal class McpOAuthDiscoveryClient(
     private val httpClient: OkHttpClient,
 ) {
@@ -48,8 +48,8 @@ internal class McpOAuthDiscoveryClient(
     )
 
     /**
-     * 优先根据 MCP Server 401 响应中的 resource_metadata 定位，退回 RFC 9728
-     * well-known 路径。
+     * Locate via the resource_metadata in the MCP server's 401 response first, falling back to the RFC 9728
+     * well-known paths.
      */
     suspend fun discoverProtectedResource(serverUrl: String): ProtectedResourceMetadata =
         withContext(Dispatchers.IO) {
@@ -64,10 +64,10 @@ internal class McpOAuthDiscoveryClient(
                     return@withContext metadata
                 }
             }
-            error("无法发现受保护资源元数据 (protected resource metadata)")
+            error("Cannot discover protected resource metadata")
         }
 
-    /** 依次尝试 RFC 8414 与 OIDC Discovery 的 well-known 路径。 */
+    /** Try the RFC 8414 and OIDC Discovery well-known paths in order. */
     suspend fun discoverAuthorizationServer(issuer: String): AuthorizationServerMetadata =
         withContext(Dispatchers.IO) {
             for (url in wellKnownAuthorizationServerUrls(issuer)) {
@@ -77,7 +77,7 @@ internal class McpOAuthDiscoveryClient(
                     return@withContext metadata
                 }
             }
-            error("无法发现授权服务器元数据 (authorization server metadata): $issuer")
+            error("Cannot discover authorization server metadata: $issuer")
         }
 
     private suspend fun probeResourceMetadataUrl(serverUrl: String): String? {
@@ -165,7 +165,7 @@ internal class McpOAuthDiscoveryClient(
     companion object {
         private val RESOURCE_METADATA_REGEX = Regex("resource_metadata=\"([^\"]+)\"")
 
-        /** 服务器 origin，用于未提供受保护资源元数据时作为授权服务器 issuer。 */
+        /** Server origin, used as the authorization-server issuer when no protected resource metadata is served. */
         fun serverOrigin(serverUrl: String): String? {
             val url = serverUrl.toHttpUrlOrNull() ?: return null
             val defaultPort = HttpUrl.defaultPort(url.scheme)
@@ -173,11 +173,11 @@ internal class McpOAuthDiscoveryClient(
             return "${url.scheme}://${url.host}$port"
         }
 
-        /** RFC 8707 与 MCP 规范使用的 canonical resource URI。 */
+        /** The canonical resource URI per RFC 8707 and the MCP spec. */
         fun canonicalResource(serverUrl: String): String {
             val url = serverUrl.toHttpUrlOrNull() ?: return serverUrl
             val canonical = url.newBuilder().fragment(null).build().toString()
-            // 根路径不带尾部斜杠（如 https://mcp.mongodb.com），与资源服务器声明的 resource 保持一致
+            // Root path without a trailing slash (e.g. https://mcp.mongodb.com), matching the resource the resource server declares
             return if (url.encodedPath == "/" && url.query == null) canonical.removeSuffix("/") else canonical
         }
     }

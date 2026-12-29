@@ -67,7 +67,7 @@ class ContextBudgetPlannerTest {
 
     @Test
     fun `context estimate conservatively counts CJK tool output`() {
-        val messages = listOf(UIMessage.user("文".repeat(300)))
+        val messages = listOf(UIMessage.user("あ".repeat(300)))
 
         assertEquals(308, ContextBudgetPlanner.estimateContextTokens(messages))
     }

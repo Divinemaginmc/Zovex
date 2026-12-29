@@ -6,23 +6,23 @@ import com.divinemaginmc.zovex.data.ai.ContextBudgetPlanner
 import com.divinemaginmc.zovex.data.datastore.getEffectiveContextLength
 
 /**
- * 上下文预算提醒注入转换器
+ * Context-budget reminder injection transformer
  *
- * 当本次请求的上下文估算值达到助手配置的提醒阈值时, 在最后一条用户消息之前注入一条合成的
- * `<context_reminder>`, 让模型知道上下文快满了, 从而自行判断是否要调用 `compact_context`
- * 主动压缩。
+ * When the request's estimated context usage reaches the assistant's reminder threshold, inject a synthetic
+ * `<context_reminder>` before the last user message so the model knows the context is nearly full and can decide
+ * whether to call `compact_context` proactively.
  *
- * 注入方式参照 [TimeReminderTransformer](合成 user 消息)。只在助手启用了 `compact_context`
- * 工具 (`Assistant.enableCompactContextTool`) 时生效 —— 没有工具可调时提醒没有意义。
+ * Injection follows [TimeReminderTransformer] (synthetic user message). Only active when the assistant enables the
+ * `compact_context` tool (`Assistant.enableCompactContextTool`) — a reminder is pointless when there is nothing to call.
  *
- * 阈值是**每助手**的 `Assistant.contextBudgetReminderPercent`(占**有效模型窗口**的百分比, 默认
- * 70%)。它刻意**低于**自动压缩的默认阈值(80%): 提醒必须先于客户端的强制压缩到达, 模型才有机会
- * 自己决定是否需要压缩; 否则同一个阈值下客户端会抢先压缩, 提醒沦为多余动作。
+ * The threshold is per-assistant: `Assistant.contextBudgetReminderPercent` (percentage of the **effective model window**, default
+ * 70%). It is deliberately **below** the auto-compaction default (80%): the reminder must arrive before the client's forced compaction
+ * so the model can decide on its own; at the same threshold the client would compact first and the reminder would be moot.
  *
- * 窗口取自 `Settings.getEffectiveContextLength`(与自动压缩、压缩输入预算同一个解析器), 因为它才是
- * 「模型窗口」的唯一事实来源: 服务商公布的元数据(OpenRouter `context_length` / Gemini
- * `inputTokenLimit`)、用户显式声明的 token 上限、静态 `ModelRegistry` 条目, 依次兜底。窗口仍然
- * 完全未知时才不注入 —— 猜一个窗口会让提醒在错误的时机出现。
+ * The window comes from `Settings.getEffectiveContextLength` (the same resolver as auto-compaction and the compaction input budget),
+ * the single source of truth for the "model window": provider-reported metadata (OpenRouter `context_length` / Gemini
+ * `inputTokenLimit`), the user's explicit token cap, then static `ModelRegistry` entries, in that order. Only when the window
+ * is entirely unknown does it skip injecting — guessing a window would fire the reminder at the wrong time.
  */
 object ContextBudgetReminderTransformer : InputMessageTransformer {
     override suspend fun transform(
@@ -43,8 +43,8 @@ object ContextBudgetReminderTransformer : InputMessageTransformer {
 }
 
 /**
- * 纯函数: 估算 [messages] 的上下文占用, 达到阈值时返回提醒文本, 否则返回 null。
- * 抽离出来以便单元测试, 不依赖 Android / Compose。
+ * Pure function: estimate [messages]' context usage; return the reminder text when the threshold is hit, else null.
+ * Extracted for unit testing; no Android / Compose dependencies.
  */
 internal fun buildContextBudgetReminder(
     messages: List<UIMessage>,
@@ -76,8 +76,8 @@ internal fun buildContextBudgetReminder(
 }
 
 /**
- * 纯函数: 在最后一条用户消息之前插入一条合成的提醒消息(与 [TimeReminderTransformer] 的注入方式一致)。
- * 没有任何用户消息时追加到末尾。
+ * Pure function: insert a synthetic reminder message before the last user message (same injection as [TimeReminderTransformer]).
+ * With no user messages at all, append to the end.
  */
 internal fun injectContextReminder(messages: List<UIMessage>, reminder: String): List<UIMessage> {
     val reminderMessage = UIMessage.user(reminder).copy(isSynthetic = true)

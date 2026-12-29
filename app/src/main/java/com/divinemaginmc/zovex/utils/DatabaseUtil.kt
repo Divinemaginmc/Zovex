@@ -16,7 +16,7 @@ object DatabaseUtil {
         } catch (e: Exception) {
             e.printStackTrace()
         }
-        // 已fork io.requery.android.database 修改了window size，避免无法反射修改final字段
+        // Forked io.requery.android.database to change the window size — reflection cannot modify final fields
 //        try {
 //            val field =
 //                io.requery.android.database.CursorWindow::class.java.getDeclaredField("sDefaultCursorWindowSize")

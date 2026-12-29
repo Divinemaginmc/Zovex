@@ -234,8 +234,8 @@ fun ChatMessage(
             assistant?.useGradientBackground == true,
         )
 
-        // 被插话打断的前半保持 finishedAt == null：它“话还没说完”，不出操作栏，
-        // 避免在同一个回合中间出现“这条回复已结束”的视觉断裂。
+        // The steered first half keeps finishedAt == null: it "wasn't done speaking", so no action bar,
+        // avoiding a "this reply is finished" visual break mid-turn.
         val showActions = if (lastMessage) {
             !loading
         } else {
@@ -341,7 +341,7 @@ private fun MessagePartsBlock(
     val context = LocalContext.current
     val contentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
 
-    // 消息输出HapticFeedback
+    // Haptic feedback for the message output
     val hapticFeedback = LocalHapticFeedback.current
     val settings = LocalSettings.current
     val partsState by rememberUpdatedState(parts)
@@ -415,9 +415,9 @@ private fun MessagePartsBlock(
                             it.tool.approvalState is ToolApprovalState.Pending
                     }
                     ChainOfThought(
-                        // 流式期间思考链每来一个 token 就长一截，animateContentSize 每帧都要
-                        // 重新测量并对高度做插值，和列表自动跟随滚动抢同一帧；生成结束、
-                        // 内容稳定后再恢复动画。
+                        // While streaming the thinking chain grows a bit with every token; animateContentSize would re-measure
+                        // and interpolate height every frame, fighting the list's auto-follow scroll for the same frame; after generation
+                        // ends and content stabilizes, the animation resumes.
                         modifier = if (loading) Modifier else Modifier.animateContentSize(),
                         steps = block.steps,
                         collapsedVisibleCount = thinkingStepsCollapsedVisibleCount(
@@ -494,9 +494,9 @@ private fun MessagePartsBlock(
                         // non-user messages: user messages don't carry this metadata.
                         val renderedAsWebviewCard =
                             role != MessageRole.USER && SkillWebviewCardOrNull(part)
-                        // 插话卡片：合并渲染（AutoCompactionMessageGroup）把用户插话转成
-                        // 带 `zovex.interjection` 标记的 Text part，这里画成内嵌卡片，
-                        // 让前后两段 assistant 在视觉上是同一条连续消息。
+                        // Steer card: merged rendering (AutoCompactionMessageGroup) turns the user's steer into
+                        // a Text part tagged `zovex.interjection`; it is drawn as an inline card here,
+                        // so the assistant segments before and after look like one continuous message.
                         val renderedAsInterjection =
                             !renderedAsWebviewCard && role != MessageRole.USER && InterjectionCard(part)
                         val textContent = @Composable {
@@ -535,8 +535,8 @@ private fun MessagePartsBlock(
                                 )
                                 if (settings.displaySetting.showAssistantBubble || onPhoto) {
                                     Surface(
-                                        // 流式期间关掉高度动画：内容每个 token 都在长，
-                                        // 动画每帧都要重测+插值，和自动跟随滚动抢帧。
+                                        // Disable height animation while streaming: content grows with every token,
+                                        // and the animation would re-measure + interpolate every frame, fighting the auto-follow scroll.
                                         modifier = if (loading) Modifier else Modifier.animateContentSize(),
                                         shape = RoundedCornerShape(16.dp),
                                         color = if (settings.displaySetting.showAssistantBubble) {
@@ -566,17 +566,17 @@ private fun MessagePartsBlock(
                                             visual = true,
                                         ),
                                         onClickCitation = handleClickCitation,
-                                        // 同上：流式中不做高度动画，结束后恢复。
+                                        // Same as above: no height animation while streaming; restore after generation ends.
                                         modifier = if (loading) Modifier else Modifier.animateContentSize()
                                     )
                                 }
                             }
                         }
 
-                        // 流式生成期间不启用 SelectionContainer：Markdown 在不断重渲染，
-                        // 内部可选择的 Text 会频繁注册/注销，与 Compose 选择工具栏在绘制阶段
-                        // 对 selectable 列表的排序产生并发修改，导致 ConcurrentModificationException。
-                        // 生成结束后内容稳定，再启用文本选择。
+                        // No SelectionContainer while streaming: Markdown re-renders constantly,
+                        // the selectable Texts inside register/unregister rapidly, racing the selection toolbar's draw-phase
+                        // sorting of selectable lists — a concurrent modification that throws ConcurrentModificationException.
+                        // Text selection re-enables once generation ends and content is stable.
                         if (!renderedAsWebviewCard && !renderedAsInterjection) {
                             if (loading) {
                                 textContent()
@@ -891,10 +891,10 @@ private fun UserMessageBubble(
 }
 
 /**
- * 插话卡片：合并渲染（[com.divinemaginmc.zovex.ui.pages.chat.groupAutomaticCompactionMessages] 把
- * 插话三明治并成一组）时，用户插话被转成带 `zovex.interjection` 标记的 Text part。
- * 这里把它画成内嵌在 assistant 消息里的小卡片——前后两段在视觉上是同一条连续消息，
- * 插话本身以缩进引用的形式可见。没有标记时返回 false，调用方回落到标准 markdown 渲染。
+ * Steer card: in merged rendering ([com.divinemaginmc.zovex.ui.pages.chat.groupAutomaticCompactionMessages] folds
+ * the steer sandwich into one group), the user's steer becomes a Text part tagged `zovex.interjection`.
+ * It is drawn as a small card embedded in the assistant message — the segments before and after look like one continuous message,
+ * with the steer visible as an indented quote. Returns false when untagged; the caller falls back to standard markdown.
  */
 @Composable
 internal fun InterjectionCard(

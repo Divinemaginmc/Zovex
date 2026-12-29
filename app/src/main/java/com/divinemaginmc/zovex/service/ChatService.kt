@@ -468,10 +468,10 @@ class ChatService(
     private val workspaceRepository: WorkspaceRepository,
     private val folderRepository: FolderRepository,
 ) {
-    // workspace 系统提示注入 (依赖 workspaceRepository, 故在类内构造)
+    // Workspace system-prompt injection (depends on workspaceRepository, hence built inside the class)
     private val workspaceReminderTransformer = WorkspaceReminderTransformer(workspaceRepository)
 
-    // 统一会话管理
+    // Unified session management
     private val sessions = ConcurrentHashMap<Uuid, ConversationSession>()
     private val _sessionsVersion = MutableStateFlow(0L)
 
@@ -542,7 +542,7 @@ class ChatService(
             parameters = { tool.inputSchema },
             // MCP servers' tool surfaces are opaque to us - we can't tell read from write or safe
             // from destructive - so every MCP call asks by default. `mcp__*` asks in Semi/Manual
-            // regardless of the user's blacklist; Auto mode waives it (拍板 2026-10-16), and only
+            // regardless of the user's blacklist; Auto mode waives it (decision 2026-10-16), and only
             // the named floor (mcp_add / mcp_update / …) still confirms every call. The HARDLINE
             // floor still applies via HardlineCommandGuard's `mcp__*` branch, which scans every
             // string arg for shell-content patterns (rm -rf /, mkfs, shutdown, encoded payloads).
@@ -647,7 +647,7 @@ class ChatService(
     // warning below fires once per conversation instead of on every turn — see its call site.
     private val toolUnavailableWarned = ConcurrentHashMap.newKeySet<Uuid>()
 
-    // 错误状态
+    // Error state
     private val _errors = MutableStateFlow<List<ChatError>>(emptyList())
     val errors: StateFlow<List<ChatError>> = _errors.asStateFlow()
 
@@ -669,11 +669,11 @@ class ChatService(
         _errors.value = emptyList()
     }
 
-    // 生成完成流
+    // Generation-finished flow
     private val _generationDoneFlow = MutableSharedFlow<Uuid>()
     val generationDoneFlow: SharedFlow<Uuid> = _generationDoneFlow.asSharedFlow()
 
-    // 前台状态管理
+    // Foreground state management
     private val _isForeground = MutableStateFlow(false)
     val isForeground: StateFlow<Boolean> = _isForeground.asStateFlow()
 
@@ -713,7 +713,7 @@ class ChatService(
         Log.w(TAG, "cleanup failed", it)
     }
 
-    // ---- Session 管理 ----
+    // ---- Session management ----
 
     private fun getOrCreateSession(conversationId: Uuid): ConversationSession {
         return sessions.computeIfAbsent(conversationId) { id ->
@@ -784,7 +784,7 @@ class ChatService(
         Log.i(TAG, "dropSession: $conversationId (remaining: ${sessions.size})")
     }
 
-    // ---- 引用管理 ----
+    // ---- Reference management ----
 
     fun addConversationReference(conversationId: Uuid) {
         getOrCreateSession(conversationId).acquire()
@@ -824,7 +824,7 @@ class ChatService(
         }
     }
 
-    // ---- 对话状态访问 ----
+    // ---- Conversation state access ----
 
     fun getConversationFlow(conversationId: Uuid): StateFlow<Conversation> {
         return getOrCreateSession(conversationId).state
@@ -873,10 +873,10 @@ class ChatService(
     }
 
 
-    // ---- 初始化对话 ----
+    // ---- Conversation initialization ----
 
     suspend fun initializeConversation(conversationId: Uuid) {
-        getOrCreateSession(conversationId) // 确保 session 存在
+        getOrCreateSession(conversationId) // ensure the session exists
         val conversation = conversationRepo.getConversationById(conversationId)
         if (conversation != null) {
             updateConversation(conversationId, conversation)
@@ -886,7 +886,7 @@ class ChatService(
             // Once the session already contains a user message, never replace it with the
             // assistant preset that was computed from the stale empty snapshot.
             if (getConversationFlow(conversationId).value.messageNodes.isNotEmpty()) return
-            // 新建对话, 并添加预设消息
+            // Create the conversation and add the preset messages
             val currentSettings = settingsStore.settingsFlowRaw.first()
             val assistant = currentSettings.getCurrentAssistant()
             val newConversation = Conversation.ofId(
@@ -898,7 +898,7 @@ class ChatService(
         }
     }
 
-    // ---- 发送消息 ----
+    // ---- Sending messages ----
 
     fun getMessageQueueFlow(conversationId: Uuid): StateFlow<MessageQueueState> =
         getOrCreateSession(conversationId).messageQueue.state
@@ -926,10 +926,10 @@ class ChatService(
         if (candidates.isEmpty()) return
         appScope.launch {
             try {
-                // 未打开的会话及未选中的分支也可能引用同一附件。
+                // Unopened conversations and unselected branches can also reference the same attachment.
                 val persistedReferences =
                     candidates.filter { conversationRepo.hasFileReference(it) }.toSet()
-                // 数据库查询挂起期间队列可能已推进，删除前重新读取内存引用。
+                // The queue may have advanced while the DB query was suspended; re-read the in-memory references before deleting.
                 val currentSessions = sessions.values.toList()
                 val unusedFiles = unreferencedQueuedAttachmentUrls(
                     previous = previous,
@@ -943,7 +943,7 @@ class ChatService(
                 }
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
-                // 无法确认引用时保留文件，避免误删。
+                // When references cannot be verified, keep the file rather than mis-delete.
                 Log.w(TAG, "Failed to clean queued attachments", e)
             }
         }
@@ -965,22 +965,22 @@ class ChatService(
     }
 
     /**
-     * 生成中插话：把用户消息并入**当前回合**的下一次模型请求，而不是排到本轮结束之后。
+     * Steer while generating: merge the user message into the **current turn's** next model request instead of queueing until the turn ends.
      *
-     * 与 [sendMessage] 的区别：生成中 [sendMessage] 会进入 MessageQueue，必须等整个
-     * turn 结束才派发；插话由 GenerationLoop 在下一次模型请求前消费，模型能立刻看到
-     * 新指令并调整方向。
+     * Difference from [sendMessage]: while generating, [sendMessage] enters the MessageQueue and waits for the entire
+     * turn to dispatch; a steer is consumed by GenerationLoop before the next model request, so the model sees
+     * the new instruction immediately and can change course.
      *
-     * @return true 已暂存，将在下一个安全点并入；false 当前没有进行中的生成（空闲或
-     * 正在等待工具审批），调用方应保留草稿并提示用户。
+     * @return true when staged for the next safe point; false when no generation is in progress to steer (idle or
+     * awaiting tool approval) — the caller should keep the draft and tell the user.
      */
     fun interjectMessage(conversationId: Uuid, content: List<UIMessagePart>): Boolean {
         if (content.isEmptyInputMessage()) return false
         val session = getOrCreateSession(conversationId)
-        // 空闲或只剩待审批工具时没有可插话的回合：交给调用方提示，不静默吞掉输入。
+        // With nothing generating (or only pending approvals) there is no turn to steer: let the caller surface it, never swallow the input.
         if (!session.isGenerating) return false
-        // 同步入队：调用方拿到 true 时消息一定已经在队列里，不会出现
-        // “返回成功但异步入队失败、草稿已清空”的窗口。
+        // Synchronous enqueue: when the caller gets true the message is already queued, so there is never a window of
+        // "reported success but the async enqueue failed and the draft was already cleared".
         val settings = settingsStore.settingsFlow.value
         val conversation = session.state.value
         val assistant = AssistantResolver.forConversation(
@@ -991,7 +991,7 @@ class ChatService(
         val parts = try {
             preprocessUserInputParts(content, assistant)
         } catch (e: Exception) {
-            // 预处理（正则替换等）失败：返回 false 让调用方保留草稿。
+            // Preprocessing (regex replacement etc.) failed: return false so the caller keeps the draft.
             Log.w(TAG, "interjectMessage preprocess failed", e)
             addError(
                 error = e,
@@ -1067,7 +1067,7 @@ class ChatService(
                 ).assistant
                 val processedContent = preprocessUserInputParts(content, assistant)
 
-                // 添加消息到列表
+                // Add the message to the list
                 val withUser = currentConversation.copy(
                     messageNodes = currentConversation.messageNodes + UIMessage(
                         role = MessageRole.USER,
@@ -1086,7 +1086,7 @@ class ChatService(
                     tryFastPathRoute(conversationId, processedContent, withUser, assistant)
                 else false
 
-                // 开始补全 — only if router didn't handle the turn
+                // Start completion — only if router didn't handle the turn
                 if (answer && !routedHandled) {
                     handleMessageComplete(conversationId)
                 }
@@ -1248,7 +1248,7 @@ class ChatService(
         }
     }
 
-    // ---- 重新生成消息 ----
+    // ---- Regenerating messages ----
 
     fun regenerateAtMessage(
         conversationId: Uuid,
@@ -1278,7 +1278,7 @@ class ChatService(
                     return@launch
                 }
                 if (message.role == MessageRole.USER) {
-                    // 如果是用户消息，则截止到当前消息
+                    // For a user message, cut off at that message
                     val newConversation = conversation.copy(
                         messageNodes = conversation.messageNodes.subList(0, indexAt + 1)
                     )
@@ -1321,7 +1321,7 @@ class ChatService(
         session.setJob(job)
     }
 
-    // ---- 处理工具调用审批 ----
+    // ---- Tool-call approvals ----
 
     /** Scope of an "approve" decision. Once = this single tool call only. ChatScope =
      *  every future call of the same tool name in this conversation (until /new). There is no
@@ -1660,7 +1660,7 @@ class ChatService(
         // the conversation was never frozen).
     }.let { com.divinemaginmc.zovex.subagent.SubAgentSurface.apply(conversationId, it) }
 
-    // ---- 处理消息补全 ----
+    // ---- Message completion ----
 
     private suspend fun handleMessageComplete(
         conversationId: Uuid,
@@ -1892,10 +1892,10 @@ class ChatService(
                 onBeforeModelRequest = {
                     awaitForegroundWorkReady()
                 },
-                // 插话：生成期间由 ZovexChatBar 直接投递到 ConversationSteers。
-                // hasPendingSteer 在每收到一个 chunk 时检查，用于提前结束当前 step；
-                // drainSteerMessages 只在真正要发起下一次模型请求前调用（见 GenerationLoop），
-                // 避免在工具恢复路径上把待执行的工具挤掉。
+                // Steer: while generating, ZovexChatBar posts straight to ConversationSteers.
+                // hasPendingSteer is checked on every chunk to end the current step early;
+                // drainSteerMessages runs only right before the next model request (see GenerationLoop),
+                // so pending tools are never pushed aside on the tool-resume path.
                 hasPendingSteer = { ConversationSteers.pendingCount(conversationId) > 0 },
                 drainSteerMessages = { ConversationSteers.drain(conversationId) },
                 messages = messagesForGeneration,
@@ -1914,7 +1914,7 @@ class ChatService(
                     addAll(inputTransformers)
                     add(templateTransformer)
                     add(workspaceReminderTransformer)
-                    // 放在最后: 估算的是已注入模板 / workspace 引导之后的最终请求上下文
+                    // Keep last: it estimates the final request context after template / workspace injections
                     add(ContextBudgetReminderTransformer)
                 },
                 outputTransformers = outputTransformers,
@@ -2049,9 +2049,9 @@ class ChatService(
                 }.let { com.divinemaginmc.zovex.subagent.SubAgentSurface.apply(conversationId, it) },
                 continuationFromPartial = continuationFromPartial,
             ).onCompletion { completionCause ->
-                // 本轮结束时仍有未消费的插话（通常是最后一个 chunk 之后才到）：
-                // 正常结束就转成普通排队消息，onGenerationFinished 会自动派发，不丢输入；
-                // 被取消（用户停止 / 任务被替换）则丢弃，与 stopGeneration 的语义一致。
+                // Unconsumed steers at turn end (usually arriving after the last chunk):
+                // on a normal finish they become ordinary queued messages that onGenerationFinished dispatches — input is never lost;
+                // on cancellation (user stop / job replaced) they are dropped, matching stopGeneration semantics.
                 if (completionCause == null) {
                     ConversationSteers.drain(conversationId).forEach { leftover ->
                         getOrCreateSession(conversationId).messageQueue.enqueue(leftover.parts)
@@ -2059,10 +2059,10 @@ class ChatService(
                 } else {
                     ConversationSteers.clear(conversationId)
                 }
-                // 取消 Live Update 通知
+                // Cancel the Live Update notification
                 cancelLiveUpdateNotification(conversationId)
 
-                // 可能被取消了，或者意外结束，兜底更新
+                // It may have been cancelled or ended unexpectedly; update as a fallback
                 val updatedConversation = getConversationFlow(conversationId).value.copy(
                     messageNodes = getConversationFlow(conversationId).value.messageNodes.map { node ->
                         node.copy(messages = node.messages.map { it.finishReasoning() })
@@ -2141,7 +2141,7 @@ class ChatService(
                             persistStreamingStateNow(conversationId)
                         }
 
-                        // 如果应用不在前台，发送 Live Update 通知
+                        // When the app is not in the foreground, post the Live Update notification
                         if (!isForeground.value && settings.displaySetting.enableNotificationOnMessageGeneration && settings.displaySetting.enableLiveUpdateNotification) {
                             sendLiveUpdateNotification(conversationId, chunk.messages, senderName)
                         }
@@ -2269,7 +2269,7 @@ class ChatService(
             if (it is CancellationException) throw it
             sessions[conversationId]?.messageQueue?.pause()
 
-            // 取消 Live Update 通知
+            // Cancel the Live Update notification
             cancelLiveUpdateNotification(conversationId)
 
             // Persist the in-memory snapshot so the Auto/Pending → Denied transitions
@@ -2465,7 +2465,7 @@ class ChatService(
         }
     }
 
-    // ---- 检查无效消息 ----
+    // ---- Invalid-message checks ----
 
     private suspend fun checkInvalidMessages(conversationId: Uuid) {
         val conversation = getConversationFlow(conversationId).value
@@ -2493,7 +2493,7 @@ class ChatService(
             }
         }
 
-        // 更新index
+        // Update the index
         messagesNodes = messagesNodes.map { node ->
             if (node.messages.isNotEmpty() && node.selectIndex !in node.messages.indices) {
                 node.copy(selectIndex = 0)
@@ -2502,7 +2502,7 @@ class ChatService(
             }
         }
 
-        // 移除无效消息
+        // Remove invalid messages
         messagesNodes = messagesNodes.filter { it.messages.isNotEmpty() }
 
         if (messagesNodes != conversation.messageNodes) {
@@ -2563,7 +2563,7 @@ class ChatService(
         saveConversation(conversationId, updatedConversation)
     }
 
-    // ---- 生成标题 ----
+    // ---- Title generation ----
 
     suspend fun generateTitle(
         conversationId: Uuid,
@@ -2581,7 +2581,7 @@ class ChatService(
 
         suspend fun applyTitle(title: String?) {
             if (title.isNullOrBlank()) return
-            // 生成完，conversation可能不是最新了，因此需要重新获取
+            // Generation finished; the conversation may be stale, so re-fetch it
             conversationRepo.getConversationById(conversation.id)?.let {
                 if (shouldWriteTitle(force, it.title)) {
                     saveConversation(conversationId, it.copy(title = title))
@@ -2629,7 +2629,7 @@ class ChatService(
         }
     }
 
-    // ---- 生成建议 ----
+    // ---- Suggestion generation ----
 
     suspend fun generateSuggestion(
         conversationId: Uuid,
@@ -2686,7 +2686,7 @@ class ChatService(
         }
     }
 
-    // ---- 压缩对话历史 ----
+    // ---- Compacting conversation history ----
 
     private suspend fun prepareMessagesForGeneration(
         conversation: Conversation,
@@ -3345,10 +3345,10 @@ class ChatService(
         compaction
     }
 
-    // ---- 通知 ----
+    // ---- Notifications ----
 
     private fun sendGenerationDoneNotification(conversationId: Uuid, senderName: String) {
-        // 先取消 Live Update 通知
+        // Cancel the Live Update notification first
         cancelLiveUpdateNotification(conversationId)
 
         val conversation = getConversationFlow(conversationId).value
@@ -3402,7 +3402,7 @@ class ChatService(
         val lastMessage = messages.lastOrNull() ?: return
         val parts = lastMessage.parts
 
-        // 确定当前状态
+        // Determine the current state
         val (chipText, statusText, contentText) = determineNotificationContent(parts)
 
         context.sendNotification(
@@ -3423,13 +3423,13 @@ class ChatService(
     }
 
     private fun determineNotificationContent(parts: List<UIMessagePart>): Triple<String, String, String> {
-        // 检查最近的 part 来确定状态
+        // Inspect the latest parts to determine the state
         val lastReasoning = parts.filterIsInstance<UIMessagePart.Reasoning>().lastOrNull()
         val lastTool = parts.filterIsInstance<UIMessagePart.Tool>().lastOrNull()
         val lastText = parts.filterIsInstance<UIMessagePart.Text>().lastOrNull()
 
         return when {
-            // 正在执行工具
+            // Executing a tool
             lastTool != null && !lastTool.isExecuted -> {
                 // MCP tools are exposed as `mcp__<serverSlug>_<serverName>__<toolName>`; strip
                 // both the prefix and the server segment so the notification shows the bare tool
@@ -3444,7 +3444,7 @@ class ChatService(
                     lastTool.input.take(100)
                 )
             }
-            // 正在思考（Reasoning 未结束）
+            // Thinking (reasoning not finished)
             lastReasoning != null && lastReasoning.finishedAt == null -> {
                 Triple(
                     context.getString(R.string.notification_live_update_chip_thinking),
@@ -3452,7 +3452,7 @@ class ChatService(
                     lastReasoning.reasoning.takeLast(200)
                 )
             }
-            // 正在写回复
+            // Writing the reply
             lastText != null -> {
                 Triple(
                     context.getString(R.string.notification_live_update_chip_writing),
@@ -3460,7 +3460,7 @@ class ChatService(
                     lastText.text.takeLast(200)
                 )
             }
-            // 默认状态
+            // Default state
             else -> {
                 Triple(
                     context.getString(R.string.notification_live_update_chip_writing),
@@ -3495,7 +3495,7 @@ class ChatService(
         )
     }
 
-    // ---- 对话状态更新 ----
+    // ---- Conversation state updates ----
 
     private fun updateConversation(
         conversationId: Uuid,
@@ -3504,9 +3504,9 @@ class ChatService(
     ) {
         if (conversation.id != conversationId) return
         val session = getOrCreateSession(conversationId)
-        // 流式热路径（每个 token 一次）跳过附件扫描：chunk 只追加/更新当前消息，
-        // 不会移除附件，而 checkFilesDelete 要遍历全部消息的 parts 才能算出差集。
-        // 用户编辑、删除、收藏走 updateConversationState，那里的扫描原样保留。
+        // The streaming hot path (once per token) skips attachment scanning: chunks only append/update the current message,
+        // never remove attachments, and checkFilesDelete would need to walk every message's parts to compute the diff.
+        // User edit/delete/star go through updateConversationState, which keeps its own scan.
         if (checkFiles) checkFilesDelete(conversation, session.state.value)
         session.state.value = conversation
     }
@@ -3528,12 +3528,12 @@ class ChatService(
     }
 
     /**
-     * 移动会话到文件夹（folderId 为 null 表示移出到未归类）。
+     * Move a conversation to a folder (null folderId = move to unassigned).
      *
-     * 若该会话当前有活跃 session（正在查看或后台生成），先同步内存态再落库：
-     * 否则仅改数据库 folder_id，而内存里那份 Conversation 仍是旧 folderId，
-     * 后续任意 saveConversation(id, state.value) 会用整对象把 folder_id 覆盖回旧值，导致移动丢失。
-     * 先改内存可确保这段窗口内的整对象保存也带上新 folderId。
+     * If the conversation has an active session (open on screen or generating in background), sync the in-memory state before the DB:
+     * otherwise only the DB's folder_id changes while the in-memory Conversation keeps the old one,
+     * and any later saveConversation(id, state.value) writes the old folder_id back with the whole object — the move is lost.
+     * Updating memory first keeps whole-object saves inside that window carrying the new folderId.
      */
     suspend fun moveConversationToFolder(conversationId: Uuid, folderId: Uuid?) {
         if (sessions.containsKey(conversationId)) {
@@ -3543,9 +3543,9 @@ class ChatService(
     }
 
     /**
-     * 批量移动会话到文件夹（folderId 为 null 表示移出到未归类）。
-     * 与 [moveConversationToFolder] 相同：先同步活跃 session 内存态，再批量落库，
-     * 避免后续整对象保存把 folder_id 覆盖回旧值。
+     * Batch-move conversations to a folder (null folderId = move to unassigned).
+     * Same as [moveConversationToFolder]: sync active sessions' memory state first, then persist in bulk,
+     * so later whole-object saves cannot write the old folder_id back.
      */
     suspend fun moveConversationsToFolder(conversationIds: Collection<Uuid>, folderId: Uuid?) {
         val ids = conversationIds.distinct()
@@ -3559,14 +3559,14 @@ class ChatService(
     }
 
     /**
-     * 已删除会话的墓碑。进程内有效：阻止生成收尾、生命周期刷盘把刚删掉的会话又 insert 回来。
-     * 进程重启后 session 本来就是空的，不需要持久化。
+     * Tombstones for deleted conversations, in-process only: they stop generation close-out and lifecycle flushes from re-inserting a just-deleted conversation.
+     * After a process restart sessions are empty anyway, so no persistence is needed.
      */
     private val deletedConversationIds = ConcurrentHashMap.newKeySet<Uuid>()
 
     /**
-     * 批量删除会话。先记墓碑并停掉生成，再丢掉内存 session，最后在持久化锁里删库，
-     * 避免进行中的 save 把行写回来。文件和搜索索引走 [ConversationRepository.deleteConversation]。
+     * Batch-delete conversations. Record tombstones and stop generation first, then drop the in-memory sessions, and delete rows under the persistence lock last,
+     * so an in-flight save cannot write rows back. Files and the search index go through [ConversationRepository.deleteConversation].
      */
     suspend fun deleteConversations(conversationIds: Collection<Uuid>) {
         val ids = conversationIds.distinct()
@@ -3588,9 +3588,9 @@ class ChatService(
     }
 
     /**
-     * 重命名会话。若该会话当前有活跃 session，先同步内存态再落库：
-     * 否则仅改数据库标题，内存里那份 Conversation 仍是旧标题，
-     * 后续任意 saveConversation(id, state.value) 会用整对象把标题覆盖回旧值，导致重命名丢失。
+     * Rename a conversation. With an active session, sync the in-memory state before the DB:
+     * otherwise only the DB title changes while the in-memory Conversation keeps the old one,
+     * and any later saveConversation(id, state.value) writes the old title back — the rename is lost.
      */
     suspend fun renameConversation(conversationId: Uuid, title: String) {
         if (sessions.containsKey(conversationId)) {
@@ -3600,19 +3600,19 @@ class ChatService(
     }
 
     /**
-     * 文件夹内是否存在正在生成回复的会话。
-     * 仅活跃 session 可能在生成；内存态 folderId 为权威（移动会先同步内存态）。
+     * Whether any conversation in the folder is currently generating a reply.
+     * Only active sessions can generate; the in-memory folderId is authoritative (moves sync memory first).
      */
     fun hasGeneratingConversationInFolder(folderId: Uuid): Boolean {
         return sessions.values.any { it.isGenerating && it.state.value.folderId == folderId }
     }
 
     /**
-     * 删除文件夹（folder_id 归属会被清空，会话本身保留）。
+     * Delete a folder (memberships clear; the conversations themselves survive).
      *
-     * 先把内存中归属该文件夹的活跃 session folderId 置空，再删库：
-     * 否则 clearFolder 只改了数据库，而活跃 session 内存态仍指向该文件夹，
-     * 后续整对象保存会写回一个已被删除的 folder_id，导致会话在列表中悬空。
+     * First null the folderId of active in-memory sessions that belong to the folder, then delete the row:
+     * otherwise clearFolder only touches the DB while active sessions still point at the folder,
+     * and later whole-object saves would write back a deleted folder_id, leaving conversations dangling in lists.
      */
     suspend fun deleteFolder(folderId: Uuid) {
         sessions.values
@@ -3706,7 +3706,7 @@ class ChatService(
         if (conversation.id in deletedConversationIds) return false
         val exists = conversationRepo.existsConversationById(conversation.id)
         if (!exists && conversation.title.isBlank() && conversation.messageNodes.isEmpty()) {
-            return false // 新会话且为空时不保存
+            return false // Do not save a brand-new empty conversation
         }
         // Refuse to overwrite a non-empty stored row with an empty in-memory snapshot.
         // This is the silent-data-loss guard: handleToolApproval / stopGeneration / etc.
@@ -3735,13 +3735,13 @@ class ChatService(
             )
         }
 
-        // 删除消息或切换分支也可能解除工具审批阻塞，保存成功后重新检查队列。
-        // 调度器仍会检查当前生成任务、待审批工具、暂停状态及编辑占位。
+        // Deleting a message or switching branches can also unblock tool approvals; re-check the queue after a successful save.
+        // The scheduler still checks the current generation job, pending approvals, pause state and edit placeholders.
         dispatchNextQueuedMessage(conversationId)
         return true
     }
 
-    // ---- 翻译消息 ----
+    // ---- Translating messages ----
 
     fun translateMessage(
         conversationId: Uuid,
@@ -3805,7 +3805,7 @@ class ChatService(
         updateConversation(conversationId, currentConversation.copy(messageNodes = updatedNodes))
     }
 
-    // ---- 消息操作 ----
+    // ---- Message actions ----
 
     suspend fun editMessage(
         conversationId: Uuid,
@@ -4015,9 +4015,9 @@ class ChatService(
         updateConversation(conversationId, currentConversation.copy(messageNodes = updatedNodes))
     }
 
-    // 停止当前会话生成任务（不清理会话缓存）
+    // Stop the current conversation's generation job (keep the session cache)
     suspend fun stopGeneration(conversationId: Uuid) {
-        // 用户主动停止：未消费的插话一并丢弃，避免下一轮突然冒出来。
+        // User-initiated stop: drop unconsumed steers too, so they never pop up next turn.
         ConversationSteers.clear(conversationId)
         // Cancel BEFORE the mutex so the cancelled coroutines can drain their own writes
         // (which may try to acquire the same mutex via their save path). Also pause the

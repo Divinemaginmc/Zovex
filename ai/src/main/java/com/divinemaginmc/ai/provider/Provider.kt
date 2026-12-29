@@ -13,8 +13,8 @@ import com.divinemaginmc.ai.ui.VideoGenerationItem
 import com.divinemaginmc.ai.ui.UIMessage
 import kotlin.uuid.Uuid
 
-// 提供商实现
-// 采用无状态设计，使用时除了需要传入需要的参数外，还需要传入provider setting作为参数
+// Provider implementations
+// Stateless by design: calls take the required arguments plus the provider settings.
 interface Provider<T : ProviderSetting> {
     suspend fun listModels(providerSetting: T): List<Model>
 

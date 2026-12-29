@@ -75,7 +75,7 @@ fun TranslatorPage(vm: TranslatorVM = koinViewModel()) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
 
-    // 处理错误
+    // Handle errors
     LaunchedEffect(Unit) {
         vm.errorFlow.collect { error ->
             toaster.show(
@@ -131,7 +131,7 @@ fun TranslatorPage(vm: TranslatorVM = koinViewModel()) {
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // 输入区域
+            // Input area
             Column {
                 OutlinedTextField(
                     value = inputText,
@@ -161,7 +161,7 @@ fun TranslatorPage(vm: TranslatorVM = koinViewModel()) {
                 }
             }
 
-            // 翻译进度条
+            // Translation progress bar
             Crossfade(translating) { isTranslating ->
                 if (isTranslating) {
                     LinearWavyProgressIndicator(
@@ -174,7 +174,7 @@ fun TranslatorPage(vm: TranslatorVM = koinViewModel()) {
                 }
             }
 
-            // 翻译结果
+            // Translation result
             SelectionContainer {
                 Text(
                     text = translatedText.ifEmpty {
@@ -302,7 +302,7 @@ private fun BottomBar(
 ) {
     BottomAppBar(
         actions = {
-            // 目标语言选择
+            // Target-language selector
             LanguageSelector(
                 targetLanguage = targetLanguage,
                 onLanguageSelected = { onLanguageSelected(it) }

@@ -74,7 +74,7 @@ class UsageStatsViewTest {
             listOf(
                 row("a", providerId = "DeepSeek", input = 100, output = 10),
                 row("b", providerId = "DeepSeek", input = 200, output = 20),
-                row("c", providerId = "阿里云百炼", input = 50, output = 5),
+                row("c", providerId = "Alibaba DashScope (Bailian)", input = 50, output = 5),
             ),
             utc,
         )

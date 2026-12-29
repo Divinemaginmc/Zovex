@@ -26,7 +26,7 @@ export interface Conversation {
   lorebookIds?: string[];
   /** Absolute path inside the workspace rootfs */
   workspaceCwd?: string | null;
-  /** 所属文件夹（助手内分组），null 表示未归入任何文件夹 */
+  /** Folder this conversation belongs to (grouping inside an assistant); null when unassigned. */
   folderId?: string | null;
   createAt: number;
   updateAt: number;

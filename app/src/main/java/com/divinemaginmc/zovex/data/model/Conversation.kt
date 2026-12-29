@@ -33,7 +33,7 @@ data class Conversation(
     val lorebookIds: Set<Uuid> = emptySet(),
     // Absolute path inside the workspace rootfs
     val workspaceCwd: String? = null,
-    // 所属文件夹（助手内分组），null 表示未归入任何文件夹
+    // Folder this conversation belongs to (grouping inside an assistant); null = unassigned
     val folderId: Uuid? = null,
     @Transient
     val newConversation: Boolean = false
@@ -45,7 +45,7 @@ data class Conversation(
             .map { it.toUri() }
 
     /**
-     *  当前选中的 message
+     *  The currently selected message
      */
     val currentMessages
         get(): List<UIMessage> {
@@ -75,9 +75,9 @@ data class Conversation(
             }
 
             val existingIndex = node.messages.indexOfFirst { it.id == message.id }
-            // 流式热路径：StreamChunkHandler 只对最后一条消息 copy，前面消息的引用不变。
-            // 引用相同时复用 node，避免每个 token 把整条历史重新复制一遍 —— 复制会让
-            // 每个可见 item 的参数都变，整页跟着重组。
+            // Streaming hot path: StreamChunkHandler copies only the last message; earlier messages keep their references.
+            // When references match, reuse the node instead of re-copying the whole history per token — copying would
+            // change every visible item's arguments and recompose the entire page.
             if (existingIndex >= 0 && node.messages[existingIndex] === message) {
                 return@forEachIndexed
             }
@@ -98,7 +98,7 @@ data class Conversation(
             changed = true
         }
 
-        // 没有任何节点变化时返回同一个实例：StateFlow 用引用相等短路，不会触发重组。
+        // Return the same instance when no node changed: StateFlow short-circuits on reference equality, skipping recomposition.
         if (!changed) return this
         return this.copy(
             messageNodes = newNodes
@@ -151,7 +151,7 @@ fun UIMessage.toMessageNode(): MessageNode {
     )
 }
 
-/** 本地附件引用，包含工具结果中的嵌套附件。 */
+/** Local attachment reference, including attachments nested in tool results. */
 internal fun List<UIMessagePart>.localFileUrls(): Set<String> = buildSet {
     this@localFileUrls.forEach { part ->
         val url = when (part) {

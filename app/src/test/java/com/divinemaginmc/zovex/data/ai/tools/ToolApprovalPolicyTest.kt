@@ -8,7 +8,7 @@ import org.junit.Test
  * The mode-era approval decision, exercised as a pure function so the whole matrix runs on
  * a bare JVM. Ordering matters and each branch gets its own case.
  *
- * ★拍板 (2026-10-16): Auto waives opaque relayed `mcp__*` tools — an agent build whose MCP
+ * ★ decision (2026-10-16): Auto waives opaque relayed `mcp__*` tools — an agent build whose MCP
  * calls all ask is not autonomous. The named privilege-escalation floor
  * ([ToolApprovalDefaults.NO_ALWAYS_ALLOW]) is still checked before the mode, so Auto cannot
  * waive it.

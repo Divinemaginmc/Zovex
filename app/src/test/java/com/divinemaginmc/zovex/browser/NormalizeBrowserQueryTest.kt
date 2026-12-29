@@ -94,7 +94,7 @@ class BrowserSearchEnginesTest {
     }
 
     @Test fun `queries are url encoded per engine`() {
-        val result = normalizeBrowserQuery("你好 世界", "google")
+        val result = normalizeBrowserQuery("こんにちは 世界", "google")
         assertTrue(result.startsWith("https://www.google.com/search?q="))
         assertTrue(!result.substringAfter("q=").contains(" "))
     }

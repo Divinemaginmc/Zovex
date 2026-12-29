@@ -65,7 +65,7 @@ class JsSkillOriginHostTest {
     @Test
     fun `fully non-ascii name falls back to skill prefix but stays distinct by hash`() {
         val a = JsSkillRunner.skillOriginHost("日本語")
-        val b = JsSkillRunner.skillOriginHost("中文技能")
+        val b = JsSkillRunner.skillOriginHost("한국어 스킬")
         assertTrue(label(a).startsWith("skill-"))
         assertNotEquals(a, b)
     }

@@ -613,25 +613,25 @@ internal fun resumableToolsIncludingUnexecutedAuto(
 }
 
 /**
- * 用户插话打断当前 step 的内部信号。
+ * Internal signal that a user interjection (steer) interrupted the current step.
  *
- * **不能**继承 [CancellationException]：取消路径会把它当成用户点了停止，从而走
- * stopGeneration 的收尾逻辑，插话就变成了"结束本轮"。
+ * It must **not** extend [CancellationException]: the cancellation path would treat it as a user stop
+ * and run stopGeneration's close-out, turning the interjection into "end this turn".
  */
 private class SteerInterrupt : RuntimeException("interrupted by user steer") {
     override fun fillInStackTrace(): Throwable = this
 }
 
 /**
- * 插话打断后的消息整理：最后一条 assistant 消息若没有任何内容（空文本、空推理），
- * 把 parts 清空——UI 的 isEmptyUIMessage 会跳过它，provider 也会丢弃空 assistant。
+ * Message tidy-up after a steer interrupt: if the last assistant message has no content at all (empty text, empty reasoning),
+ * clear its parts — the UI's isEmptyUIMessage skips it and providers drop empty assistants.
  *
- * 注意**不能** dropLast：ChatService 的 updateCurrentMessages 只更新/追加节点、从不删除，
- * 删掉一条会让后续 messages 与 messageNodes 的 index 对应整体错位（插话消息会被写进
- * 上一条 assistant 的版本列表里）。保留一个空壳节点是唯一安全的做法。
+ * Do **not** dropLast: ChatService's updateCurrentMessages only updates/appends nodes, never deletes,
+ * so removing one would shift every later messages-vs-messageNodes index pairing (the steer message would be written
+ * into the previous assistant's version list). Keeping an empty shell node is the only safe option.
  *
- * 半截工具调用不会解析成 Tool part（StreamChunkHandler 只在 JSON 完整时产出），
- * 所以这里不需要额外过滤工具。
+ * A half-streamed tool call never parses into a Tool part (StreamChunkHandler only emits on complete JSON),
+ * so no extra tool filtering is needed here.
  */
 internal fun List<UIMessage>.trimSteeredTail(): List<UIMessage> {
     val last = lastOrNull() ?: return this
@@ -672,10 +672,10 @@ class GenerationLoop(
         // result. ChatService uses this to reassert the foreground service before a background
         // continuation opens a new socket.
         onBeforeModelRequest: suspend () -> Unit = {},
-        // 用户插话（steer）：生成中投递的新用户消息。hasPendingSteer 在每个 stream chunk
-        // 到达时检查，用于立刻收尾当前 step；drainSteerMessages 只在即将发起模型请求前
-        // 调用（见 pendingTools.isEmpty 分支），返回的消息会并入 messages 并 emit，
-        // 因此既进入请求上下文，也作为真实用户消息落盘。
+        // User interjection (steer): a new user message submitted mid-generation. hasPendingSteer is checked on every stream chunk
+        // to close out the current step immediately; drainSteerMessages runs only right before a model request
+        // (see the pendingTools.isEmpty branch); the drained messages are merged into messages and emitted,
+        // so they enter the request context and are persisted as a real user message.
         hasPendingSteer: () -> Boolean = { false },
         drainSteerMessages: () -> List<UIMessage> = { emptyList() },
         // Returns true when the loop may run [toolName] without flipping it to Pending.
@@ -798,13 +798,13 @@ class GenerationLoop(
 
             // Skip generation if we have approved/denied tool calls to handle
             if (pendingTools.isEmpty()) {
-                // 本 step 是否被用户插话打断：决定收尾后继续下一 step 还是走工具分支。
+                // Whether a user steer interrupted this step: decides whether to continue with the next step or take the tool branch.
                 var steered = false
                 try {
                     onBeforeModelRequest()
-                    // 用户插话：并入当前回合。位置必须在 pendingTools 判定之后 ——
-                    // 放到循环顶部会把 messages 末尾变成 USER，已批准的待执行工具
-                    // 会被 pendingTools 判定跳过。
+                    // User steer: merge into the current turn. Must come after the pendingTools check —
+                    // hoisting it to the loop top would make the list tail USER, and approved pending tools
+                    // would then be skipped by that check.
                     val steers = drainSteerMessages()
                     if (steers.isNotEmpty()) {
                         messages = messages + steers
@@ -949,8 +949,8 @@ class GenerationLoop(
                     throw t
                 }
                 if (steered) {
-                    // 插话打断：最后一条 assistant 若没有任何内容就丢掉，避免空气泡；
-                    // 有内容则保留为“话说到一半”的半截回复（不 finalize，不出操作栏）。
+                    // Steer interrupt: drop a content-less trailing assistant to avoid an empty bubble;
+                    // otherwise keep it as a half-finished reply (not finalized, no action bar).
                     messages = messages.trimSteeredTail()
                 }
                 if (messages.lastOrNull()?.role == MessageRole.ASSISTANT) {
@@ -961,8 +961,8 @@ class GenerationLoop(
                         assistant = assistant,
                         settings = settings
                     )
-                    // onGenerationFinish 负责关闭进行中的 part（reasoning 的思考计时等），
-                    // 插话打断时也必须跑，否则前半的思考块会一直显示“思考中”。
+                    // onGenerationFinish closes in-flight parts (reasoning timers etc.),
+                    // and must run on steer interrupts too, or the first half's thinking block would spin as "thinking" forever.
                     messages = messages.onGenerationFinish(
                         transformers = outputTransformers,
                         context = context,
@@ -971,8 +971,8 @@ class GenerationLoop(
                         settings = settings
                     )
                     if (!steered) {
-                        // 消息级 finishedAt 只在整轮真正结束时设置：被打断的前半保持 null，
-                        // UI 不出操作栏、usage 结转到后半（见 UsageTurnViewFactory）。
+                        // Message-level finishedAt is set only when the whole turn truly ends: the interrupted half stays null,
+                        // the UI shows no action bar, and usage carries over to the second half (see UsageTurnViewFactory).
                         messages = messages.slice(0 until messages.lastIndex) + messages.last().copy(
                             finishedAt = Clock.System.now()
                                 .toLocalDateTime(TimeZone.currentSystemDefault())
@@ -982,7 +982,7 @@ class GenerationLoop(
                 }
 
                 if (steered) {
-                    // 插话已入队：跳过本 step 的工具分支，下一 step 会 drain 并重新请求。
+                    // Steer queued: skip this step's tool branch; the next step drains it and re-requests.
                     continue
                 }
 
@@ -1567,10 +1567,10 @@ class GenerationLoop(
          * sends exactly what it sent before.
          */
         injectedNotices: List<String> = emptyList(),
-        // 每个 stream chunk 到达时检查是否有待处理的用户插话（见 generateText 的同名参数）。
+        // Check for a pending user steer on every stream chunk (see the same-named parameter of generateText).
         hasPendingSteer: () -> Boolean = { false },
     ): Boolean {
-        // 本 step 是否被用户插话打断（SteerInterrupt）。调用方据此决定是否继续下一 step。
+        // Whether a user steer interrupted this step (SteerInterrupt); the caller decides whether to continue.
         var steered = false
         val internalMessages = buildList {
             // Conversation-level system prompt override (upstream): when the assistant
@@ -1833,8 +1833,8 @@ class GenerationLoop(
                                     }
                                     shouldRetry
                                 }.collect {
-                                    // 用户插话：立刻结束当前 step，让下一 step 带着新指令重新请求。
-                                    // 已流出的文本由 catch 分支正常收尾后保留。
+                                    // User steer: end the current step now so the next step re-requests with the new instruction.
+                                    // Already-streamed text survives via the catch branch's normal close-out.
                                     if (hasPendingSteer()) throw SteerInterrupt()
                                     receivedAnyChunk = true
                                     val meaningful = isMeaningfulStreamChunk(it)

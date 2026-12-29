@@ -3,9 +3,9 @@ package com.divinemaginmc.ai.provider.providers
 import com.divinemaginmc.ai.ui.UIMessagePart
 
 /**
- * 消息 parts 按工具边界分组的结果
- * - Content: 普通内容（Text、Image、Reasoning 等）
- * - Tools: 连续的已执行工具
+ * Result of grouping message parts by tool boundaries
+ * - Content: ordinary content (Text, Image, Reasoning, ...)
+ * - Tools: consecutive executed tools
  */
 sealed class PartGroup {
     data class Content(val parts: List<UIMessagePart>) : PartGroup()
@@ -13,15 +13,15 @@ sealed class PartGroup {
 }
 
 /**
- * 将消息 parts 按工具边界分组
+ * Group message parts by tool boundaries
  *
- * 例如 [Text1, Tool1, Tool2, Text2, Tool3] 会分组为:
+ * For example [Text1, Tool1, Tool2, Text2, Tool3] becomes:
  * - Content([Text1])
  * - Tools([Tool1, Tool2])
  * - Content([Text2])
  * - Tools([Tool3])
  *
- * 这样可以确保 tool_use/functionCall 后面紧跟 tool_result/functionResponse
+ * This guarantees tool_use/functionCall is immediately followed by tool_result/functionResponse
  */
 fun groupPartsByToolBoundary(parts: List<UIMessagePart>): List<PartGroup> {
     val groups = mutableListOf<PartGroup>()

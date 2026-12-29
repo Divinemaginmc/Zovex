@@ -127,8 +127,8 @@ class ChatInputState {
     }
 
     /**
-     * 仅删除当前输入组件临时新增的本地文件。
-     * 编辑历史消息时，原有附件不在这里删除，由会话层统一做差异清理。
+     * Deletes only the local files the composer added this session.
+     * When editing a historical message, existing attachments are not deleted here; the conversation layer diffs them.
      */
     fun shouldDeleteFileOnRemove(part: UIMessagePart): Boolean {
         val url = part.attachmentUrlOrNull() ?: return false

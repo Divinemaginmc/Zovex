@@ -161,10 +161,10 @@ fun ChainOfThoughtScope.ChatMessageToolStep(
     onToolApproval: ((toolCallId: String, approved: Boolean, reason: String, scope: com.divinemaginmc.zovex.service.ChatService.ApprovalScope, toolName: String) -> Unit)? = null,
     onToolAnswer: ((toolCallId: String, answer: String) -> Unit)? = null,
     onRerunTool: (suspend (toolCallId: String) -> com.divinemaginmc.zovex.service.ChatService.RerunToolResult)? = null,
-    // workspace_shell：后面的思考或正文已经开始。null 表示用户还没手动拨过展开状态。
+    // workspace_shell: thinking or body after it has already started. null = the user has not toggled expansion manually.
     collapseInlineOutput: Boolean = false,
 ) {
-    // ask_user / request_secret 是交互式输入流程, 不走注册式渲染框架
+    // ask_user / request_secret are interactive input flows outside the registry-based rendering framework
     if (tool.toolName == ASK_USER_TOOL_NAME) {
         AskUserToolStep(tool = tool, loading = loading, onToolAnswer = onToolAnswer)
         return
@@ -186,11 +186,11 @@ fun ChainOfThoughtScope.ChatMessageToolStep(
 
     var showResult by remember { mutableStateOf(false) }
     var showDenyDialog by remember { mutableStateOf(false) }
-    // 用户点过展开/收起之后以用户的为准；否则 shell 跟着 collapseInlineOutput 走，
-    // 其它工具保持旧行为（默认展开）。历史消息第一次组合时后面已经有正文，直接以收起开始，
-    // 不会先闪开再合上。正在生成时这一步先以展开进入组合，等后面的 part 出现才收，
-    // 父卡片的 animateContentSize 把收起播出来。
-    // 胶囊样式反过来：内联摘要默认收起，审批中 / 已拒绝 / 图片 / WebView 需要看见，强制展开。
+    // After the user toggles expansion, the user's choice wins; otherwise shell follows collapseInlineOutput,
+    // other tools keep the old behavior (expanded by default). On first composition of history the body already follows, so start collapsed,
+    // never flashing open then shut. While generating, the step composes expanded and only collapses once a later part appears,
+    // with the parent card's animateContentSize animating the collapse.
+    // Capsule style inverts it: inline summaries collapse by default, while pending/denied/image/WebView must stay visible (forced expand).
     var userExpanded by remember { mutableStateOf<Boolean?>(null) }
     val isPending = tool.isPending
     val isDenied = tool.approvalState is ToolApprovalState.Denied
@@ -591,7 +591,7 @@ private fun ChainOfThoughtScope.AskUserToolStep(
 
     val firstQuestion = questions.firstOrNull()?.question ?: "..."
 
-    // 问答表单始终默认展开，胶囊样式也不收起。
+    // Q&A forms are always expanded by default and never collapse in capsule style.
     var expanded by remember { mutableStateOf(true) }
     val capsule = LocalToolCallStyle.current == ToolCallStyle.CAPSULE
 

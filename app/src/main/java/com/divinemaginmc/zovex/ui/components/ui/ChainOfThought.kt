@@ -62,19 +62,19 @@ val LocalToolCallStyle = staticCompositionLocalOf { ToolCallStyle.CLASSIC }
 val LocalChainMaskIcons = staticCompositionLocalOf { true }
 
 /**
- * 以时间线/步骤卡片的形式展示一组思考过程。
+ * Shows a thinking process as a timeline of step cards.
  *
- * 适用于承载推理步骤、工具调用步骤，或两者混合的链式内容。组件支持：
- * - 在步骤较多时自动折叠，仅展示最后若干步
- * - 点击顶部控制条展开/收起全部步骤
- * - 通过 [collapsedAdaptiveWidth] 控制折叠态是否保持自适应宽度
+ * Carries reasoning steps, tool-call steps, or a mix. Features:
+ * - Auto-collapses with many steps, showing only the last few
+ * - Tap the top control bar to expand/collapse all steps
+ * - [collapsedAdaptiveWidth] controls whether collapsed state keeps adaptive width
  *
- * @param modifier 外层卡片的修饰符
- * @param cardColors 卡片配色
- * @param steps 需要渲染的步骤数据列表
- * @param collapsedVisibleCount 折叠时保留可见的尾部步骤数；为 0 时折叠态只剩一行“已执行 N 步”
- * @param collapsedAdaptiveWidth 是否在折叠态下使用内容自适应宽度
- * @param content 每个步骤的具体 UI，由 [ChainOfThoughtScope] 提供步骤构建能力
+ * @param modifier modifiers for the outer card
+ * @param cardColors the card's colors
+ * @param steps the steps to render
+ * @param collapsedVisibleCount steps kept visible at the collapsed tail; 0 leaves only the "N steps executed" row
+ * @param collapsedAdaptiveWidth whether collapsed state uses content-adaptive width
+ * @param content the per-step UI, built via [ChainOfThoughtScope]
  */
 @Composable
 fun <T> ChainOfThought(
@@ -124,7 +124,7 @@ fun <T> ChainOfThought(
                     steps.takeLast(collapsedVisibleCount)
                 }
 
-                // 显示展开/折叠按钮（统一在顶部）
+                // Show the expand/collapse control (always at the top)
                 if (canCollapse) {
                     Row(
                         modifier = Modifier
@@ -140,7 +140,7 @@ fun <T> ChainOfThought(
                             .padding(vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        // 左侧：图标区域（24.dp，和步骤图标对齐）
+                        // Left: icon area (24.dp, aligned with step icons)
                         Box(
                             modifier = Modifier.width(24.dp),
                             contentAlignment = Alignment.Center,
@@ -153,7 +153,7 @@ fun <T> ChainOfThought(
                             )
                         }
 
-                        // 右侧：文字区域（8.dp 间距后开始，和步骤 label 对齐）
+                        // Right: text area (after an 8.dp gap, aligned with step labels)
                         Text(
                             modifier = Modifier.padding(start = 8.dp),
                             text = if (expanded) {
@@ -174,7 +174,7 @@ fun <T> ChainOfThought(
 
                 val lineColor = MaterialTheme.colorScheme.outlineVariant
                 val scope = remember { ChainOfThoughtScopeImpl() }
-                // 全部折叠时没有可见步骤，不画时间线（空 Box 高度为 0，线会画成反向的一截）
+                // Fully collapsed = no visible steps: skip the timeline (a zero-height Box would draw a reversed line stub)
                 val timelineModifier = if (showTimeline) {
                     Modifier.drawBehind {
                         val x = 12.dp.toPx()
@@ -204,21 +204,21 @@ fun <T> ChainOfThought(
 }
 
 /**
- * [ChainOfThought] 内部使用的步骤渲染作用域。
+ * Step-rendering scope used inside [ChainOfThought].
  *
- * 通过该作用域可以声明单个步骤的图标、标题、附加信息以及可展开内容，
- * 并复用统一的时间线布局与交互行为。
+ * Declares each step's icon, title, extra info and expandable content,
+ * reusing the shared timeline layout and interactions.
  */
 interface ChainOfThoughtScope {
     /**
-     * 声明一个非受控步骤，由组件内部管理展开/折叠状态。
+     * Declare an uncontrolled step; the component manages expand/collapse internally.
      *
-     * @param icon 步骤图标
-     * @param label 步骤标题区域
-     * @param extra 标题右侧的附加信息
-     * @param onClick 自定义点击行为；设置后优先于展开/折叠逻辑
-     * @param collapsedAdaptiveWidth 是否在折叠且内容隐藏时使用自适应宽度
-     * @param content 步骤展开后显示的内容；为 `null` 时步骤不可展开
+     * @param icon the step's icon
+     * @param label the step's title area
+     * @param extra extra info to the title's right
+     * @param onClick custom click behavior; takes precedence over expand/collapse when set
+     * @param collapsedAdaptiveWidth whether collapsed-with-hidden-content uses adaptive width
+     * @param content shown when the step expands; `null` makes the step non-expandable
      */
     @Composable
     fun ChainOfThoughtStep(
@@ -231,19 +231,19 @@ interface ChainOfThoughtScope {
     )
 
     /**
-     * 声明一个受控步骤，由外部传入展开状态。
+     * Declare a controlled step whose expansion state comes from outside.
      *
-     * 适合需要与外部状态联动的场景，例如“推理中预览 / 完成后收起”。
+     * Fits scenarios coupled to external state, e.g. "preview while reasoning / collapse when done".
      *
-     * @param expanded 当前是否处于展开状态
-     * @param onExpandedChange 展开状态变化回调
-     * @param icon 步骤图标
-     * @param label 步骤标题区域
-     * @param extra 标题右侧的附加信息
-     * @param onClick 自定义点击行为；设置后优先于展开/折叠逻辑
-     * @param collapsedAdaptiveWidth 是否在折叠且内容隐藏时使用自适应宽度
-     * @param contentVisible 是否展示内容区域，可与 [expanded] 解耦
-     * @param content 步骤内容；为 `null` 时步骤不可展开
+     * @param expanded whether the step is expanded
+     * @param onExpandedChange expansion-state change callback
+     * @param icon the step's icon
+     * @param label the step's title area
+     * @param extra extra info to the title's right
+     * @param onClick custom click behavior; takes precedence over expand/collapse when set
+     * @param collapsedAdaptiveWidth whether collapsed-with-hidden-content uses adaptive width
+     * @param contentVisible whether to show the content area, decoupled from [expanded]
+     * @param content the step's content; `null` makes the step non-expandable
      */
     @Composable
     fun ControlledChainOfThoughtStep(
@@ -332,7 +332,7 @@ private class ChainOfThoughtScopeImpl : ChainOfThoughtScope {
                 }
             ),
         ) {
-            // Label 行：Icon + Label + Extra + 指示器
+            // Label row: Icon + Label + Extra + indicator
             Row(
                 modifier = Modifier
                     .then(
@@ -397,7 +397,7 @@ private class ChainOfThoughtScopeImpl : ChainOfThoughtScope {
                     extra()
                 }
 
-                // 指示器：onClick 显示向右箭头，content 显示展开/折叠箭头
+                // Indicator: right arrow when onClick is set, expand/collapse arrow when content exists
                 if (onClick != null) {
                     Icon(
                         imageVector = HugeIcons.ArrowRight01,
@@ -415,7 +415,7 @@ private class ChainOfThoughtScopeImpl : ChainOfThoughtScope {
                 }
             }
 
-            // 展开内容（缩进对齐 label）
+            // Expanded content (indented to align with the label)
             if (contentVisible && hasContent) {
                 Box(
                     modifier = Modifier
@@ -457,7 +457,7 @@ private fun ChainOfThoughtStepIcon(icon: (@Composable () -> Unit)?) {
 @Preview(showBackground = true)
 @Composable
 private fun ChainOfThoughtPreview() {
-    // 定义步骤数据类
+    // Define the step data classes
     data class StepData(
         val label: String,
         val icon: ImageVector?,
@@ -480,7 +480,7 @@ private fun ChainOfThoughtPreview() {
             Column(
                 modifier = Modifier.padding(innerPadding),
             ) {
-                // 受控状态示例
+                // Controlled-state example
                 var controlledExpanded by remember { mutableStateOf(false) }
 
                 ChainOfThought(
@@ -557,7 +557,7 @@ private fun ChainOfThoughtPreview() {
                     } else null
 
                     if (step.controlled) {
-                        // 受控版本
+                        // Controlled version
                         ControlledChainOfThoughtStep(
                             expanded = controlledExpanded,
                             onExpandedChange = { controlledExpanded = it },
@@ -568,7 +568,7 @@ private fun ChainOfThoughtPreview() {
                             content = contentComposable,
                         )
                     } else {
-                        // 非受控版本
+                        // Uncontrolled version
                         ChainOfThoughtStep(
                             icon = iconComposable,
                             label = labelComposable,

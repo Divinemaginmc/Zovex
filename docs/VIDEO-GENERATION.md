@@ -89,17 +89,3 @@ The pure parts are pinned by JVM unit tests (`app/src/test/…/providers/openai/
 and run in CI: `:app:assemblePure`, `:app:testPureUnitTest`, `:ai:testDebugUnitTest`. Real clips
 still require a real key and a real device — the request shapes are verified against the vendors'
 published contracts, not against live traffic.
-
-## 中文说明
-
-生视频要走「工具层 → provider 层 → 厂商原生异步任务 API」三段。**厂商层只谈协议**（建任务、轮询、
-给下载 URL），下载与落盘由上层做（所有厂商的 URL 都会过期）；**能不进网络就决定的逻辑一律做成纯函数**
-放 `*VideoRequest.kt`，好让纯 JVM 测试盯住。**凭据不新开一套**：用用户已配好的 OpenAI 兼容 provider 的
-baseUrl 认厂商（DashScope / 火山 Ark / MiniMax / 智谱 / 硅基流动 五家），走同一套 key 轮换。
-
-各家的差异集中在：时长语义（有的固定 5 秒、有的只能 5/10、有的 2–15）、比例字段的词汇
-（`size` / `ratio` / `image_size`，且 MiniMax 的 `resolution` 是画质档位不是比例）、以及
-「首帧怎么塞」（data URI 还是裸 base64）。
-
-早先那个未接线的 `videogen` 模块已删除，但它想做的更宽能力面（尾帧、参考图/视频/音频、文档/网页输入、
-callback、seed / watermark / 有声 / 提示词增强、用量计量）被记在上面的路线图里，眼下**刻意不做**。

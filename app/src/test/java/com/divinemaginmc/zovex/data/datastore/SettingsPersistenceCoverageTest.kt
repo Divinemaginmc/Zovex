@@ -94,7 +94,7 @@ class SettingsPersistenceCoverageTest {
             .filterNot { expectedKeyName(it) in keyNames }
 
         assertEquals(
-            "这些 Settings 字段没有对应的 preference key: 它们只活在内存快照里, 重启/升级后会丢。",
+            "These Settings fields have no matching preference key: they live only in the in-memory snapshot and are lost on restart/upgrade.",
             emptyList<String>(),
             unwired,
         )
@@ -112,7 +112,7 @@ class SettingsPersistenceCoverageTest {
             .filterNot { it in keysWithoutField }
 
         assertEquals(
-            "这些 preference key 在 Settings 里没有对应字段: 要么字段被删了, 要么该加进 keysWithoutField。",
+            "These preference keys have no matching Settings field: either the field was removed, or it should be added to keysWithoutField.",
             emptyList<String>(),
             orphans,
         )

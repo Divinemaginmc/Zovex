@@ -4,10 +4,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * 自动跟随到底部的判定表。纯逻辑，CI 与本地工装都能跑。
+ * Decision table for auto-follow-to-bottom. Pure logic; runs in CI and local tooling.
  *
- * 重点是 `a quick flick is never dragged back to the bottom`：它锁住本次修复的核心 ——
- * 拖动结束、惯性滑行尚未开始的那一帧（列表仍离底部很近，但用户已经接管了滚动）必须什么都不做。
+ * The key case is `a quick flick is never dragged back to the bottom`: it locks in the core of this fix —
+ * the frame where the drag has ended but the fling has not yet started (the list is still near the bottom, but the user has taken over scrolling) must do nothing.
  */
 class ChatAutoFollowTest {
 
@@ -25,7 +25,7 @@ class ChatAutoFollowTest {
 
     @Test
     fun `streaming at the bottom keeps following`() {
-        // 末尾来了新内容：下方重新出现可滚动余量，而我们在跟随 ⇒ 继续跟随
+        // New content arrived at the end: scrollable headroom reappears below while we follow ⇒ keep following
         assertEquals(
             AutoFollowAction.FOLLOW,
             autoFollowAction(sample(canScrollForward = true), following = true),
@@ -34,7 +34,7 @@ class ChatAutoFollowTest {
 
     @Test
     fun `the first touch pauses the follow even though the list is still at the bottom`() {
-        // 用户刚上手那一刻列表还在底部，但滚动已经开始 ⇒ 必须先暂停
+        // At the moment the user touches the list it is still at the bottom, but scrolling has begun ⇒ must pause first
         assertEquals(
             AutoFollowAction.PAUSE,
             autoFollowAction(sample(scrolling = true), following = true),
@@ -43,20 +43,20 @@ class ChatAutoFollowTest {
 
     @Test
     fun `a quick flick is never dragged back to the bottom`() {
-        // 拖动结束、fling 尚未开始的那一帧：不再有滚动在跑，而视野只离开底部一点点
-        //（快速滑动时拖动距离很短）。旧实现用「离底部近」当判据，这一帧会 FOLLOW ——
-        // requestScrollToItem 于是把列表拽回底部、并取消同优先级的 fling。
+        // The frame after the drag ends but before the fling starts: no scroll is running, and the viewport is only slightly off bottom
+        // (the drag distance is short in a quick flick). The old implementation used "near bottom" as its criterion and would FOLLOW this frame —
+         // requestScrollToItem then yanked the list back to the bottom and cancelled the same-priority fling.
         val gapFrame = sample(scrolling = false, canScrollForward = true)
         assertEquals(AutoFollowAction.NONE, autoFollowAction(gapFrame, following = false))
     }
 
     @Test
     fun `the frame between drag and fling is only unsafe if the drag was never observed`() {
-        // 上一帧之所以安全，是因为拖动本身一定会被观察到（一次真实的手指滑动必然跨过至少一次
-        // 快照 apply），PAUSE 已经先把 following 置为 false。若整段拖动都落在同一帧里 ——
-        // 需要 <16ms 内完成「按下 → 越过 touch slop → 抬起」，真实手势不可能，A11y 注入的
-        // swipe 也有 50ms 下限 —— 该样本与「底部来了新内容」在信息上无法区分，只能保守继续跟随。
-        // 这是已知边界，不是回归。
+        // The previous frame was safe because a drag is always observed (a real finger swipe must cross at least one
+        // snapshot apply), so PAUSE already set following=false. If the whole drag landed within one frame —
+        // requiring press -> past touch slop -> lift within <16ms, impossible for a real gesture; A11y-injected
+        // swipes also have a 50ms floor — that sample is informationally indistinguishable from "new content at the bottom", so keep following conservatively.
+        // This is a known edge, not a regression.
         assertEquals(
             AutoFollowAction.FOLLOW,
             autoFollowAction(sample(scrolling = false, canScrollForward = true), following = true),
@@ -65,7 +65,7 @@ class ChatAutoFollowTest {
 
     @Test
     fun `scrolling away and stopping does not re-follow`() {
-        // 暂停之后：fling 进行中 → PAUSE；fling 停在半途 → NONE
+        // After pausing: fling in progress -> PAUSE; fling stopped midway -> NONE
         assertEquals(
             AutoFollowAction.PAUSE,
             autoFollowAction(sample(scrolling = true, canScrollForward = true), following = false),
@@ -82,7 +82,7 @@ class ChatAutoFollowTest {
             AutoFollowAction.RESUME,
             autoFollowAction(sample(canScrollForward = false), following = false),
         )
-        // 恢复后的下一帧增量照常跟随
+        // The next frame after resuming follows the delta as usual
         assertEquals(
             AutoFollowAction.FOLLOW,
             autoFollowAction(sample(canScrollForward = true), following = true),
@@ -91,7 +91,7 @@ class ChatAutoFollowTest {
 
     @Test
     fun `an unmeasured list is not a bottom`() {
-        // 首次测量之前 canScrollForward 恒为 false，不能当成「已经到底了」
+        // Before the first measurement canScrollForward is always false; don't read it as "already at bottom"
         assertEquals(
             AutoFollowAction.NONE,
             autoFollowAction(sample(canScrollForward = false, itemCount = 0), following = false),
@@ -100,7 +100,7 @@ class ChatAutoFollowTest {
 
     @Test
     fun `nothing happens once the reply is done`() {
-        // 生成结束后，即使下方还有内容也不再有动作
+        // After generation ends there is no action even with content below
         assertEquals(
             AutoFollowAction.NONE,
             autoFollowAction(sample(canScrollForward = true, loading = false), following = true),
@@ -109,7 +109,7 @@ class ChatAutoFollowTest {
 
     @Test
     fun `a settled conversation at the bottom resumes without scrolling`() {
-        // 空闲且停在底部：只是恢复跟随状态，不需要滚动
+        // Idle and parked at the bottom: just restore follow state; no scrolling needed
         assertEquals(
             AutoFollowAction.RESUME,
             autoFollowAction(sample(canScrollForward = false, loading = false), following = false),

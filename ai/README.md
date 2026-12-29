@@ -1,23 +1,23 @@
-# 环境配置
+# Environment setup
 
-## 准备环境
+## Prerequisites
 
-- 安装CMake
-- 安装NDK，并配置`ANDROID_NDK`环境变量
+- Install CMake
+- Install the NDK and set the `ANDROID_NDK` environment variable
 
 ## git submodule
 
-在项目根目录执行以下命令初始化子模块：
+Run the following command from the repository root to initialize the submodule:
 
 ```bash
 git submodule update --init --recursive
 ```
 
-注意：必须在git仓库的根目录（`zovex/`）执行此命令，不是在 `src/main/cpp/mnn` 目录。
+Note: run this command from the git repository root (`zovex/`), not from `src/main/cpp/mnn`.
 
-## 构建libMNN.so
+## Build libMNN.so
 
-进入 `src/main/cpp/mnn` 目录，执行以下命令：
+Enter the `src/main/cpp/mnn` directory and run the following:
 
 ```bash
 ./build.sh

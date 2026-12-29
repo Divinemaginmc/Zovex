@@ -240,11 +240,11 @@ class SkillZipImporterTest {
     // reproduces. See ArchiveToolsTest for the equivalent unzip_file / list_zip_contents
     // fixture tests.
     @Test fun `GBK-encoded entry name round-trips through the skill zip importer`() {
-        val chineseName = "笔记.txt"
+        val nonAsciiName = "ノート.txt"
         val zip = buildZip(
             listOf(
                 "SKILL.md" to sampleSkillMd.toByteArray(Charsets.UTF_8),
-                chineseName to "note content".toByteArray(Charsets.UTF_8),
+                nonAsciiName to "note content".toByteArray(Charsets.UTF_8),
             ),
             charset = Charset.forName("GBK"),
         )
@@ -253,8 +253,8 @@ class SkillZipImporterTest {
         val skillDir = result.getOrNull()!!
         assertTrue(skillDir.resolve("SKILL.md").exists())
         assertTrue(
-            "expected an entry named $chineseName under $skillDir, found: ${skillDir.list()?.toList()}",
-            skillDir.resolve(chineseName).exists(),
+            "expected an entry named $nonAsciiName under $skillDir, found: ${skillDir.list()?.toList()}",
+            skillDir.resolve(nonAsciiName).exists(),
         )
     }
 }

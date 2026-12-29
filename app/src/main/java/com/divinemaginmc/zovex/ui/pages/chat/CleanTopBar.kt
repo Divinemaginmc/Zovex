@@ -138,11 +138,7 @@ internal fun CleanTopBar(
                             modifier = Modifier.weight(1f, fill = false),
                         )
                         Text(
-                            text = cleanTopBarTokenText(
-                                usedTokens = usedTokens,
-                                chinese = isChineseLocale(locale),
-                                traditional = isTraditionalChineseLocale(locale),
-                            ),
+                            text = cleanTopBarTokenText(usedTokens = usedTokens),
                             maxLines = 1,
                             softWrap = false,
                             style = style,

@@ -27,7 +27,7 @@ class AutomationRecorderTest {
     @Test
     fun `drain returns the observations per package and clears them`() {
         AutomationRecorder.recordEntry("com.tencent.mm", "launch_app")
-        AutomationRecorder.recordAction("com.tencent.mm", ".ui.LauncherUI", "click", "text=\"搜索\"", true)
+        AutomationRecorder.recordAction("com.tencent.mm", ".ui.LauncherUI", "click", "text=\"Search\"", true)
         AutomationRecorder.recordAction("com.tencent.mm", ".ui.LauncherUI", "click", "text=\"Send\"", false)
 
         val drained = AutomationRecorder.drain()
@@ -36,8 +36,8 @@ class AutomationRecorderTest {
         assertEquals("com.tencent.mm", drained.first().packageName)
         assertEquals(
             listOf(
-                "- 入口 launch_app",
-                "- LauncherUI｜click text=\"搜索\"｜ok",
+                "- entry launch_app",
+                "- LauncherUI｜click text=\"Search\"｜ok",
                 "- LauncherUI｜click text=\"Send\"｜miss",
             ),
             drained.first().lines,
@@ -77,7 +77,7 @@ class AutomationRecorderTest {
 
     @Test
     fun `selector labels are compact, single line and clipped`() {
-        assertEquals("text=\"搜索\"", AutomationRecorder.selectorLabel("text", "搜索"))
+        assertEquals("text=\"Search\"", AutomationRecorder.selectorLabel("text", "Search"))
         assertEquals("cd=\"send\"", AutomationRecorder.selectorLabel("content_description", "send"))
         assertEquals("vid=chat_send_button", AutomationRecorder.selectorLabel("view_id_resource_name", "chat_send_button"))
         assertNull(AutomationRecorder.selectorLabel("bogus", "x"))
@@ -91,9 +91,9 @@ class AutomationRecorderTest {
 
     @Test
     fun `node labels prefer the structural view id`() {
-        assertEquals("vid=ok_button", AutomationRecorder.nodeLabel("ok_button", "登录", null))
-        assertEquals("text=\"登录\"", AutomationRecorder.nodeLabel(null, "登录", null))
-        assertEquals("cd=\"登录\"", AutomationRecorder.nodeLabel(null, null, "登录"))
+        assertEquals("vid=ok_button", AutomationRecorder.nodeLabel("ok_button", "Log in", null))
+        assertEquals("text=\"Log in\"", AutomationRecorder.nodeLabel(null, "Log in", null))
+        assertEquals("cd=\"Log in\"", AutomationRecorder.nodeLabel(null, null, "Log in"))
         assertNull(AutomationRecorder.nodeLabel(null, null, null))
     }
 }

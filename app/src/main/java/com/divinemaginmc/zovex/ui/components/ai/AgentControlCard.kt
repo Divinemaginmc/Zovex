@@ -52,12 +52,12 @@ private val levels = ReasoningLevel.entries
 private val levelCount = levels.size
 
 /**
- * The chat model sheet's control bubble (拍板 2026-10-16): approval mode and sub-agent dispatch
+ * The chat model sheet's control bubble (decided 2026-10-16): approval mode and sub-agent dispatch
  * posture chips on the left, the thinking-depth word (the only per-level-coloured element) on
  * the right, and the surge depth slider underneath:
  *
  *     ╭──────────────────────────────────────╮
- *     │ ( Auto ) ( 全派发 )            极致  │
+ *     │ ( Auto ) ( Dispatch-all )          Max  │
  *     │ ──────────────slider──────────────── │
  *     ╰──────────────────────────────────────╯
  *

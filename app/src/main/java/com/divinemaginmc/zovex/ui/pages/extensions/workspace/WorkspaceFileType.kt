@@ -3,10 +3,10 @@ package com.divinemaginmc.zovex.ui.pages.extensions.workspace
 import com.divinemaginmc.workspace.WorkspaceFileEntry
 
 /**
- * 工作区文件的粗略分类, 用于决定点击文件时的行为:
- * - TEXT: 应用内文本编辑/预览
- * - IMAGE: 应用内可缩放图片预览
- * - OTHER: 交给系统应用 (视频/音频/文档等) 打开
+ * Coarse classification of workspace files, deciding what tapping one does:
+ * - TEXT: in-app text editing/preview
+ * - IMAGE: in-app zoomable image preview
+ * - OTHER: handed to a system app (video/audio/documents etc.)
  */
 enum class WorkspaceFileType { TEXT, IMAGE, OTHER }
 

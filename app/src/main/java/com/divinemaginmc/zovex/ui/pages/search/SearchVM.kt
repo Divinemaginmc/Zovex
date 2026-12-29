@@ -42,6 +42,19 @@ class SearchVM(
     private val conversationRepo: ConversationRepository,
     private val settingsStore: SettingsStore,
 ) : ViewModel() {
+
+    init {
+        // One-time heal after the FTS tokenizer migration: if the index was dropped empty
+        // but conversations exist, rebuild it now, reusing the rebuild progress UI.
+        viewModelScope.launch {
+            try {
+                conversationRepo.ensureIndexed()
+            } catch (e: Exception) {
+                android.util.Log.e("SearchVM", "ensureIndexed failed", e)
+            }
+        }
+    }
+
     private val searchRequests = Channel<SearchRequest>(Channel.CONFLATED)
     private var currentAssistantId: Uuid? = null
 

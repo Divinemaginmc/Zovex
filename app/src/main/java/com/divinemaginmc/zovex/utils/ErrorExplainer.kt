@@ -39,14 +39,14 @@ sealed interface ErrorAction {
 private fun Throwable.causeChain(): Sequence<Throwable> = generateSequence(this) { it.cause }
 
 private val RATE_LIMIT_HINTS = listOf(
-    "429", "rate limit", "too many requests", "rate_limit_exceeded", "频率", "限流",
+    "429", "rate limit", "too many requests", "rate_limit_exceeded",
 )
 private val QUOTA_HINTS = listOf(
-    "insufficient_quota", "quota", "billing", "payment", "credit", "余额", "欠费", "额度",
+    "insufficient_quota", "quota", "billing", "payment", "credit",
 )
 private val AUTH_HINTS = listOf(
     "401", "invalid api key", "incorrect api key", "unauthorized", "authentication",
-    "api key", "apikey", "鉴权", "未授权", "密钥",
+    "api key", "apikey", "unauthorized",
 )
 private val FORBIDDEN_HINTS = listOf(
     "403", "forbidden", "permission denied", "no permission", "access denied",
@@ -56,7 +56,7 @@ private val MODEL_HINTS = listOf(
 )
 private val CONTEXT_HINTS = listOf(
     "context length", "context_length", "maximum context", "too many tokens",
-    "token limit", "prompt is too long", "max_tokens", "上下文",
+    "token limit", "prompt is too long", "max_tokens", "context",
 )
 private val SERVER_HINTS = listOf(
     "500", "502", "503", "504", "internal server error", "bad gateway",

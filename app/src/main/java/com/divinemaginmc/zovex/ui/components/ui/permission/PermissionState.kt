@@ -12,7 +12,7 @@ import androidx.compose.runtime.*
 import androidx.core.content.ContextCompat
 
 /**
- * 权限状态管理类
+ * Permission state manager
  */
 @Stable
 class PermissionState internal constructor(
@@ -20,31 +20,31 @@ class PermissionState internal constructor(
     private val context: Context,
     private val activity: ComponentActivity
 ) {
-    // 权限状态映射
+    // permission-state map
     private val _permissionStates = mutableStateMapOf<String, PermissionStatus>()
     val permissionStates: Map<String, PermissionStatus> = _permissionStates
 
-    // 是否显示权限说明对话框
+    // whether the rationale dialog is showing
     var showRationaleDialog by mutableStateOf(false)
         private set
 
-    // 当前需要显示说明的权限
+    // the permission currently needing a rationale
     var currentRationalePermissions by mutableStateOf<List<PermissionInfo>>(emptyList())
         private set
 
-    // 权限请求启动器
+    // permissions request launcher
     private var permissionLauncher: ActivityResultLauncher<Array<String>>? = null
 
-    // 单个权限请求启动器
+    // single-permission request launcher
     private var singlePermissionLauncher: ActivityResultLauncher<String>? = null
 
     init {
-        // 初始化权限状态
+        // Initialize permission states
         updatePermissionStates()
     }
 
     /**
-     * 设置权限请求启动器
+     * Set the permissions request launcher
      */
     internal fun setPermissionLaunchers(
         multiplePermissionLauncher: ActivityResultLauncher<Array<String>>,
@@ -55,7 +55,7 @@ class PermissionState internal constructor(
     }
 
     /**
-     * 更新所有权限状态
+     * Refresh every permission state
      */
     fun updatePermissionStates() {
         permissions.forEach { permissionInfo ->
@@ -66,7 +66,7 @@ class PermissionState internal constructor(
     }
 
     /**
-     * 获取单个权限状态
+     * Get one permission's state
      */
     private fun getPermissionStatus(permission: String, oldStatus: PermissionStatus? = null): PermissionStatus {
         return when {
@@ -76,7 +76,7 @@ class PermissionState internal constructor(
             activity.shouldShowRequestPermissionRationale(permission) -> {
                 PermissionStatus.Denied
             }
-            // 如果之前被拒绝过（包括永久拒绝），现在又不显示rationale且未授权，说明是永久拒绝
+            // Previously denied (incl. permanently) and now no rationale shows + not granted -> permanently denied
             (oldStatus == PermissionStatus.Denied || oldStatus == PermissionStatus.DeniedPermanently) -> {
                 PermissionStatus.DeniedPermanently
             }
@@ -87,25 +87,25 @@ class PermissionState internal constructor(
     }
 
     /**
-     * 检查是否所有权限都已授权
+     * Whether every permission is granted
      */
     val allPermissionsGranted: Boolean
         get() = permissions.all { permissionStates[it.permission] == PermissionStatus.Granted }
 
     /**
-     * 检查是否所有必需权限都已授权
+     * Whether every required permission is granted
      */
     val allRequiredPermissionsGranted: Boolean
         get() = permissions.filter { it.required }.all { permissionStates[it.permission] == PermissionStatus.Granted }
 
     /**
-     * 获取未授权的权限
+     * Collect the ungranted permissions
      */
     val deniedPermissions: List<PermissionInfo>
         get() = permissions.filter { permissionStates[it.permission] != PermissionStatus.Granted }
 
     /**
-     * 获取需要显示说明的权限（包括永久拒绝的权限）
+     * Collect permissions needing a rationale (permanently denied included)
      */
     private val permissionsNeedRationale: List<PermissionInfo>
         get() = permissions.filter {
@@ -115,13 +115,13 @@ class PermissionState internal constructor(
         }
 
     /**
-     * 获取永久拒绝的权限
+     * Collect the permanently denied permissions
      */
     val permanentlyDeniedPermissions: List<PermissionInfo>
         get() = permissions.filter { permissionStates[it.permission] == PermissionStatus.DeniedPermanently }
 
     /**
-     * 请求所有未授权的权限
+     * Request all ungranted permissions
      */
     fun requestPermissions() {
         val deniedPerms = deniedPermissions
@@ -129,17 +129,17 @@ class PermissionState internal constructor(
 
         val rationalePerms = permissionsNeedRationale
         if (rationalePerms.isNotEmpty()) {
-            // 显示权限说明对话框
+            // Show the rationale dialog
             currentRationalePermissions = rationalePerms
             showRationaleDialog = true
         } else {
-            // 直接请求权限
+            // Request directly
             launchPermissionRequest(deniedPerms)
         }
     }
 
     /**
-     * 请求特定权限
+     * Request a specific permission
      */
     fun requestPermission(permission: String) {
         val permissionInfo = permissions.find { it.permission == permission } ?: return
@@ -150,42 +150,42 @@ class PermissionState internal constructor(
         when (status) {
             PermissionStatus.Denied -> {
                 if (activity.shouldShowRequestPermissionRationale(permission)) {
-                    // 显示权限说明对话框
+                    // Show the rationale dialog
                     currentRationalePermissions = listOf(permissionInfo)
                     showRationaleDialog = true
                 } else {
-                    // 直接请求权限
+                    // Request directly
                     singlePermissionLauncher?.launch(permission)
                 }
             }
             PermissionStatus.DeniedPermanently -> {
-                // 永久拒绝，显示说明对话框并引导到设置
+                // Permanently denied: show the rationale and route to Settings
                 currentRationalePermissions = listOf(permissionInfo)
                 showRationaleDialog = true
             }
             else -> {
-                // NotRequested 状态，直接请求权限
+                // NotRequested: request directly
                 singlePermissionLauncher?.launch(permission)
             }
         }
     }
 
     /**
-     * 从权限说明对话框继续请求权限
+     * Continue the request from the rationale dialog
      */
     fun proceedFromRationale() {
         showRationaleDialog = false
 
-        // 检查是否有永久拒绝的权限
+        // Check for permanently denied permissions
         val permanentlyDenied = currentRationalePermissions.filter {
             permissionStates[it.permission] == PermissionStatus.DeniedPermanently
         }
 
         if (permanentlyDenied.isNotEmpty()) {
-            // 有永久拒绝的权限，直接跳转到设置页面
+            // Any permanently denied -> go straight to Settings
             openAppSettings()
         } else {
-            // 没有永久拒绝的权限，正常请求权限
+            // None permanently denied -> request normally
             launchPermissionRequest(currentRationalePermissions)
         }
 
@@ -193,7 +193,7 @@ class PermissionState internal constructor(
     }
 
     /**
-     * 取消权限请求
+     * Cancel the permission request
      */
     fun cancelPermissionRequest() {
         showRationaleDialog = false
@@ -201,7 +201,7 @@ class PermissionState internal constructor(
     }
 
     /**
-     * 启动权限请求
+     * Launch the permission request
      */
     private fun launchPermissionRequest(permissionInfos: List<PermissionInfo>) {
         val permissionsToRequest = permissionInfos.map { it.permission }.toTypedArray()
@@ -213,7 +213,7 @@ class PermissionState internal constructor(
     }
 
     /**
-     * 跳转到应用设置页面
+     * Open the app's Settings page
      */
     fun openAppSettings() {
         val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
@@ -223,8 +223,8 @@ class PermissionState internal constructor(
     }
 
     /**
-     * 强制刷新权限状态（用于从后台回到前台时）
-     * 这个方法会重新检查所有权限状态，特别处理用户可能在设置中修改的权限
+     * Force-refresh permission states (used when returning to the foreground)
+     * Re-checks every permission, especially ones the user may have changed in Settings
      */
     fun refreshPermissionStates() {
         permissions.forEach { permissionInfo ->
@@ -232,18 +232,18 @@ class PermissionState internal constructor(
             val oldStatus = _permissionStates[permissionInfo.permission]
 
             val newStatus = when {
-                // 系统显示已授权
+                // system reports granted
                 currentSystemStatus == PackageManager.PERMISSION_GRANTED -> {
                     PermissionStatus.Granted
                 }
-                // 系统显示未授权，但可以显示说明对话框
+                // system reports denied but a rationale can show
                 activity.shouldShowRequestPermissionRationale(permissionInfo.permission) -> {
                     PermissionStatus.Denied
                 }
-                // 系统显示未授权，且不能显示说明对话框
+                // system reports denied and no rationale can show
                 else -> {
-                    // 如果之前是未请求状态，保持未请求
-                    // 如果之前是其他状态，则认为是永久拒绝
+                    // previously NotRequested -> stay NotRequested
+                    // any previous state -> treat as permanently denied
                     if (oldStatus == PermissionStatus.NotRequested || oldStatus == null) {
                         PermissionStatus.NotRequested
                     } else {
@@ -257,7 +257,7 @@ class PermissionState internal constructor(
     }
 
     /**
-     * 处理权限请求结果
+     * Handle the permissions request result
      */
     internal fun handlePermissionResult(results: Map<String, Boolean>) {
         results.forEach { (permission, granted) ->
@@ -274,14 +274,14 @@ class PermissionState internal constructor(
     }
 
     /**
-     * 处理单个权限请求结果
+     * Handle a single permission request result
      */
     internal fun handleSinglePermissionResult(permission: String, granted: Boolean) {
         handlePermissionResult(mapOf(permission to granted))
     }
 
     /**
-     * 获取权限结果
+     * Get the permission result
      */
     fun getPermissionResults(): MultiplePermissionResult {
         val results = permissions.associate { permissionInfo ->

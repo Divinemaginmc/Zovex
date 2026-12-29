@@ -51,16 +51,16 @@ class ChatDrawerVM(
         .map { it.assistantId }
         .distinctUntilChanged()
 
-    // 当前选中的文件夹筛选，null 表示「未归类」视图
+    // Currently selected folder filter; null = the "unassigned" view
     private val _selectedFolderId = MutableStateFlow<Uuid?>(null)
     val selectedFolderId: StateFlow<Uuid?> = _selectedFolderId.asStateFlow()
 
-    // 重命名对话框的目标会话，跨抽屉的两个入口（菜单项 + 顶部标题点击）共享，
-    // 保证两者打开同一个对话框、走同一条提交路径
+    // The rename dialog's target conversation, shared by both drawer entries (menu item + top-title tap),
+     // so both open the same dialog through the same submit path
     private val _conversationToRename = MutableStateFlow<Conversation?>(null)
     val conversationToRename: StateFlow<Conversation?> = _conversationToRename.asStateFlow()
 
-    // 当前助手的文件夹列表（Room Flow，增删改自动刷新）
+    // The current assistant's folders (Room Flow; auto-refreshes on any change)
     val folders: StateFlow<List<Folder>> = assistantIdFlow
         .flatMapLatest { folderRepo.getFoldersOfAssistant(it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -135,8 +135,8 @@ class ChatDrawerVM(
     val scrollOffset: Int get() = savedStateHandle["scrollOffset"] ?: 0
 
     init {
-        // 助手切换时重置文件夹筛选，回到「聊天」视图，
-        // 避免继续显示上一个助手文件夹内的会话（文件夹是助手内分组）
+        // On assistant switch, reset the folder filter back to the "chats" view,
+         // so conversations from the previous assistant's folders stop showing (folders are per-assistant)
         viewModelScope.launch {
             assistantIdFlow.collect {
                 _selectedFolderId.value = null
@@ -214,11 +214,11 @@ class ChatDrawerVM(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     /**
-     * 删除文件夹。
+     * Delete a folder.
      *
-     * P2-23 (D7)：若该文件夹是当前助手的「子智能体归档」目标**且里面已有对话**，拒绝删除
-     * （[FolderDeleteOutcome.Protected]）——空归档夹不受保护，误建的仍可删。文件夹内有正在生成
-     * 的会话同样拒绝（[FolderDeleteOutcome.Generating]）。两者都返回原因，UI 据此提示。
+     * P2-23 (D7): if the folder is the current assistant's sub-agent archive target **and contains conversations**, refuse deletion
+     * ([FolderDeleteOutcome.Protected]) — an empty archive folder is unprotected and deletable. A folder with a conversation
+     * currently generating is also refused ([FolderDeleteOutcome.Generating]). Both return a reason for the UI to surface.
      */
     suspend fun deleteFolder(folderId: Uuid): FolderDeleteOutcome {
         if (chatService.hasGeneratingConversationInFolder(folderId)) {
@@ -230,9 +230,9 @@ class ChatDrawerVM(
         if (SubAgentArchiveRules.isProtected(isTarget, folderRepo.countConversations(folderId))) {
             return FolderDeleteOutcome.Protected
         }
-        // 归档目标被删（空夹可删）时顺手清掉设置里的目标，避免下次派发写进悬空 folder_id
+        // When the archive target is deleted (empty folders may be), clear the setting too so the next dispatch cannot write a dangling folder_id
         if (isTarget) setArchiveFolder(assistantId, null)
-        // 经 ChatService 删除：会同步清空活跃 session 内存态的 folderId，避免整对象保存写回已删文件夹
+        // Delete via ChatService: it also clears active sessions' in-memory folderId, so whole-object saves cannot resurrect the deleted folder
         chatService.deleteFolder(folderId)
         if (_selectedFolderId.value == folderId) {
             _selectedFolderId.value = null
@@ -242,7 +242,7 @@ class ChatDrawerVM(
 
     fun moveConversationToFolder(conversationId: Uuid, folderId: Uuid?) {
         viewModelScope.launch {
-            // 经 ChatService 移动：活跃会话会先同步内存态，避免后续整对象保存覆盖 folder_id
+            // Move via ChatService: active conversations sync memory first, so later whole-object saves cannot overwrite folder_id
             chatService.moveConversationToFolder(conversationId, folderId)
         }
     }
@@ -254,7 +254,7 @@ class ChatDrawerVM(
         }
     }
 
-    /** 批量删除。返回 Job，便于确认框在完成后退出多选并刷新列表。 */
+    /** Batch delete. Returns a Job so the confirmation can exit multi-select and refresh when done. */
     fun deleteConversations(conversationIds: Collection<Uuid>): kotlinx.coroutines.Job {
         val ids = conversationIds.distinct()
         return viewModelScope.launch {
@@ -264,8 +264,8 @@ class ChatDrawerVM(
     }
 
     /**
-     * 抽屉多选是否进行中。ChatPage 的返回键比抽屉内容更晚注册，必须读这个标志，
-     * 否则返回会直接关掉抽屉而不是退出多选。
+     * Whether drawer multi-select is active. ChatPage's back handler registers later than the drawer's content and must read this flag,
+     * otherwise back would close the drawer instead of exiting multi-select.
      */
     private val _multiSelectActive = MutableStateFlow(false)
     val multiSelectActive: StateFlow<Boolean> = _multiSelectActive.asStateFlow()
@@ -277,14 +277,14 @@ class ChatDrawerVM(
         _multiSelectActive.value = active
     }
 
-    /** 由外层返回键调用；抽屉收集 [exitMultiSelectTick] 后清掉本地选中态。 */
+    /** Called by the outer back handler; the drawer collects [exitMultiSelectTick] and clears its local selection. */
     fun requestExitMultiSelect() {
         _exitMultiSelectTick.value = _exitMultiSelectTick.value + 1
     }
 
     /**
-     * 新建文件夹并将所选会话移入，然后切到该文件夹，方便确认归档结果。
-     * 返回 [kotlinx.coroutines.Job] 便于 UI 在完成后 refresh / 退出多选。
+     * Create a folder, move the selection into it, and switch to it so the result is easy to verify.
+     * Returns a [kotlinx.coroutines.Job] so the UI can refresh / exit multi-select on completion.
      */
     fun createFolderAndMoveConversations(
         name: String,
@@ -316,7 +316,7 @@ class ChatDrawerVM(
         _conversationToRename.value = null
         if (trimmed.isEmpty()) return
         viewModelScope.launch {
-            // 经 ChatService 重命名：活跃会话会先同步内存态，避免后续整对象保存覆盖标题
+            // Rename via ChatService: active conversations sync memory first, so later whole-object saves cannot overwrite the title
             chatService.renameConversation(conversationId, trimmed)
         }
     }

@@ -3,14 +3,14 @@ package com.divinemaginmc.zovex.ui.components.message
 import com.divinemaginmc.ai.ui.UIMessagePart
 
 /**
- * 这个 Text part 在界面上是不是什么都显示不出来。
+ * Whether this Text part renders nothing at all in the UI.
  *
- * 流式时 TextStart 会先插入一个空 Text，网络抖动重试、换模型续写、或者模型在工具调用前
- * 吐一个 "\n"，都会让这种空白 Text 夹在工具步骤中间。它渲染出来只是一个空气泡，还会把
- * 连续的工具步骤切成好几组，每组只剩两三步，折叠头也就没了。
+ * While streaming, TextStart inserts an empty Text first; retry flaps, model handoffs or the model emitting
+ * a bare "\n" before a tool call can leave such blank Text stuck between tool steps. It renders as an empty bubble and
+ * splits consecutive tool steps into small groups of two or three, killing the collapse headers.
  *
- * 只在界面上把它当透明，数据里保留：Gemini 的 thought signature 之类的 metadata 可能挂在
- * 空 Text 上，后续请求还要带回去。带 `zovex.webview` 的 Text 渲染成卡片，不算空白。
+ * It is only UI-transparent — the data stays: metadata such as Gemini's thought signature may hang off
+ * the empty Text and must be replayed in later requests. Text tagged `zovex.webview` renders as a card and is not blank.
  */
 internal fun UIMessagePart.Text.isVisuallyBlank(): Boolean =
     text.isBlank() && metadata?.containsKey("zovex.webview") != true

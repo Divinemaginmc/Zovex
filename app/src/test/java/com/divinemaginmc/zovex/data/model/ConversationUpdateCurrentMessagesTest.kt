@@ -8,9 +8,9 @@ import org.junit.Test
 import kotlin.uuid.Uuid
 
 /**
- * 流式热路径回归：StreamChunkHandler 只 copy 最后一条消息，前面的 UIMessage 引用不变。
- * updateCurrentMessages 必须复用这些未变的 node，否则每个 token 都会重建整条历史，
- * 让所有可见 item 的参数都变、整页跟着重组（长回复 / 多会话并发出字时掉帧）。
+ * Streaming hot-path regression: StreamChunkHandler copies only the last message; earlier UIMessage references stay unchanged.
+ * updateCurrentMessages must reuse those unchanged nodes, otherwise every token rebuilds the whole history,
+ * changing every visible item's parameters and recomposing the whole page (dropped frames on long replies / concurrent multi-chat streaming).
  */
 class ConversationUpdateCurrentMessagesTest {
 
@@ -28,7 +28,7 @@ class ConversationUpdateCurrentMessagesTest {
 
         val updated = conversation.updateCurrentMessages(listOf(user, assistant))
 
-        // 没有任何节点变化时必须返回同一个实例：StateFlow 用引用相等短路，不触发重组。
+        // With no node changes it must return the same instance: StateFlow short-circuits on reference equality, avoiding recomposition.
         assertSame(conversation, updated)
     }
 
@@ -41,7 +41,7 @@ class ConversationUpdateCurrentMessagesTest {
         val streamed = assistant.copy(parts = listOf(UIMessagePart.Text("hello world")))
         val updated = conversation.updateCurrentMessages(listOf(user, streamed))
 
-        // 历史节点按引用复用，是 LazyColumn 跳过前面 item 重组的前提。
+        // Reusing history nodes by reference is the prerequisite for LazyColumn to skip recomposition of earlier items.
         assertSame(conversation.messageNodes[0], updated.messageNodes[0])
         assertSame(streamed, updated.messageNodes[1].currentMessage)
     }

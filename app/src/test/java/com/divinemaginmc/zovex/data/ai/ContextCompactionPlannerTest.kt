@@ -68,7 +68,7 @@ class ContextCompactionPlannerTest {
 
     @Test
     fun `large CJK source is split into safe map chunks`() {
-        val source = "文".repeat(400_000)
+        val source = "あ".repeat(400_000)
 
         val groups = ContextCompactionPlanner.partitionSources(
             sources = listOf(source),

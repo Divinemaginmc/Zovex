@@ -26,7 +26,7 @@ import com.divinemaginmc.zovex.ui.components.ui.GlassPlateSpec
 import com.divinemaginmc.zovex.ui.components.ui.glassPlate
 
 /**
- * 显示消息的技术统计信息（如 token 使用量）。
+ * Shows the message's technical stats (e.g. token usage).
  *
  * D6 — this is now the **only** footer: the ledger-backed [TurnFooter] replaces the old
  * `message.usage` widget that used to render alongside it (the two coexisted, and which one you

@@ -88,7 +88,7 @@ internal fun rememberQuickChatPanelStyle(
 /**
  * One round control of the panel: a 36dp circle inside the 40dp slot the old IconButtons took,
  * so the header and composer keep their layout while every button gets the same glass chrome.
- * [accent] fills it with the primary colour instead (send with text, Agent 介入).
+ * [accent] fills it with the primary colour instead (send with text, Agent takeover).
  */
 @Composable
 internal fun PanelRoundButton(

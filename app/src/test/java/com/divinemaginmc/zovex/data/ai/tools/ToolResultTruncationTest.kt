@@ -77,13 +77,13 @@ class ToolResultTruncationTest {
     @Test
     fun `non ascii text respects the budget too`() {
         // Every CJK character costs a full token, so this is ~20k tokens of 20k characters.
-        val text = "这是一个很长的工具输出结果，需要被截断以保护上下文预算。".repeat(500)
+        val text = "これは非常に長いツール出力で、コンテキスト予算を守るために切り詰められます。".repeat(500)
 
         val outcome = truncateToolResult(text, maxTokens = 500)
 
         assertTrue(outcome.truncated)
         assertTrue("budget overrun: ${outcome.resultTokens}", outcome.resultTokens <= 500)
-        assertTrue("head kept", outcome.text.startsWith("这是一个很长的"))
+        assertTrue("head kept", outcome.text.startsWith("これは非常に長い"))
         assertTrue("tail kept", outcome.text.trimEnd().endsWith("。"))
     }
 

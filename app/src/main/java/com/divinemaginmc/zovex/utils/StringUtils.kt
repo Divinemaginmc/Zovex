@@ -100,20 +100,20 @@ fun Float.toFixed(digits: Int = 0) = "%.${digits}f".format(this)
 fun Double.toFixed(digits: Int = 0) = "%.${digits}f".format(this)
 
 /**
- * 提取字符串中所有引号内的内容
- * 支持多种引号类型：英文双引号 "..."、英文单引号 '...'、中文双引号 "..."、中文单引号 '...'、直角引号「…」、白直角引号『…』
- * @return 所有引号内内容的列表
+ * Extract all quoted content from a string
+ * Supports several quote styles: straight "..." and '...', curly "..." and '...', corner brackets 「…」 and 『…』
+ * @return the list of quoted contents
  */
 fun String.extractQuotedContent(): List<String> {
     val result = mutableListOf<String>()
-    // 匹配多种引号类型
+    // Match the several quote styles
     val patterns = listOf(
-        "\u201C([^\u201D]*?)\u201D",  // 中文双引号
-        "\u2018([^\u2019]*?)\u2019",  // 中文单引号
-        """"([^"]*?)"""",  // 英文双引号
-        """'([^']*?)'""",  // 英文单引号
-        """「([^」]*?)」""",           // 直角引号
-        """『([^』]*?)』""",           // 白直角引号
+        "\u201C([^\u201D]*?)\u201D",  // curly double quotes
+        "\u2018([^\u2019]*?)\u2019",  // curly single quotes
+        """"([^"]*?)"""",  // straight double quotes
+        """'([^']*?)'""",  // straight single quotes
+        """「([^」]*?)」""",           // corner brackets
+        """『([^』]*?)』""",           // white corner brackets
     )
     for (pattern in patterns) {
         val regex = Regex(pattern)
@@ -128,9 +128,9 @@ fun String.extractQuotedContent(): List<String> {
 }
 
 /**
- * 提取字符串中所有引号内的内容并合并为一个字符串
- * @param separator 分隔符，默认为换行
- * @return 合并后的字符串，如果没有引号内容则返回 null
+ * Extract all quoted content and join it into one string
+ * @param separator the join separator, default newline
+ * @return the joined string, or null when nothing was quoted
  */
 fun String.extractQuotedContentAsText(separator: String = "\n"): String? {
     val contents = extractQuotedContent()
@@ -142,9 +142,9 @@ fun String.extractQuotedContentAsText(separator: String = "\n"): String? {
 }
 
 /**
- * 移除字符串中所有括号内的内容
- * 支持英文括号 (...) 和中文括号（...）
- * @return 移除括号内容后的字符串，如果全被移除则返回 null
+ * Remove all bracketed content from a string
+ * Handles ASCII (...) and full-width（...）parentheses
+ * @return the string without bracketed content, or null when everything was removed
  */
 fun String.removeBracketedContent(): String? {
     val pattern = """\([^)]*?\)|（[^）]*?）""".toRegex()

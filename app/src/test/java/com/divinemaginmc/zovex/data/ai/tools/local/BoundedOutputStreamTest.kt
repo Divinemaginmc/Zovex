@@ -79,10 +79,10 @@ class BoundedOutputStreamTest {
         // must round-trip verbatim.
         val cap = 16
         val sink = BoundedOutputStream(cap)
-        val data = "你好世".toByteArray(Charsets.UTF_8) // 9 bytes, 3 chars
+        val data = "あいう".toByteArray(Charsets.UTF_8) // 9 bytes, 3 chars
         sink.write(data, 0, data.size)
         val out = sink.snapshot()
-        assertEquals("你好世", out)
+        assertEquals("あいう", out)
         assertFalse(out.contains("truncated"))
     }
 
@@ -92,12 +92,12 @@ class BoundedOutputStreamTest {
         // never split a 3-byte sequence, and report the remaining 6 bytes honestly.
         val cap = 7
         val sink = BoundedOutputStream(cap)
-        val data = "你好世界".toByteArray(Charsets.UTF_8) // 12 bytes
+        val data = "あいうえ".toByteArray(Charsets.UTF_8) // 12 bytes
         sink.write(data, 0, data.size)
         val out = sink.snapshot()
-        assertEquals("你好" + "\n…[truncated; 6 bytes more]", out)
+        assertEquals("あい" + "\n…[truncated; 6 bytes more]", out)
         // The kept prefix is valid UTF-8 (no mojibake from a split sequence).
-        assertTrue(out.startsWith("你好"))
+        assertTrue(out.startsWith("あい"))
     }
 
     @Test

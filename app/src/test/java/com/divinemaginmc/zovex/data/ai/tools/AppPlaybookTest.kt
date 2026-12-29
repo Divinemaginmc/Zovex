@@ -46,7 +46,7 @@ class AppPlaybookTest {
 
     @Test
     fun clips_a_long_playbook_and_marks_the_truncation() {
-        val short = "WeChat: 通讯录 tab → search icon → type name → 发送."
+        val short = "WeChat: Contacts tab → search icon → type name -> Send."
         assertEquals(short, AppPlaybookRules.clipForSurface(short))
 
         val long = "x".repeat(AppPlaybookRules.MAX_SURFACED_CHARS + 500)

@@ -154,7 +154,7 @@ fun ChatDrawerContent(
         initialValue = emptyMap(),
     )
 
-    // 昵称编辑状态
+    // Nickname editing state
     val nicknameEditState = useEditState<String> { newNickname ->
         vm.updateSettings(
             settings.copy(
@@ -165,16 +165,16 @@ fun ChatDrawerContent(
         )
     }
 
-    // 移动对话状态
+    // Move-conversation state
     var conversationToMove by remember { mutableStateOf<Conversation?>(null) }
     val bottomSheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
 
-    // 文件夹相关状态
+    // Folder state
     var showMoveToFolderSheet by remember { mutableStateOf(false) }
     var conversationToMoveFolder by remember { mutableStateOf<Conversation?>(null) }
     val folderSheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
     var showCreateFolderDialog by remember { mutableStateOf(false) }
-    // 多选：长按菜单进入；底部栏批量移动到已有文件夹，或新建文件夹后直接移入。
+    // Multi-select: entered from the long-press menu; the bottom bar batch-moves into an existing folder or creates one and moves into it.
     var selectionMode by remember { mutableStateOf(false) }
     var selectedIds by remember { mutableStateOf(emptySet<Uuid>()) }
     var batchMove by remember { mutableStateOf(false) }
@@ -198,8 +198,8 @@ fun ChatDrawerContent(
             selectedIds + conversation.id
         }
     }
-    // 大屏永久抽屉没有外层「关闭抽屉」返回键，这里直接退出多选。
-    // 手机上 ChatPage 的返回键注册更晚，会改走 drawerVm.requestExitMultiSelect()。
+    // The large-screen permanent drawer has no outer "close drawer" back handler, so exit multi-select here directly.
+    // On phones ChatPage registers a later back handler that routes through drawerVm.requestExitMultiSelect().
     BackHandler(enabled = selectionMode) { exitSelection() }
     val exitMultiSelectTick by drawerVm.exitMultiSelectTick.collectAsStateWithLifecycle()
     LaunchedEffect(exitMultiSelectTick) {
@@ -211,21 +211,21 @@ fun ChatDrawerContent(
     LaunchedEffect(settings.assistantId) {
         if (selectionMode) exitSelection()
     }
-    // 与顶部标题点击共享，见 ChatDrawerVM.conversationToRename
+    // Shared with the top-title tap; see ChatDrawerVM.conversationToRename
     val conversationToRename by drawerVm.conversationToRename.collectAsStateWithLifecycle()
 
     var bottomBarHeightPx by remember { mutableStateOf(0) }
     val bottomBarHeight = with(LocalDensity.current) { bottomBarHeightPx.toDp() }
-    // 上方功能区固定悬浮在顶部，对话列表从其下方滚过；用实测高度给列表留出顶部空间。
+    // The top function zone floats fixed at the top and the conversation list scrolls beneath it; use the measured height to pad the list.
     var topAreaHeightPx by remember { mutableStateOf(0) }
     val topAreaHeight = with(LocalDensity.current) { topAreaHeightPx.toDp() }
 
-    // 整块抽屉做成磨砂：面板半透明，背后的聊天页被均匀虚化；上下的通透玻璃卡片与它拉开层次。
+    // Frost the whole drawer: the panel is translucent and the chat page behind blurs uniformly; the glass cards above/below separate from it in layers.
     val drawerShape = RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp)
-    // 聊天页显示照片壁纸时（API 31+），抽屉里的卡片改成磨砂：模糊背后的页面再叠一层半透明色，
-    // 不再是不透明白块。没有壁纸或系统不支持模糊时保持原样。
+    // When the chat page shows a photo wallpaper (API 31+), the drawer cards frost too: blur the page behind and stack a translucent tint,
+    // no longer opaque white blocks. Without a wallpaper or blur support, keep them as-is.
     val drawerAssistant = settings.getCurrentAssistant()
-    // 叠色比全局磨砂更淡（见 DrawerFrost.kt），卡片与面板融为一体，靠细描边区分。
+    // The tint is lighter than the global frost (see DrawerFrost.kt); cards blend with the panel, distinguished by hairline strokes.
     val drawerFrost = drawerGlassPlateSpec(
         photoShown = chatPhotoShown(
             effectiveBackground(
@@ -246,7 +246,7 @@ fun ChatDrawerContent(
     }
     val topBarShape = RoundedCornerShape(20.dp)
 
-    // 顶部：应用名大字 + 四个常用入口；下面一列 ChatGPT 式图标行。
+    // Top: large app wordmark + four quick entries; below, a column of ChatGPT-style icon rows.
     val drawerChrome: @Composable () -> Unit = {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(
@@ -311,7 +311,7 @@ fun ChatDrawerContent(
         }
     }
 
-    // 上方功能区：固定悬浮在抽屉顶部；对话列表从其下方滚过并渐隐。
+    // Top function zone: floats fixed at the drawer's top; the conversation list scrolls beneath it and fades.
     val drawerTopArea: @Composable () -> Unit = {
         Column(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -331,7 +331,7 @@ fun ChatDrawerContent(
         drawerContentColor = MaterialTheme.colorScheme.onSurface,
         drawerTonalElevation = 0.dp,
     ) {
-        // 列表铺满整块，从上下玻璃卡片下方滚过；上方功能区固定悬浮，底部功能区浮在列表之上。
+        // The list fills the whole block and scrolls beneath the glass cards; the top zone floats fixed, the bottom zone floats over the list.
         Box(modifier = Modifier.fillMaxSize()) {
             ConversationList(
                 current = current,
@@ -374,7 +374,7 @@ fun ChatDrawerContent(
                 onEnterSelection = { enterSelection(it) },
             )
 
-            // 上方功能区：固定悬浮在抽屉顶部，对话列表从其下方滚过时被玻璃折射虚化。
+            // Top function zone: floats fixed at the drawer's top; the list scrolling beneath is refracted and softened by the glass.
             Column(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
@@ -384,7 +384,7 @@ fun ChatDrawerContent(
                 drawerTopArea()
             }
 
-            // 底部功能区：固定悬浮，边距与顶部对称，并避让系统手势导航条。
+            // Bottom function zone: floats fixed with margins mirroring the top, avoiding the system gesture bar.
             val drawerBottomContent: @Composable () -> Unit = {
                 if (selectionMode) {
                     SelectionActionBar(
@@ -409,7 +409,7 @@ fun ChatDrawerContent(
                         },
                     )
                 } else {
-                    // 底部：新聊天胶囊 + 用户胶囊（头像可换，点名字改名，整块进设置）
+                    // Bottom: new-chat capsule + user capsule (swappable avatar, tap name to rename, whole chip opens Settings)
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -498,7 +498,7 @@ fun ChatDrawerContent(
         }
     }
 
-    // 昵称编辑对话框
+    // Nickname edit dialog
     nicknameEditState.EditStateContent { nickname, onUpdate ->
         AlertDialog(
             onDismissRequest = {
@@ -537,7 +537,7 @@ fun ChatDrawerContent(
         )
     }
 
-    // 移动到文件夹 Bottom Sheet（单条或批量）
+    // Move-to-folder bottom sheet (single or batch)
     if (showMoveToFolderSheet) {
         val doMove: (Uuid?) -> Unit = { folderId ->
             val ids = if (batchMove) selectedIds.toList() else listOfNotNull(conversationToMoveFolder?.id)
@@ -583,7 +583,7 @@ fun ChatDrawerContent(
                     )
                 }
 
-                // 移出文件夹（未归类）
+                // Remove from folder (unassigned)
                 Surface(
                     onClick = { doMove(null) },
                     modifier = Modifier.fillMaxWidth(),
@@ -647,7 +647,7 @@ fun ChatDrawerContent(
         }
     }
 
-    // 新建文件夹对话框
+    // New-folder dialog
     if (showCreateFolderDialog) {
         var name by remember { mutableStateOf("") }
         var archive by remember { mutableStateOf(false) }
@@ -734,7 +734,7 @@ fun ChatDrawerContent(
         )
     }
 
-    // 重命名会话对话框（顶部标题点击与本抽屉的 Rename 菜单项共享同一个目标状态）
+    // Rename-conversation dialog (the top-title tap and this drawer's Rename menu item share one target state)
     conversationToRename?.let { conversation ->
         var title by remember(conversation.id) { mutableStateOf(conversation.title) }
         AlertDialog(
@@ -776,7 +776,7 @@ fun ChatDrawerContent(
         )
     }
 
-    // 批量删除确认
+    // Batch-delete confirmation
     if (showDeleteSelectedDialog) {
         var submitting by remember { mutableStateOf(false) }
         AlertDialog(
@@ -837,7 +837,7 @@ private fun SelectionActionBar(
         modifier = Modifier
             .fillMaxWidth()
             .then(
-                // 胶囊路径下没有外层卡片，多选栏自己带一层底板，免得按钮直接压在壁纸上。
+                // The capsule path has no outer card, so the multi-select bar carries its own backing plate instead of buttons pressing straight onto the wallpaper.
                 if (capsule) {
                     Modifier
                         .clip(RoundedCornerShape(20.dp))
@@ -884,7 +884,7 @@ private fun SelectionActionBar(
             horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // 三个动作等宽排一行，字号降到 labelMedium，窄抽屉里也能放下完整文案。
+            // Three equal-width actions in one row at labelMedium, so the full wording fits even a narrow drawer.
             TextButton(
                 onClick = onMove,
                 enabled = canAct,
@@ -920,14 +920,14 @@ private fun SelectionActionBar(
 }
 
 /**
- * 抽屉控件胶囊。
+ * Drawer control capsules.
  *
- * 抽屉的功能区不再是一张盖住列表的卡片：身份、入口、文件夹、底部动作都是这种小胶囊，
- * 直接落在磨砂面板上。形状只在这里定义一次，两种路径之外的控件都从这里取。
+ * The drawer's function zones are no longer one card covering the list: identity, entries, folders and bottom actions are all small capsules
+ * sitting directly on the frosted panel. The shape is defined once here; anything outside the two paths takes it from here.
  */
 private val DrawerCapsuleShape = RoundedCornerShape(percent = 50)
 
-/** 胶囊底色。比面板亮一档，但不加描边和阴影——它不该再读成一张卡。 */
+/** Capsule base color. One step brighter than the panel, but no stroke or shadow — it must not read as a card. */
 @Composable
 private fun drawerCapsuleColor(): Color = MaterialTheme.colorScheme.surfaceContainerHighest
 
@@ -970,11 +970,11 @@ private fun DrawerRow(
 
 
 /**
- * 让列表在顶部/底部控件所在的那一段淡出。
+ * Fade the list across the spans where the top/bottom controls sit.
  *
- * 卡片被拿掉以后，滚过去的文字会直接穿过胶囊之间的缝隙。这里用 DstIn 只擦列表自己的像素，
- * 所以不需要知道背后是纯色面板还是照片壁纸；换成一层渐变色盖上去，浅色主题下又会变成
- * 之前在聊天页顶部见过的那种白雾。
+ * With the cards gone, scrolling text would pass straight through the gaps between capsules. DstIn erases only the list's own pixels,
+ * so it never needs to know whether a solid panel or photo wallpaper sits behind. Covering it with a gradient tint instead would become
+ * the white haze seen before atop the chat page in light theme.
  */
 private fun Modifier.drawerFadeEdges(topFade: Dp, bottomFade: Dp): Modifier = this
     .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }

@@ -147,15 +147,15 @@ fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null) {
         .ifBlank { null }
 
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
-    // 与抽屉共享同一个 activity 级 ChatDrawerVM，返回键才能先退出多选而不是关掉抽屉。
+    // Share the activity-scoped ChatDrawerVM with the drawer so back exits multi-select before closing the drawer.
     val activity = LocalContext.current as ComponentActivity
     val drawerVm: ChatDrawerVM = koinViewModel(viewModelStoreOwner = activity)
     val multiSelectActive by drawerVm.multiSelectActive.collectAsStateWithLifecycle()
     val softwareKeyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
 
-    // 抽屉打开时：多选中先退出多选；否则关闭抽屉。
-    // 手机分支在 ModalNavigationDrawer 之后还有一个更晚的返回键，两处必须同一规则。
+    // Drawer open: exit multi-select first when selecting; otherwise close the drawer.
+    // The phone branch registers an even later back handler after ModalNavigationDrawer; both must follow the same rule.
     BackHandler(enabled = drawerState.isOpen && multiSelectActive) {
         drawerVm.requestExitMultiSelect()
     }
@@ -178,8 +178,8 @@ fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null) {
     val isBigScreen =
         windowAdaptiveInfo.width > windowAdaptiveInfo.height && windowAdaptiveInfo.width >= 1100.dp
 
-    // 进入大屏（永久抽屉）模式时重置抽屉状态为关闭，
-    // 避免从横屏旋转回竖屏后，模态抽屉残留为打开状态且无法关闭（#1304）
+    // Entering large-screen (permanent drawer) mode resets the drawer state to closed,
+     // so rotating from landscape back to portrait cannot leave a modal drawer stuck open (see #1304)
     LaunchedEffect(isBigScreen) {
         if (isBigScreen && drawerState.isOpen) {
             drawerState.close()
@@ -190,7 +190,7 @@ fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null) {
 
     val inputState = vm.inputState
 
-    // 初始化输入状态（处理传入的 files 和 text 参数）
+    // Initialize input state (handles the incoming files and text arguments)
     LaunchedEffect(files, text) {
         if (files.isNotEmpty()) {
             // Pair each source URI with its copied local file. createChatFilesByContents may
@@ -525,8 +525,8 @@ private fun ChatPageContent(
                     },
                     onInterjectClick = if (setting.displaySetting.enableInterject) {
                         {
-                            // 生成中插话：并入当前回合，而不是排队等本轮结束。
-                            // 竞态下（生成刚好结束）保留草稿并提示，不静默吞掉输入。
+                            // Steer while generating: merge into the current turn instead of queueing until it ends.
+                            // On the race (generation just ended) keep the draft and surface it — never swallow the input.
                             if (vm.interjectMessage(inputState.getContents())) {
                                 inputState.clearInput()
                                 scope.launch {
@@ -893,7 +893,7 @@ private fun TopBar(
 ) {
     val scope = rememberCoroutineScope()
     val toaster = LocalToaster.current
-    // 与抽屉的 Rename 菜单项共享同一个重命名对话框状态，见 ChatDrawerVM.conversationToRename
+    // Shares the rename dialog state with the drawer's Rename menu item; see ChatDrawerVM.conversationToRename
     val activity = LocalContext.current as ComponentActivity
     val drawerVm: ChatDrawerVM = koinViewModel(viewModelStoreOwner = activity)
 

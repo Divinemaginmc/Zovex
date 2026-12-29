@@ -94,7 +94,7 @@ class AutoCompactionMessageGroupTest {
     @Test
     fun `interjection sandwich renders as one continuous assistant message`() {
         val user = MessageNode(messages = listOf(UIMessage.user("question")))
-        // 前半被插话打断：finishedAt 保持 null（GenerationLoop 只在整轮结束时设置）
+        // First half interrupted by a steer: finishedAt stays null (GenerationLoop sets it only when the whole turn ends)
         val half = MessageNode(messages = listOf(UIMessage.assistant("first half")))
         val interjection = MessageNode(messages = listOf(UIMessage.user("wait, do this instead")))
         val rest = MessageNode(messages = listOf(UIMessage.assistant("second half")))
@@ -103,7 +103,7 @@ class AutoCompactionMessageGroupTest {
 
         assertEquals(2, groups.size)
         assertEquals(listOf(half.id, interjection.id, rest.id), groups.last().nodes.map { it.id })
-        // 插话转成带标记的 Text part，夹在两段正文中间
+        // The steer becomes a tagged Text part sandwiched between the two body segments
         val texts = groups.last().displayMessage.parts.filterIsInstance<UIMessagePart.Text>()
         assertEquals(
             listOf("first half", "wait, do this instead", "second half"),
@@ -117,7 +117,7 @@ class AutoCompactionMessageGroupTest {
 
     @Test
     fun `finalized half does not merge with the following turn`() {
-        // 停止/失败的消息会被 finalize（finishedAt 非 null），不并入下一轮
+        // Stopped/failed messages get finalize (finishedAt non-null) and never merge into the next turn
         val finishedAt = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
         val half = MessageNode(
             messages = listOf(UIMessage.assistant("stopped half").copy(finishedAt = finishedAt)),

@@ -268,7 +268,7 @@ private fun ConversationItem(
     var showDropdownMenu by remember {
         mutableStateOf(false)
     }
-    // 退出多选后关闭可能残留的菜单
+    // Close any menu left open after exiting multi-select
     LaunchedEffect(selectionMode) {
         if (selectionMode) showDropdownMenu = false
     }
@@ -306,7 +306,7 @@ private fun ConversationItem(
             if (selectionMode) {
                 SelectionCheckmark(checked = checked)
             } else {
-                // 选中指示竖条（未选中时透明占位，保证各条目文字起始基线严格对齐）
+                // Selection indicator bar (transparent placeholder when unselected, keeping every row's text baseline aligned)
                 Box(
                     modifier = Modifier
                         .size(width = 3.dp, height = 16.dp)
@@ -325,7 +325,7 @@ private fun ConversationItem(
                 modifier = Modifier.weight(1f)
             )
 
-            // 时间戳
+            // Timestamp
             Text(
                 text = timeText,
                 style = MaterialTheme.typography.labelSmall,
@@ -337,7 +337,7 @@ private fun ConversationItem(
                 maxLines = 1,
             )
 
-            // 置顶图标
+            // Pinned icon
             AnimatedVisibility(conversation.isPinned) {
                 Icon(
                     imageVector = HugeIcons.Pin,

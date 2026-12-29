@@ -59,7 +59,7 @@ fun TTSController() {
 
     LaunchedEffect(isSpeaking) {
         if (isSpeaking) {
-            // 如果开启，显示悬浮窗
+            // When enabled, show the floating overlay
             isVisible = true
         }
     }

@@ -18,19 +18,19 @@ import kotlin.uuid.Uuid
 @Serializable
 data class Assistant(
     val id: Uuid = Uuid.random(),
-    val chatModelId: Uuid? = null, // 如果为null, 使用全局默认模型
+    val chatModelId: Uuid? = null, // null = use the global default model
     val name: String = "",
     val avatar: Avatar = Avatar.Dummy,
-    val useAssistantAvatar: Boolean = false, // 使用助手头像替代模型头像
+    val useAssistantAvatar: Boolean = false, // Use the assistant avatar instead of the model avatar
     val tags: List<Uuid> = emptyList(),
     val systemPrompt: String = "",
     val temperature: Float? = null,
     val topP: Float? = null,
-    // 上下文消息条数上限, 超出后阶梯式截断; 0 表示不限制
+    // Context message cap; beyond it messages truncate stepwise. 0 = unlimited
     val contextMessageLimit: Int = 0,
     val streamOutput: Boolean = true,
     val enableMemory: Boolean = false,
-    val useGlobalMemory: Boolean = false, // 使用全局共享记忆而非助手隔离记忆
+    val useGlobalMemory: Boolean = false, // Use global shared memory instead of assistant-isolated memory
     val enableRecentChatsReference: Boolean = false,
     val messageTemplate: String = "{{ message }}",
     val presetMessages: List<UIMessage> = emptyList(),
@@ -43,25 +43,25 @@ data class Assistant(
     val mcpServers: Set<Uuid> = emptySet(),
     @Serializable(with = LenientLocalToolListSerializer::class)
     val localTools: List<LocalToolOption> = listOf(LocalToolOption.TimeInfo),
-    val enableWebSearch: Boolean = false, // 网络搜索开关(每个助手独立)
+    val enableWebSearch: Boolean = false, // Web search toggle (per assistant)
     val workspaceId: Uuid? = null,
-    val background: String? = null, // 聊天页背景图地址(本地文件 URI 或网络 URL), 为 null 时无背景
-    val backgroundOpacity: Float = 1.0f, // 背景图不透明度(0~1)
-    val useGradientBackground: Boolean = false, // 开启后聊天页使用动态渐变背景
+    val background: String? = null, // Chat background image (local file URI or URL); null = no background
+    val backgroundOpacity: Float = 1.0f, // Background opacity (0..1)
+    val useGradientBackground: Boolean = false, // When on, the chat page uses a dynamic gradient background
     // Per-theme wallpapers. Null falls back to [background], so an assistant that
     // never touched these is byte-identical in the store.
     @EncodeDefault(EncodeDefault.Mode.NEVER)
-    val darkBackground: String? = null, // 深色主题壁纸, null 时回退到 background
+    val darkBackground: String? = null, // Dark-theme wallpaper; null falls back to background
     @EncodeDefault(EncodeDefault.Mode.NEVER)
-    val lightBackground: String? = null, // 浅色主题壁纸, null 时回退到 background
+    val lightBackground: String? = null, // Light-theme wallpaper; null falls back to background
     // Which slot wins. AUTO is the original rule (per-theme slot, else [background]).
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     val backgroundMode: AssistantBackgroundMode = AssistantBackgroundMode.AUTO,
-    val modeInjectionIds: Set<Uuid> = emptySet(),      // 关联的模式注入 ID
-    val lorebookIds: Set<Uuid> = emptySet(),            // 关联的 Lorebook ID
-    val enabledSkills: Set<String> = emptySet(),        // 启用的 skill 名称列表
-    val enableTimeReminder: Boolean = false,            // 时间间隔提醒注入
-    val timeReminderIntervalMinutes: Int = 60,          // 时间提醒间隔（分钟，至少 1 分钟）
+    val modeInjectionIds: Set<Uuid> = emptySet(),      // Associated mode-injection ids
+    val lorebookIds: Set<Uuid> = emptySet(),            // Associated Lorebook ids
+    val enabledSkills: Set<String> = emptySet(),        // Enabled skill names
+    val enableTimeReminder: Boolean = false,            // Time-gap reminder injection
+    val timeReminderIntervalMinutes: Int = 60,          // Time-reminder interval (minutes, at least 1)
     // Phase 11 — Sub-agents settings. Defaults to "inherit from main" (null model id +
     // empty system prompt → built-in focused-sub-agent prompt). Each assistant has its
     // own concurrency cap; we hard-cap globally at 16 across all assistants in the engine.
@@ -79,8 +79,8 @@ data class Assistant(
     // through to the LLM whenever in doubt. Per-tool HARDLINE / approval still apply at
     // the dispatch level; v1 only matches read-only tools so approval is a non-issue.
     val fastPathRouterEnabled: Boolean = false,
-    val allowConversationSystemPrompt: Boolean = false, // 允许对话单独重写 system prompt
-    val allowConversationPromptInjection: Boolean = false, // 允许对话单独绑定提示词注入
+    val allowConversationSystemPrompt: Boolean = false, // Allow the conversation to override the system prompt
+    val allowConversationPromptInjection: Boolean = false, // Allow the conversation to bind its own prompt injections
     // Phase 17 (⑥) — Optional per-tool-result token budget. null = upstream behaviour unchanged
     // (the fixed 32 KB character gate in GenerationLoop.maybeTruncateToolOutput). When set,
     // oversized tool results are trimmed to roughly this many tokens keeping head + tail, and
@@ -153,11 +153,11 @@ data class Assistant(
     // Appended last on purpose: a new field may never shift the position of an existing one.
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     val orchestrationTokenBudget: Long? = null,
-    // 上下文预算提醒阈值: 占**有效模型窗口**的百分比(解析见 Settings.getEffectiveContextLength)。
-    // 当本助手启用了 compact_context 工具时, 上下文估算达到该比例就在请求里注入 <context_reminder>,
-    // 让模型赶在自动压缩之前自行决定是否压缩。默认 70% —— 刻意低于自动压缩的默认 80%, 否则同一个
-    // 阈值下客户端会抢先强制压缩, 提醒就没有意义了 (@EncodeDefault(NEVER) 让没动过该设置的助手在
-    // store 里保持字节不变)。
+    // Context-budget reminder threshold: percentage of the **effective model window** (resolution: Settings.getEffectiveContextLength).
+    // When this assistant enables the compact_context tool, reaching the ratio injects <context_reminder> into the request
+    // so the model can decide to compact before auto-compaction. Default 70% — deliberately below auto-compaction's default 80%,
+    // otherwise the client would force-compact first and the reminder would be moot (@EncodeDefault(NEVER) keeps assistants
+    // that never touched this setting byte-identical in the store).
     // Appended last on purpose: a new field may never shift the position of an existing one.
     @EncodeDefault(EncodeDefault.Mode.NEVER)
     val contextBudgetReminderPercent: Int = 70,
@@ -200,14 +200,14 @@ data class AssistantRegex(
     val id: Uuid,
     val name: String = "",
     val enabled: Boolean = true,
-    val findRegex: String = "", // 正则表达式
-    val replaceString: String = "", // 替换字符串
+    val findRegex: String = "", // regex pattern
+    val replaceString: String = "", // replacement string
     val affectingScope: Set<AssistantAffectScope> = setOf(),
-    val visualOnly: Boolean = false, // 是否仅在视觉上影响
+    val visualOnly: Boolean = false, // Whether it only affects the visual layer
 )
 
-// 流式输出时每个chunk都会调用replaceRegexes，正则必须缓存编译结果，
-// 否则长回复期间会重复编译上万次；编译失败也缓存，避免反复构造异常
+// Streaming calls replaceRegexes on every chunk, so compiled regexes must be cached;
+// otherwise a long reply recompiles thousands of times; cache failures too, so exceptions are not rebuilt repeatedly
 private val regexCache = SimpleCache.builder<String, Result<Regex>>()
     .expireAfterWrite(10, TimeUnit.MINUTES)
     .build()
@@ -236,7 +236,7 @@ fun String.replaceRegexes(
                 )
             } catch (e: Exception) {
                 e.printStackTrace()
-                // 替换字符串可能引用不存在的分组，失败时返回原字符串
+                // The replacement may reference a missing group; on failure return the original string
                 acc
             }
         } else {
@@ -246,31 +246,31 @@ fun String.replaceRegexes(
 }
 
 /**
- * 注入位置
+ * Injection position
  */
 @Serializable
 enum class InjectionPosition {
     @SerialName("before_system_prompt")
-    BEFORE_SYSTEM_PROMPT,   // 系统提示词之前
+    BEFORE_SYSTEM_PROMPT,   // before the system prompt
 
     @SerialName("after_system_prompt")
-    AFTER_SYSTEM_PROMPT,    // 系统提示词之后（最常用）
+    AFTER_SYSTEM_PROMPT,    // after the system prompt (most common)
 
     @SerialName("top_of_chat")
-    TOP_OF_CHAT,            // 对话最开头（第一条用户消息之前）
+    TOP_OF_CHAT,            // top of the chat (before the first user message)
 
     @SerialName("bottom_of_chat")
-    BOTTOM_OF_CHAT,         // 最新消息之前（当前用户输入之前）
+    BOTTOM_OF_CHAT,         // before the newest message (before the current user input)
 
     @SerialName("at_depth")
-    AT_DEPTH,               // 在指定深度位置插入（从最新消息往前数）
+    AT_DEPTH,               // insert at a given depth (counted back from the newest message)
 }
 
 /**
- * 提示词注入
+ * Prompt injections
  *
- * - ModeInjection: 基于模式开关的注入（如学习模式）
- * - RegexInjection: 基于正则匹配的注入（Lorebook）
+ * - ModeInjection: injection driven by mode toggles (e.g. study mode)
+ * - RegexInjection: injection driven by regex matching (Lorebook)
  */
 @Serializable
 sealed class PromptInjection {
@@ -280,11 +280,11 @@ sealed class PromptInjection {
     abstract val priority: Int
     abstract val position: InjectionPosition
     abstract val content: String
-    abstract val injectDepth: Int  // 当 position 为 AT_DEPTH 时使用，表示从最新消息往前数的位置
-    abstract val role: MessageRole  // 注入角色：USER 或 ASSISTANT
+    abstract val injectDepth: Int  // used when position is AT_DEPTH: the position counted back from the newest message
+    abstract val role: MessageRole  // injection role: USER or ASSISTANT
 
     /**
-     * 模式注入 - 基于开关状态触发
+     * Mode injection — triggered by toggle state
      */
     @Serializable
     @SerialName("mode")
@@ -300,7 +300,7 @@ sealed class PromptInjection {
     ) : PromptInjection()
 
     /**
-     * 正则注入 - 基于内容匹配触发（世界书）
+     * Regex injection — triggered by content matching (Lorebook)
      */
     @Serializable
     @SerialName("regex")
@@ -313,16 +313,16 @@ sealed class PromptInjection {
         override val content: String = "",
         override val injectDepth: Int = 4,
         override val role: MessageRole = MessageRole.USER,
-        val keywords: List<String> = emptyList(),  // 触发关键词
-        val useRegex: Boolean = false,             // 是否使用正则匹配
-        val caseSensitive: Boolean = false,        // 大小写敏感
-        val scanDepth: Int = 4,                    // 扫描最近N条消息
-        val constantActive: Boolean = false,       // 常驻激活（无需匹配）
+        val keywords: List<String> = emptyList(),  // trigger keywords
+        val useRegex: Boolean = false,             // whether to match with regex
+        val caseSensitive: Boolean = false,        // case-sensitive
+        val scanDepth: Int = 4,                    // scan the last N messages
+        val constantActive: Boolean = false,       // always active (no matching needed)
     ) : PromptInjection()
 }
 
 /**
- * Lorebook - 组织管理多个 RegexInjection
+ * Lorebook — organizes multiple RegexInjection entries
  */
 @Serializable
 data class Lorebook(
@@ -334,10 +334,10 @@ data class Lorebook(
 )
 
 /**
- * 检查 RegexInjection 是否被触发
+ * Whether a RegexInjection is triggered
  *
- * @param context 要扫描的上下文文本
- * @return 是否触发
+ * @param context the context text to scan
+ * @return whether it triggered
  */
 fun PromptInjection.RegexInjection.isTriggered(context: String): Boolean {
     if (!enabled) return false
@@ -363,11 +363,11 @@ fun PromptInjection.RegexInjection.isTriggered(context: String): Boolean {
 }
 
 /**
- * 从消息列表中提取用于匹配的上下文文本
+ * Extract the context text for matching from a message list
  *
- * @param messages 消息列表
- * @param scanDepth 扫描深度（最近N条消息）
- * @return 拼接的文本内容
+ * @param messages the message list
+ * @param scanDepth scan depth (last N messages)
+ * @return the concatenated text
  */
 fun extractContextForMatching(
     messages: List<UIMessage>,
@@ -379,11 +379,11 @@ fun extractContextForMatching(
 }
 
 /**
- * 获取所有被触发的注入，按优先级排序
+ * Collect all triggered injections, sorted by priority
  *
- * @param injections 所有注入规则
- * @param context 上下文文本
- * @return 被触发的注入列表，按优先级降序排列
+ * @param injections all injection rules
+ * @param context the context text
+ * @return the triggered injections, descending by priority
  */
 fun getTriggeredInjections(
     injections: List<PromptInjection.RegexInjection>,

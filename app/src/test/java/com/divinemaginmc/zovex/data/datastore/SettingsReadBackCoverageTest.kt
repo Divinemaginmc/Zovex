@@ -28,7 +28,7 @@ class SettingsReadBackCoverageTest {
         val read = reads.findAll(source).map { it.groupValues[1] }.toSet()
 
         assertEquals(
-            "这些 key 在 persistSettings 里写入了, 但 settingsFlowRaw 没读回: 重启后会回到默认值。",
+            "These keys are written in persistSettings but never read back by settingsFlowRaw: they revert to defaults after restart.",
             emptyList<String>(),
             (written - read).sorted(),
         )

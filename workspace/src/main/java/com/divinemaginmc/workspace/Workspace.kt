@@ -58,7 +58,7 @@ data class WorkspaceSearchMatch(
     val text: String,
 )
 
-/** 递归目录树的一个条目, [depth] 相对于树的起点目录, 直接子项为 1 */
+/** One entry of a recursive directory tree; [depth] is relative to the tree's start directory, direct children are 1 */
 data class WorkspaceTreeEntry(
     val path: String,
     val name: String,

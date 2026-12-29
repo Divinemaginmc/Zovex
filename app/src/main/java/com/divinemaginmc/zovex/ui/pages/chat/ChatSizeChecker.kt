@@ -14,7 +14,7 @@ import com.divinemaginmc.ai.core.MessageRole
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.data.model.Conversation
 
-// 消息节点数量警告阈值
+// Message-node count warning threshold
 const val MESSAGE_NODE_WARNING_THRESHOLD = 768
 const val LAST_ASSISTANT_INPUT_TOKEN_WARNING_THRESHOLD = 300_000
 

@@ -8,7 +8,7 @@ class HtmlEntitiesTest {
 
     @Test
     fun `decodes the reported list item`() {
-        assertEquals("<10：写代码容易烦。", HtmlEntities.decode("&lt;10：写代码容易烦。"))
+        assertEquals("<10：コードを書くのは大変。", HtmlEntities.decode("&lt;10：コードを書くのは大変。"))
     }
 
     @Test

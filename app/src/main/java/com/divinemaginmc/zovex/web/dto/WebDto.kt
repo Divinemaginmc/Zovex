@@ -83,7 +83,7 @@ data class RenameFolderRequest(
 
 @Serializable
 data class MoveConversationToFolderRequest(
-    // null 表示移出文件夹（未归类）
+    // null removes the conversation from any folder (unassigned)
     val folderId: String? = null
 )
 

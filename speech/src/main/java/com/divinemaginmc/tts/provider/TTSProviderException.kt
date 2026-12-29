@@ -1,7 +1,7 @@
 package com.divinemaginmc.tts.provider
 
 /**
- * TTS Provider 返回的 HTTP 错误。保留状态码供上层判断是否值得重试。
+ * An HTTP error from a TTS provider. Keeps the status code so callers can decide whether retrying is worthwhile.
  */
 class TTSProviderException(
     message: String,

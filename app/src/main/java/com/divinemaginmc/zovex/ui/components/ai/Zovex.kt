@@ -256,8 +256,8 @@ fun ZovexChatBar(
     onCancelClick: () -> Unit,
     onSendClick: () -> Unit,
     onLongSendClick: () -> Unit,
-    // 生成中且输入框非空时的发送动作（插话）。为 null 时退回 onSendClick（排队），
-    // 保证未接入插话的调用方行为不变。
+    // Send action while generating with non-empty input (steer). null falls back to onSendClick (queueing),
+    // keeping callers without steer support unchanged.
     onInterjectClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     completionProviders: List<ChatCompletionProvider> = emptyList(),
@@ -289,7 +289,7 @@ fun ZovexChatBar(
         val interject = onInterjectClick
         when {
             loading && state.isEmpty() -> onCancelClick()
-            // 生成中且有内容：插话（并入当前回合），而不是排进 MessageQueue。
+            // While generating with content: steer (merge into the current turn) instead of queueing in MessageQueue.
             loading && interject != null -> interject()
             else -> onSendClick()
         }
@@ -510,7 +510,7 @@ fun ZovexChatBar(
                                         onSendMessage = { sendMessage() },
                                         onFocusChanged = { isFocused = it },
                                         // The pill is one line. A wrapping placeholder makes the whole bar
-                                        // two rows tall, which is what "在想什么？" did once the model name
+                                        // two rows tall, which is what the old placeholder did once the model name
                                         // sat beside it. Multiline returns as soon as the bar opens.
                                         singleLine = !expanded,
                                         modifier = Modifier.fillMaxWidth(),

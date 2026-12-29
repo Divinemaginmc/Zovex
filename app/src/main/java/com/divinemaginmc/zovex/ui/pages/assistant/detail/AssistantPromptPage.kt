@@ -355,8 +355,8 @@ private fun AssistantPromptContent(
                     style = MaterialTheme.typography.titleSmall
                 )
                 val rawMessages = listOf(
-                    UIMessage.user("你好啊"),
-                    UIMessage.assistant("你好，有什么我可以帮你的吗？"),
+                    UIMessage.user("Hello there"),
+                    UIMessage.assistant("Hello, how can I help?"),
                 )
                 val preview by produceState<UiState<List<UIMessage>>>(
                     UiState.Success(rawMessages),

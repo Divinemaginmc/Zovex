@@ -96,25 +96,25 @@ fun AssistantBackground(setting: Settings, modifier: Modifier = Modifier) {
 
 // ── mesh ground ───────────────────────────────────────────────────────────────────────────────
 
-private const val FRAME_INTERVAL_MS = 33L // 约 30fps 上限;漂移很慢,肉眼看不出和更高帧率的差别
+private const val FRAME_INTERVAL_MS = 33L // ~30fps cap; drift is so slow that higher frame rates look identical
 
 /**
- * Gemini 风格动态渐变背景 —— the default ground.
+ * Gemini-style dynamic gradient background — the default ground.
  *
- * 原理:
- *  1. 底层一个线性渐变(顶部偏蓝、底部偏白)。
- *  2. 上面叠几个 radialGradient 光斑(中心有色 → 边缘透明),天生就是柔的。
- *  3. 每个光斑用一个独立周期的相位,沿正弦/余弦轨迹缓慢漂移。
+ * How it works:
+ *  1. A base linear gradient (bluish top, white bottom).
+ *  2. Several radialGradient blobs on top (colored center -> transparent edge) — inherently soft.
+ *  3. Each blob drifts slowly on a sine/cosine path with its own cycle phase.
  *
- * 不依赖 Modifier.blur,全 API 级别可用,性能也更好。
+ * No Modifier.blur dependency: works on every API level and performs better.
  *
  * It also happens to be the best possible backdrop for Liquid Glass: four saturated blobs drifting
  * behind the conversation give the refraction something to bend, which is what the panels are for.
  *
- * 时钟节流:相位不再用 rememberInfiniteTransition(每个显示刷新率的 vsync 都重新计算,
- * 120Hz 屏幕上空闲时也是 120fps),而是用一个按 [FRAME_INTERVAL_MS] 限速的时间源推进,
- * 只在 Canvas 的绘制 lambda 里读取,这样状态更新只触发重绘,不触发重组。生命周期低于
- * STARTED(切后台、锁屏)时循环挂起,不再消耗 CPU。
+ * Clock throttling: the phase no longer uses rememberInfiniteTransition (which recomputes every vsync at the
+ * display's refresh rate — 120fps even idle on 120Hz screens); instead a time source gated by [FRAME_INTERVAL_MS] advances,
+ * read only inside the Canvas draw lambda, so updates trigger redraw without recomposition. Below
+ * STARTED lifecycle (backgrounded, screen off) the loop suspends and stops burning CPU.
  */
 @Composable
 internal fun MeshGround(modifier: Modifier = Modifier) {
@@ -122,7 +122,7 @@ internal fun MeshGround(modifier: Modifier = Modifier) {
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(lifecycleOwner) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            // 从上次暂停处继续,回到前台时不会跳回初始画面
+            // Resume from where it paused; returning to the foreground never snaps back to the start
             val start = withInfiniteAnimationFrameMillis { it } - elapsedMillis.floatValue.toLong()
             while (isActive) {
                 val now = withInfiniteAnimationFrameMillis { it }
@@ -134,7 +134,7 @@ internal fun MeshGround(modifier: Modifier = Modifier) {
 
     val dark = LocalDarkMode.current
     val baseGradient = if (dark) {
-        // 暗色:顶部深蓝,向下渐隐到接近纯黑
+        // Dark: deep blue top fading toward near-black
         arrayOf(
             0.0f to Color(0xFF1B2A45),
             0.22f to Color(0xFF15223A),
@@ -143,7 +143,7 @@ internal fun MeshGround(modifier: Modifier = Modifier) {
             1.0f to Color(0xFF080B12),
         )
     } else {
-        // 亮色:顶部偏蓝,向下渐隐到白
+        // Light: bluish top fading to white
         arrayOf(
             0.0f to Color(0xFFAFD0F2),
             0.22f to Color(0xFFCBE0F6),
@@ -153,7 +153,7 @@ internal fun MeshGround(modifier: Modifier = Modifier) {
         )
     }
 
-    // 光斑配色(蓝 / 青 / 淡蓝 / 暖色)及浓度,亮暗各一套
+    // Blob palette (blue / cyan / pale blue / warm) and intensities, one set per theme
     val blobBlue = if (dark) Color(0xFF3E6FB0) else Color(0xFF9EC5F0)
     val blobTeal = if (dark) Color(0xFF2E7D74) else Color(0xFFA8E6E0)
     val blobLightBlue = if (dark) Color(0xFF4A6E96) else Color(0xFFB6D7F2)
@@ -169,20 +169,20 @@ internal fun MeshGround(modifier: Modifier = Modifier) {
             .background(Brush.verticalGradient(colorStops = baseGradient)),
     ) {
         Canvas(Modifier.fillMaxSize()) {
-            // 只在绘制阶段读取时间状态,避免每次限速更新触发重组
+            // Read the time state only in the draw phase so gated updates never recompose
             val t = elapsedMillis.floatValue
-            val p1 = phaseAtElapsed(t, 5_500, loops = 20) // 1.15 对应 20 圈 (总长 110秒)
-            val p2 = phaseAtElapsed(t, 7_000, loops = 1) // 1.0  对应 1 圈
-            val p3 = phaseAtElapsed(t, 8_500, loops = 10) // 0.9  对应 10 圈 (总长 85秒)
-            val p4 = phaseAtElapsed(t, 6_200, loops = 10) // 1.1  对应 10 圈 (总长 62秒)
+            val p1 = phaseAtElapsed(t, 5_500, loops = 20) // 1.15 over 20 loops (110s total)
+            val p2 = phaseAtElapsed(t, 7_000, loops = 1) // 1.0 over 1 loop
+            val p3 = phaseAtElapsed(t, 8_500, loops = 10) // 0.9 over 10 loops (85s total)
+            val p4 = phaseAtElapsed(t, 6_200, loops = 10) // 1.1 over 10 loops (62s total)
 
             val w = size.width
             val h = size.height
-            // 光斑半径取屏幕较长边的比例,够大才柔
+            // Blob radius scales with the screen's longer edge — big enough to stay soft
             val r = maxOf(w, h)
 
-            // 光斑全部聚在顶部,向下渐隐,保留下半屏留白
-            // 顶部蓝(主色,横向缓慢漂移)
+            // Blobs cluster at the top and fade downward, keeping the lower half clean
+            // Top blue (primary, drifting slowly sideways)
             drawBlob(
                 center = Offset(
                     w * 0.48f + sin(p1) * w * 0.38f,
@@ -192,7 +192,7 @@ internal fun MeshGround(modifier: Modifier = Modifier) {
                 color = blobBlue,
                 centerAlpha = alphaBlue,
             )
-            // 左上青绿点缀
+            // Teal accent, upper left
             drawBlob(
                 center = Offset(
                     w * 0.18f + sin(p2 + PI.toFloat() * 0.55f) * w * 0.30f,
@@ -202,7 +202,7 @@ internal fun MeshGround(modifier: Modifier = Modifier) {
                 color = blobTeal,
                 centerAlpha = alphaTeal,
             )
-            // 右上淡蓝
+            // Pale blue, upper right
             drawBlob(
                 center = Offset(
                     w * 0.82f + sin(p3 + PI.toFloat() * 0.9f) * w * -0.34f,
@@ -212,7 +212,7 @@ internal fun MeshGround(modifier: Modifier = Modifier) {
                 color = blobLightBlue,
                 centerAlpha = alphaLightBlue,
             )
-            // 暖色光斑给运动提供更明显的色彩参照
+            // The warm blob gives the motion a clearer color cue
             drawBlob(
                 center = Offset(
                     w * 0.58f + sin(p4 + PI.toFloat() * 1.25f) * w * 0.28f,
@@ -227,11 +227,11 @@ internal fun MeshGround(modifier: Modifier = Modifier) {
 }
 
 /**
- * 计算某个相位在 [elapsedMillis] 时的角度,数学上等价于旧版
+ * Computes a phase's angle at [elapsedMillis], mathematically equivalent to the old
  * `infiniteRepeatable(tween(durationMillis * loops, easing = LinearEasing))`
- * (从 0 线性增长到 2π * loops,然后重启,即 RepeatMode.Restart):
- * 因为 2π * loops 正好是 2π 的整数倍,重启瞬间 sin/cos 的取值和上一帧连续,不会跳变;
- * 乘以非整数系数(如 1.15、0.9)时同理在整个周期末尾对齐回 0,不会有肉眼可见的跳动。
+ * version (linear 0 to 2π * loops, then restart, i.e. RepeatMode.Restart):
+ * since 2π * loops is an integer multiple of 2π, sin/cos stay continuous across the restart with no jump;
+ * with non-integer factors (1.15, 0.9) the end of each cycle still aligns back to 0 with no visible twitch.
  */
 internal fun phaseAtElapsed(elapsedMillis: Float, durationMillis: Int, loops: Int): Float {
     val totalMillis = durationMillis.toFloat() * loops
@@ -239,7 +239,7 @@ internal fun phaseAtElapsed(elapsedMillis: Float, durationMillis: Int, loops: In
     return (t / durationMillis) * (2f * PI.toFloat())
 }
 
-/** 画一个柔光斑:中心有色,向外渐隐到透明。 */
+/** Draws a soft blob: colored center fading out to transparent. */
 private fun DrawScope.drawBlob(
     center: Offset,
     radius: Float,

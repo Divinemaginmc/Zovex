@@ -393,7 +393,7 @@ class ResponseAPI(
             canceledByCollector.set(true)
             eventSource.cancel()
         }
-        // trySend 在缓冲满时会静默丢弃 delta，导致回复中间缺字 (#1295)，因此缓冲必须无界
+        // trySend silently drops deltas when the buffer is full, which loses characters mid-reply (#1295); the buffer must be unbounded
     }.buffer(Channel.UNLIMITED).flowOn(Dispatchers.IO)
 
     fun createRequestBody(
@@ -452,8 +452,8 @@ class ResponseAPI(
             }
 
             // tools
-            // Response API 的 tools 是扁平数组, 函数工具和内置工具可以共存, 必须写在同一个 key 下,
-            // 否则后写入的会覆盖前者
+            // The Response API tools are a flat array: function tools and built-in tools coexist under the same key,
+            // otherwise the later write overwrites the former
             val useFunctionTools =
                 params.model.abilities.contains(ModelAbility.TOOL) && params.tools.isNotEmpty()
             if (useFunctionTools || params.model.tools.isNotEmpty()) {
@@ -535,12 +535,12 @@ class ResponseAPI(
                                 if (reasoningId != null && !emittedReasoningIds.add(reasoningId)) {
                                     return@forEach
                                 }
-                                // 先输出累积的文本/图片内容
+                                // Emit the accumulated text/image content first
                                 if (contentBuffer.isNotEmpty()) {
                                     addContentItem(MessageRole.ASSISTANT, contentBuffer, supportInputModalities)
                                     contentBuffer.clear()
                                 }
-                                // 输出 reasoning item
+                                // Emit the reasoning item
                                 val reasoningParts = if (reasoningId == null) {
                                     listOf(part)
                                 } else {
@@ -608,20 +608,20 @@ class ResponseAPI(
                 }
 
                 is PartGroup.Tools -> {
-                    // 先输出累积的内容
+                    // Emit the accumulated content first
                     if (contentBuffer.isNotEmpty()) {
                         addContentItem(MessageRole.ASSISTANT, contentBuffer, supportInputModalities)
                         contentBuffer.clear()
                     }
 
-                    // 同一批并发工具调用需先输出全部 function_call，再输出对应结果。
+                    // Concurrent tool calls of one batch must emit all function_call parts before their results.
                     group.tools.forEach { tool ->
                         add(buildJsonObject {
                             put("type", "function_call")
                             put("call_id", tool.toolCallId)
                             put("name", tool.toolName)
-                            // 使用 inputAsJson() 归一化，避免流式中断导致的残缺 JSON 被发送。
-                            // redactSecrets: password / private_key / token 等不得回灌给云端模型。
+                            // Normalize with inputAsJson() so a truncated JSON from a broken stream is never sent.
+                            // redactSecrets: password / private_key / token etc. must never be fed back to the cloud model.
                             put("arguments", com.divinemaginmc.ai.util.redactSecrets(tool.inputAsJson()).toString())
                         })
                     }
@@ -686,7 +686,7 @@ class ResponseAPI(
             }
         }
 
-        // 输出剩余内容
+        // Emit the remaining content
         if (contentBuffer.isNotEmpty()) {
             addContentItem(MessageRole.ASSISTANT, contentBuffer, supportInputModalities)
         }

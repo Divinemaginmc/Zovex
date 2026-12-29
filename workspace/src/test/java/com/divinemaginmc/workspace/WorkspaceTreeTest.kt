@@ -23,8 +23,8 @@ class WorkspaceTreeTest {
         val result = fileSystem.tree(root)
 
         assertFalse(result.truncated)
-        // 目录优先: src 排在 b.txt 之前; 同理 src 内 nested 目录排在 a.txt 文件之前,
-        // 且 nested 的子项在返回到 a.txt 之前先被深度优先展开
+        // Directories first: src sorts before b.txt; likewise inside src the nested directory sorts before the a.txt file,
+        // and nested's children are expanded depth-first before returning to a.txt
         assertEquals(
             listOf(
                 "src" to 1,

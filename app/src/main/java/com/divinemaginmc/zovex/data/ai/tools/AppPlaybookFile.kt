@@ -24,7 +24,7 @@ object AppPlaybookFile {
     const val AUTO_END = "<!-- auto:end -->"
 
     /** Heading written above the host block. */
-    const val AUTO_HEADING = "## 观测记录（宿主自动维护）"
+    const val AUTO_HEADING = "## Observation log (maintained automatically by the host)"
 
     /** How many observation lines the host block keeps; the oldest are dropped. */
     const val MAX_AUTO_LINES = 24

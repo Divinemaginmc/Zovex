@@ -88,7 +88,7 @@ class StatsVM(
         // here (it was the heatmap's only consumer).
         val totalConversations = conversationDAO.countAll()
 
-        // json_each() + json_extract() 在 SQLite 侧聚合，不再加载完整 JSON 到 Kotlin
+        // json_each() + json_extract() aggregate on the SQLite side; the full JSON is never loaded into Kotlin
         val tokenStats = messageNodeDAO.getTokenStats()
 
         val launchCount = settingsStore.settingsFlow.value.launchCount

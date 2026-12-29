@@ -35,8 +35,4 @@
   <exclude
     domain="file"
     path="local-models/" />
-  <!-- Jieba FTS dictionary extracted from assets — fully reproducible, no user data. -->
-  <exclude
-    domain="file"
-    path="simple_dict/" />
 </full-backup-content>

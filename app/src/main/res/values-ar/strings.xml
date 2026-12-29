@@ -1587,7 +1587,7 @@
   <string name="setting_asr_configure_mimo_language_desc">تلميح لغة اختياري: auto، zh، أو en. اتركه فارغًا لاستخدام الافتراضي للخادم (auto)</string>
   <string name="setting_asr_configure_mimo_sample_rate_desc">معدل عينات تسجيل PCM بالهرتز، يُوصى بـ 16000 لـ ASR</string>
   <string name="setting_asr_configure_mimo_segment_desc">تفريغ الصوت المؤقت تلقائيًا كل N ثانية أثناء التسجيل. القيمة 0 تعطّل التجزئة التلقائية (طلب واحد عند الإيقاف، بحد أقصى ~3.9 دقيقة عند 16kHz)</string>
-  <string name="setting_asr_configure_step_api_key_desc">مفتاح StepFun (阶跃星辰) API، يُحصل عليه من https://platform.stepfun.com/interface-key</string>
+  <string name="setting_asr_configure_step_api_key_desc">مفتاح StepFun API، يُحصل عليه من https://platform.stepfun.com/interface-key</string>
   <string name="setting_asr_configure_step_base_url_desc">الرابط الأساسي لـ Step ASR. استخدم https://api.stepfun.com للصين، و https://api.stepfun.ai للدولي</string>
   <string name="setting_asr_configure_step_model_desc">اسم نموذج Step ASR، مثل stepaudio-2.5-asr (الرئيسي والأرخص) أو step-asr</string>
   <string name="setting_asr_configure_step_language_desc">تلميح لغة اختياري: auto، zh، أو en. اتركه فارغًا لاستخدام الافتراضي للخادم (auto)</string>

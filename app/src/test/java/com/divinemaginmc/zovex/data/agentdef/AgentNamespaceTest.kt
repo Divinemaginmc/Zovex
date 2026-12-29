@@ -41,8 +41,8 @@ class AgentNamespaceTest {
 
     @Test
     fun `a name with no usable character yields the empty slug`() {
-        assertEquals("", AgentNamespace.slugify("研究员"))
-        assertNull(AgentNamespace.normalizeSlug("研究员"))
+        assertEquals("", AgentNamespace.slugify("研究員"))
+        assertNull(AgentNamespace.normalizeSlug("研究員"))
     }
 
     @Test

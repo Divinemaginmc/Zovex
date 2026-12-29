@@ -67,7 +67,7 @@ fun ErrorCardsDisplay(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             horizontalAlignment = Alignment.End,
         ) {
-            // 清除全部按钮（当有多个错误时显示）
+            // Clear-all button (shown with multiple errors)
             if (errors.size > 1) {
                 Surface(
                     onClick = onClearAllErrors,
@@ -94,7 +94,7 @@ fun ErrorCardsDisplay(
                 }
             }
 
-            // 错误卡片列表
+            // The list of error cards
             errors.forEach { error ->
                 ErrorCard(
                     error = error,

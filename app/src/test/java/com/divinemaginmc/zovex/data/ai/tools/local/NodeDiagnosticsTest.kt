@@ -13,15 +13,15 @@ class NodeDiagnosticsTest {
 
     @Test
     fun `an exact value is a perfect match`() {
-        assertEquals(1.0, NodeDiagnostics.similarity("发送", "发送"), 0.0001)
+        assertEquals(1.0, NodeDiagnostics.similarity("送信", "送信"), 0.0001)
         assertEquals(1.0, NodeDiagnostics.similarity("Send", "send"), 0.0001)
     }
 
     @Test
     fun `containment beats an unrelated neighbour`() {
-        // "发送消息" contains the wanted "发送"; "取消" has nothing in common with it.
-        assertTrue(NodeDiagnostics.similarity("发送", "发送消息") > 0.7)
-        assertTrue(NodeDiagnostics.similarity("发送", "取消") < NodeDiagnostics.MIN_SCORE)
+        // "送信メッセージ" contains the wanted "送信"; "キャンセル" has nothing in common with it.
+        assertTrue(NodeDiagnostics.similarity("送信", "送信メッセージ") > 0.7)
+        assertTrue(NodeDiagnostics.similarity("送信", "キャンセル") < NodeDiagnostics.MIN_SCORE)
     }
 
     @Test
@@ -32,31 +32,31 @@ class NodeDiagnosticsTest {
 
     @Test
     fun `blank input never matches`() {
-        assertEquals(0.0, NodeDiagnostics.similarity("", "发送"), 0.0001)
+        assertEquals(0.0, NodeDiagnostics.similarity("", "送信"), 0.0001)
         assertEquals(0.0, NodeDiagnostics.similarity("Send", "   "), 0.0001)
     }
 
     @Test
     fun `ranking puts the closest value first and keeps indices valid`() {
-        val values = listOf("取消", "发送消息", "分享")
+        val values = listOf("キャンセル", "送信メッセージ", "共有")
 
-        val ranked = NodeDiagnostics.rank("发送", values)
+        val ranked = NodeDiagnostics.rank("送信", values)
 
         assertEquals(1, ranked.first().index)
-        assertEquals("发送消息", ranked.first().value)
+        assertEquals("送信メッセージ", ranked.first().value)
         // Never suggests something below the usefulness floor.
-        assertTrue(ranked.none { it.value == "取消" || it.value == "分享" })
+        assertTrue(ranked.none { it.value == "キャンセル" || it.value == "共有" })
     }
 
     @Test
     fun `ranking is capped, de-duplicated and deterministic on ties`() {
-        val values = List(10) { "发送$it" } + listOf("发送0")
+        val values = List(10) { "送信$it" } + listOf("送信0")
 
-        val ranked = NodeDiagnostics.rank("发送", values, limit = 3)
+        val ranked = NodeDiagnostics.rank("送信", values, limit = 3)
 
         assertTrue(ranked.size <= 3)
         assertEquals(ranked.map { it.value }.distinct().size, ranked.size)
         // Same input, same answer.
-        assertEquals(ranked, NodeDiagnostics.rank("发送", values, limit = 3))
+        assertEquals(ranked, NodeDiagnostics.rank("送信", values, limit = 3))
     }
 }

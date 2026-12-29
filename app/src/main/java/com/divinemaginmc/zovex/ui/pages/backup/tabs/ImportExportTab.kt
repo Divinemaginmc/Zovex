@@ -55,10 +55,10 @@ fun ImportExportTab(
     var isRestoring by remember { mutableStateOf(false) }
     var showImportConfirmDialog by remember { mutableStateOf(false) }
 
-    // 导入类型：local 为本地备份，chatbox 为 Chatbox 导入，cherry 为 Cherry Studio 导入
+    // Import type: local = local backup, chatbox = Chatbox import, cherry = Cherry Studio import
     var importType by remember { mutableStateOf("local") }
 
-    // 创建文件保存的launcher
+    // Create the file-save launcher
     val createDocumentLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/zip")
     ) { uri ->
@@ -66,17 +66,17 @@ fun ImportExportTab(
             scope.launch {
                 isExporting = true
                 runCatching {
-                    // 导出文件
+                    // Export the file
                     val exportFile = vm.exportToFile()
 
-                    // 复制到用户选择的位置
+                    // Copy to the user-chosen location
                     context.contentResolver.openOutputStream(targetUri)?.use { outputStream ->
                         FileInputStream(exportFile).use { inputStream ->
                             inputStream.copyTo(outputStream)
                         }
                     }
 
-                    // 清理临时文件
+                    // Clean up the temp file
                     exportFile.delete()
 
                     toaster.show(
@@ -95,7 +95,7 @@ fun ImportExportTab(
         }
     }
 
-    // 创建文件选择的launcher
+    // Create the file-pick launcher
     val openDocumentLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
@@ -105,7 +105,7 @@ fun ImportExportTab(
                 runCatching {
                     when (importType) {
                         "local" -> {
-                            // 本地备份导入：处理zip文件
+                            // Local backup import: handle the zip
                             val tempFile =
                                 File(context.cacheDir, "temp_restore_${System.currentTimeMillis()}.zip")
 
@@ -115,15 +115,15 @@ fun ImportExportTab(
                                 }
                             }
 
-                            // 从临时文件恢复
+                            // Restore from the temp file
                             vm.restoreFromLocalFile(tempFile)
 
-                            // 清理临时文件
+                            // Clean up the temp file
                             tempFile.delete()
                         }
 
                         "chatbox" -> {
-                            // Chatbox Backup v2：处理 ZIP 文件
+                            // Chatbox Backup v2: handle the ZIP
                             val tempFile =
                                 File(context.cacheDir, "temp_chatbox_${System.currentTimeMillis()}.zip")
 
@@ -141,7 +141,7 @@ fun ImportExportTab(
                         }
 
                         "cherry" -> {
-                            // Cherry Studio导入：处理zip文件
+                            // Cherry Studio import: handle the zip
                             val tempFile =
                                 File(context.cacheDir, "temp_cherry_${System.currentTimeMillis()}.zip")
 
@@ -151,10 +151,10 @@ fun ImportExportTab(
                                 }
                             }
 
-                            // 从Cherry Studio备份恢复
+                            // Restore from the Cherry Studio backup
                             vm.restoreFromCherryStudio(tempFile)
 
-                            // 清理临时文件
+                            // Clean up the temp file
                             tempFile.delete()
                         }
                     }

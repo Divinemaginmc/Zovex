@@ -1,51 +1,51 @@
 package com.divinemaginmc.zovex.utils
 
 /**
- * 移除字符串中的Markdown格式
- * @return 移除Markdown格式后的纯文本
+ * Strip Markdown formatting from a string
+ * @return the plain text without Markdown markup
  */
 fun String.stripMarkdown(): String {
     return this
-        // 移除代码块 (```...``` 和 `...`)
+        // Remove code blocks (triple-backtick and inline)
         .replace(Regex("```[\\s\\S]*?```|`[^`]*?`"), "")
-        // 移除图片和链接，但保留其文本内容
+        // Remove images and links, keeping their text
         .replace(Regex("!?\\[([^\\]]+)\\]\\([^\\)]*\\)"), "$1")
-        // 移除加粗和斜体 (先处理两个星号的)
+        // Remove bold and italic (double-asterisk forms first)
         .replace(Regex("\\*\\*([^*]+?)\\*\\*"), "$1")
         .replace(Regex("\\*([^*]+?)\\*"), "$1")
-        // 移除下划线
+        // Remove underlines
         .replace(Regex("__([^_]+?)__"), "$1")
         .replace(Regex("_([^_]+?)_"), "$1")
-        // 移除删除线
+        // Remove strikethrough
         .replace(Regex("~~([^~]+?)~~"), "$1")
-        // 移除标题标记 (多行模式)
+        // Remove heading markers (multiline mode)
         .replace(Regex("(?m)^#+\\s*"), "")
-        // 移除列表标记 (多行模式)
+        // Remove list markers (multiline mode)
         .replace(Regex("(?m)^\\s*[-*+]\\s+"), "")
         .replace(Regex("(?m)^\\s*\\d+\\.\\s+"), "")
-        // 移除引用标记 (多行模式)
+        // Remove quote markers (multiline mode)
         .replace(Regex("(?m)^>\\s*"), "")
-        // 移除水平分割线
+        // Remove horizontal rules
         .replace(Regex("(?m)^(\\s*[-*_]){3,}\\s*$"), "")
-        // 将多个换行符压缩，以保留段落
+        // Collapse multiple newlines, preserving paragraphs
         .replace(Regex("\n{3,}"), "\n\n")
         .trim()
 }
 
 fun String.extractThinkingTitle(): String? {
-    // 按行分割文本
+    // Split the text into lines
     val lines = this.lines()
 
-    // 从后往前查找最后一个符合条件的加粗文本行
+    // Scan backwards for the last standalone bold line
     for (i in lines.indices.reversed()) {
         val line = lines[i].trim()
 
-        // 检查是否为加粗格式且独占一整行
+        // Whether the line is bold formatting occupying the whole line
         val boldPattern = Regex("^\\*\\*(.+?)\\*\\*$")
         val match = boldPattern.find(line)
 
         if (match != null) {
-            // 返回加粗标记内的文本内容
+            // Return the text inside the bold markers
             return match.groupValues[1].trim().takeUnless { it.isBlank() }
         }
     }

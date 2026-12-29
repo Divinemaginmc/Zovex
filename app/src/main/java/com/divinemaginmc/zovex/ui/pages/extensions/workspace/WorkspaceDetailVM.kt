@@ -70,18 +70,18 @@ class WorkspaceDetailVM(
                                 entry.name.substringAfterLast('.', "").lowercase()
                             ) ?: "application/octet-stream"
                             val document = DocumentsContract.createDocument(resolver, parent, mime, entry.name)
-                                ?: error("无法创建目标文件")
+                                ?: error("Cannot create the destination file")
                             destination = document
-                            val output = resolver.openOutputStream(document) ?: error("无法打开目标文件")
+                            val output = resolver.openOutputStream(document) ?: error("Cannot open the destination file")
                             output.use { repository.exportFile(id, area, entry.path, it) }
                             succeeded++
                             destination = null
                         } catch (error: CancellationException) {
                             throw error
                         } catch (error: Exception) {
-                            failures += "${entry.name}：${error.message ?: "导出失败"}"
+                            failures += "${entry.name}: ${error.message ?: "export failed"}"
                         } finally {
-                            // 只清理本次创建但未完整写入的文件。
+                            // Only clean up files this run created but never fully wrote.
                             destination?.let { runCatching { DocumentsContract.deleteDocument(resolver, it) } }
                         }
                         _state.update { it.copy(exportCompleted = index + 1) }
@@ -89,14 +89,14 @@ class WorkspaceDetailVM(
                 }
                 _state.update {
                     it.copy(exportResult = buildString {
-                        append("已导出 $succeeded/${entries.size} 个文件")
+                        append("Exported $succeeded/${entries.size} files")
                         if (failures.isNotEmpty()) append("\n\n" + failures.joinToString("\n"))
                     })
                 }
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                _state.update { it.copy(exportResult = "导出失败：${error.message}") }
+                _state.update { it.copy(exportResult = "Export failed: ${error.message}") }
             } finally {
                 _state.update { it.copy(exporting = false) }
             }
@@ -163,7 +163,7 @@ class WorkspaceDetailVM(
 
     fun refresh() {
         viewModelScope.launch {
-            // 重新加载当前目录时, 已展开子树的缓存可能与新数据不一致 (文件被删除/新增等), 一并清空
+            // When reloading the current directory, expanded-subtree caches may be stale (files added/removed); clear them too
             _state.update { it.copy(loading = true, error = null, expandedPaths = emptySet(), childrenCache = emptyMap()) }
             runCatching {
                 repository.listFiles(
@@ -178,14 +178,14 @@ class WorkspaceDetailVM(
                     it.copy(
                         entries = emptyList(),
                         loading = false,
-                        error = error.message ?: "加载工作区文件失败",
+                        error = error.message ?: "Failed to load workspace files",
                     )
                 }
             }
         }
     }
 
-    /** 展开/折叠一个目录条目的树形子节点; 展开时若尚未缓存过子项则加载一次并缓存 */
+    /** Expand/collapse a directory entry's tree children; expanding loads and caches them once if not cached yet */
     fun toggleExpand(entry: WorkspaceFileEntry) {
         if (!entry.isDirectory) return
         val path = entry.path
@@ -204,7 +204,7 @@ class WorkspaceDetailVM(
                 _state.update {
                     it.copy(
                         expandedPaths = it.expandedPaths - path,
-                        error = error.message ?: "加载工作区文件失败",
+                        error = error.message ?: "Failed to load workspace files",
                     )
                 }
             }
@@ -223,7 +223,7 @@ class WorkspaceDetailVM(
             }.onSuccess {
                 refresh()
             }.onFailure { error ->
-                _state.update { it.copy(error = error.message ?: "删除失败") }
+                _state.update { it.copy(error = error.message ?: "Delete failed") }
             }
         }
     }
@@ -241,7 +241,7 @@ class WorkspaceDetailVM(
             }.onSuccess {
                 refresh()
             }.onFailure { error ->
-                _state.update { it.copy(error = error.message ?: "导入文件失败") }
+                _state.update { it.copy(error = error.message ?: "Import failed") }
             }
         }
     }
@@ -256,7 +256,7 @@ class WorkspaceDetailVM(
                     outputStream = outputStream,
                 )
             }.onFailure { error ->
-                _state.update { it.copy(error = error.message ?: "导出文件失败") }
+                _state.update { it.copy(error = error.message ?: "Export failed") }
             }
         }
     }
@@ -267,8 +267,8 @@ class WorkspaceDetailVM(
     ): File = repository.resolveFile(id, area, entry.path)
 
     /**
-     * 把当前区域下的文件导出到 cacheDir 的临时文件, 完成后回调 [onReady].
-     * 供分享 / 图片预览 / 交给系统应用打开等复用 (它们都需要一个 FileProvider 可访问的真实 File).
+     * Export the current area's files to a temp file under cacheDir, invoking [onReady] when done.
+     * Reused by share / image preview / hand-off to system apps (all need a FileProvider-accessible real File).
      */
     fun exportToCacheFile(entry: WorkspaceFileEntry, cacheDir: File, onReady: (File) -> Unit) {
         viewModelScope.launch {
@@ -285,15 +285,15 @@ class WorkspaceDetailVM(
                 }
                 file
             }.onSuccess(onReady).onFailure { error ->
-                _state.update { it.copy(error = error.message ?: "导出文件失败") }
+                _state.update { it.copy(error = error.message ?: "Export failed") }
             }
         }
     }
 
     /**
-     * 通过 SAF 把一个目录递归导出到用户选择的目标树 [destinationTree] 下, 保留原有目录结构。
-     * 单个文件导出失败时计入失败数并继续, 不中断整体导出; [openOutputStream] 由调用方提供
-     * (通常是 ContentResolver.openOutputStream), 使 VM 无需持有 Context.
+     * Export a directory recursively into the user-chosen [destinationTree] via SAF, preserving the structure.
+     * A single file failing counts and continues, never aborting the whole export; [openOutputStream] is caller-provided
+     * (usually ContentResolver.openOutputStream), so the VM holds no Context.
      */
     fun exportFolder(
         entry: WorkspaceFileEntry,
@@ -377,7 +377,7 @@ class WorkspaceDetailVM(
                 _folderExportResult.value = WorkspaceFolderExportResult(folderName = entry.name, failures = failures)
             }.onFailure { error ->
                 if (error is CancellationException) throw error
-                _state.update { it.copy(error = error.message ?: "导出文件夹失败") }
+                _state.update { it.copy(error = error.message ?: "Folder export failed") }
             }
         }
     }
@@ -423,7 +423,7 @@ class WorkspaceDetailVM(
             } catch (e: CancellationException) {
                 throw e
             } catch (error: Throwable) {
-                _installError.value = error.message ?: "Rootfs 安装失败"
+                _installError.value = error.message ?: "Rootfs install failed"
             } finally {
                 _installProgress.value = null
             }
@@ -437,7 +437,7 @@ class WorkspaceDetailVM(
     fun executeTerminalCommand(command: String) {
         val trimmed = command.trim()
         if (trimmed.isBlank()) return
-        // 原子地完成「检查 running」与「置 running=true」, 避免两次快速提交并发启动两条命令
+        // Atomically check `running` and set `running = true`, so two fast submits cannot start two commands
         val previous = _terminalState.getAndUpdate { state ->
             if (state.running) {
                 state
@@ -464,7 +464,7 @@ class WorkspaceDetailVM(
                 _terminalState.update {
                     it.copy(
                         running = false,
-                        history = it.history + WorkspaceTerminalEntry.Error(error.message ?: "命令执行失败"),
+                        history = it.history + WorkspaceTerminalEntry.Error(error.message ?: "Command failed"),
                     )
                 }
             }
@@ -499,8 +499,8 @@ data class WorkspaceDetailState(
     val entries: List<WorkspaceFileEntry> = emptyList(),
     val loading: Boolean = false,
     val error: String? = null,
-    // 树形视图: 已展开的目录路径集合 + 已加载子项缓存 (path -> 子项列表), 两者都以
-    // area-relative 路径为 key, 折叠不清缓存, 只有 refresh() 会一并清空 (见 refresh())
+    // Tree view: the expanded-directory set + a loaded-children cache (path -> children list), both keyed
+     // on area-relative paths; collapsing keeps the cache, only refresh() clears it (see refresh())
     val expandedPaths: Set<String> = emptySet(),
     val childrenCache: Map<String, List<WorkspaceFileEntry>> = emptyMap(),
     val exporting: Boolean = false,
@@ -532,15 +532,15 @@ data class WorkspaceFolderExportProgress(
     val total: Int,
 )
 
-/** 树形视图里的一行: 条目本身 + 相对于当前根列表的缩进深度 (根条目为 0) */
+/** One tree-view row: the entry + its indent depth relative to the current root list (root = 0) */
 data class WorkspaceTreeRow(
     val entry: WorkspaceFileEntry,
     val depth: Int,
 )
 
 /**
- * 纯函数: 把「根条目列表 + 展开集合 + 子项缓存」压平为树形视图要渲染的行序列。
- * 未展开或尚未加载出子项的目录不会展开更深一层。
+ * Pure function: flatten (root entries + expanded set + children cache) into the rows the tree view renders.
+ * Directories not expanded or whose children are not yet loaded never gain a deeper level.
  */
 internal fun flattenWorkspaceTree(
     entries: List<WorkspaceFileEntry>,
@@ -557,7 +557,7 @@ internal fun flattenWorkspaceTree(
     }
 }
 
-/** 文件夹导出计划里的一项: 相对于导出根目录的来源信息, 用于驱动 SAF DocumentFile 创建 */
+/** One folder-export plan entry: source info relative to the export root, driving SAF DocumentFile creation */
 internal data class WorkspaceExportPlanEntry(
     val sourcePath: String,
     val parentPath: String,
@@ -566,8 +566,8 @@ internal data class WorkspaceExportPlanEntry(
 )
 
 /**
- * 纯函数: 根据一份「目录路径 -> 直接子项」的递归清单快照, 枚举出文件夹导出所需的相对路径计划,
- * 父目录总是排在其子项之前, 便于按序在 SAF 目标树里逐一创建目录/文件。
+ * Pure function: from a (directory path -> direct children) recursive snapshot, enumerate the relative-path plan a folder export needs,
+ * with parents always before their children, so directories/files can be created in order inside the SAF target tree.
  */
 internal fun planWorkspaceFolderExport(
     rootPath: String,
