@@ -53,6 +53,24 @@ jobs:
           git clone --depth 1 https://github.com/material-foundation/material-color-utilities.git material3/material-color-utilities
           git clone --depth 1 --branch b10584 https://github.com/ggml-org/llama.cpp.git llama-cpp/native/llama.cpp
 
+      # hugeicons-compose is fetched from JitPack in the app's catalog
+      # (com.github.rikkahub:hugeicons-compose:1.4), but the app imports the
+      # package under a local rename (com.divinemaginmc.hugeicons) that the
+      # published artifact does not carry. Build the library from source at
+      # tag 1.4 with the same rename and publish it to mavenLocal under the
+      # catalog's coordinates, so CI matches the local (VPS) build exactly.
+      - name: Build renamed hugeicons-compose library -> mavenLocal
+        run: |
+          git clone --depth 1 --branch 1.4 https://github.com/rikkahub/hugeicons-compose.git /tmp/hugeicons
+          sed -i 's/me\.rerere\.hugeicons/com.divinemaginmc.hugeicons/g' \
+            $(grep -rl 'me\.rerere\.hugeicons' /tmp/hugeicons/library/src)
+          sed -i \
+            -e 's/groupId = "com.divinemaginmc.hugeicons"/groupId = "com.github.rikkahub"/' \
+            -e 's/artifactId = "hugeicons"/artifactId = "hugeicons-compose"/' \
+            -e 's/version = "1.0"/version = "1.4"/' \
+            /tmp/hugeicons/library/build.gradle.kts
+          cd /tmp/hugeicons && ./gradlew :library:publishToMavenLocal --no-daemon -q
+
       - name: Build Debug APK
         shell: bash
         run: ./gradlew assembleDebug 2>&1 | tee build-debug.log
