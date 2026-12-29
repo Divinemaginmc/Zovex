@@ -60,11 +60,15 @@ private const val SUMMARY_MAX = 120
  * are used only when no Tool part covers the same call (older transcripts).
  */
 fun miniAppActionLog(messages: List<UIMessage>): List<MiniAppAction> {
-    val seenToolCallIds = mutableSetOf<String>()
+    val loggedToolIds = mutableSetOf<String>()
+    // Legacy ToolCall fragments (deprecated streaming path) may share a toolCallId with the
+    // executed Tool part that supersedes them; remember where their placeholder landed so the
+    // Tool can upgrade that entry in place instead of duplicating the action.
+    val fragmentIndexes = mutableMapOf<String, Int>()
     val actions = mutableListOf<MiniAppAction>()
 
     fun summarize(raw: String): String {
-        val firstLine = raw.lineSequence().firstOrNull { it.isNotBlank() } ?: ""
+        val firstLine = raw.lineSequence().firstOrNull { it.isNotBlank() }?.trim() ?: ""
         return if (firstLine.length > SUMMARY_MAX) {
             firstLine.take(SUMMARY_MAX) + "…"
         } else {
@@ -76,8 +80,7 @@ fun miniAppActionLog(messages: List<UIMessage>): List<MiniAppAction> {
         message.parts.forEach { part ->
             when (part) {
                 is UIMessagePart.Tool -> {
-                    seenToolCallIds.add(part.toolCallId)
-                    actions += MiniAppAction(
+                    val action = MiniAppAction(
                         toolName = part.toolName,
                         summary = summarize(part.input),
                         status = when {
@@ -87,11 +90,19 @@ fun miniAppActionLog(messages: List<UIMessage>): List<MiniAppAction> {
                             else -> "done"
                         },
                     )
+                    // Tool is the authoritative record: upgrade a streamed legacy ToolCall
+                    // fragment in place (keeps its transcript position, replaces the pending
+                    // status), or log it once — never twice.
+                    val fragmentIndex = fragmentIndexes.remove(part.toolCallId)
+                    if (fragmentIndex != null) {
+                        actions[fragmentIndex] = action
+                    } else if (loggedToolIds.add(part.toolCallId)) {
+                        actions += action
+                    }
                 }
 
                 is UIMessagePart.ToolCall -> {
-                    if (part.toolCallId !in seenToolCallIds) {
-                        seenToolCallIds.add(part.toolCallId)
+                    if (part.toolCallId !in loggedToolIds && part.toolCallId !in fragmentIndexes) {
                         actions += MiniAppAction(
                             toolName = part.toolName,
                             summary = summarize(part.arguments),
@@ -101,6 +112,7 @@ fun miniAppActionLog(messages: List<UIMessage>): List<MiniAppAction> {
                                 "pending"
                             },
                         )
+                        fragmentIndexes[part.toolCallId] = actions.lastIndex
                     }
                 }
 
