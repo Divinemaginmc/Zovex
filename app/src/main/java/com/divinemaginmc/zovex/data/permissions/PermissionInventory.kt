@@ -10,6 +10,7 @@ import android.content.pm.PackageManager
 import android.content.pm.PermissionInfo
 import android.net.Uri
 import android.os.Build
+import android.os.Environment
 import android.os.PowerManager
 import android.provider.Settings
 import androidx.core.content.ContextCompat
@@ -146,6 +147,30 @@ object PermissionInventory {
                     ),
                 )
             }
+            Manifest.permission.MANAGE_EXTERNAL_STORAGE -> {
+                // All-files access is its own special-access toggle, not a runtime prompt —
+                // without this branch the signature|appop protection level dumped it into the
+                // auto-granted bucket claiming nothing was needed.
+                val granted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    Environment.isExternalStorageManager()
+                } else {
+                    true
+                }
+                return Row(
+                    id = perm,
+                    label = context.getString(R.string.perm_label_all_files),
+                    description = context.getString(R.string.perm_desc_all_files),
+                    status = if (granted) Status.GRANTED else Status.DENIED,
+                    group = Group.SpecialAccess,
+                    grant = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        GrantAction.SystemSettings(
+                            Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, pkgUri)
+                        )
+                    } else {
+                        GrantAction.None
+                    },
+                )
+            }
             Manifest.permission.POST_NOTIFICATIONS -> {
                 return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     val granted = ContextCompat.checkSelfPermission(context, perm) ==
@@ -174,19 +199,41 @@ object PermissionInventory {
         }
 
         if (info == null) {
-            // Unknown to this device — typically a custom perm declared by an app that isn't
-            // installed (e.g. com.termux.permission.RUN_COMMAND when Termux isn't installed).
-            // Best we can do is check checkSelfPermission and offer no grant flow.
+            // Unknown to this device's platform. Two very different cases:
+            //
+            // 1. A platform permission this Android version doesn't define (ACCESS_LOCAL_NETWORK
+            //    before 37, POST_PROMOTED_NOTIFICATIONS before 36). Nothing on this device gates
+            //    on it, and the app's runtime checks short-circuit to granted on exactly these
+            //    versions — the honest row is "not used on this Android version", auto-granted.
+            //
+            // 2. A custom permission declared by another app (com.termux.permission.RUN_COMMAND,
+            //    florisboard's AGENT_KEYBOARD_API, Shizuku's API_V23). No tap can ever grant
+            //    these: signature perms are decided by the co-signing app at install, integration
+            //    perms by the owner app's own gatekeeping. They belong with the service bindings
+            //    under Services & integrations, showing the real granted/denied state and NO
+            //    grant flow — the old code claimed to "offer no grant flow" while handing the UI
+            //    a RequestPermission action that could only ever be denied.
             val granted = ContextCompat.checkSelfPermission(context, perm) ==
                 PackageManager.PERMISSION_GRANTED
-            return Row(
-                id = perm,
-                label = humanize(perm),
-                description = context.getString(R.string.perm_desc_custom),
-                status = if (granted) Status.GRANTED else Status.DENIED,
-                group = Group.Runtime,
-                grant = GrantAction.Runtime(perm),
-            )
+            return if (perm.startsWith("android.permission.")) {
+                Row(
+                    id = perm,
+                    label = humanize(perm),
+                    description = context.getString(R.string.perm_desc_platform_absent),
+                    status = Status.AUTO_GRANTED,
+                    group = Group.AutoGranted,
+                    grant = GrantAction.None,
+                )
+            } else {
+                Row(
+                    id = perm,
+                    label = labelFor(context, perm) ?: humanize(perm),
+                    description = context.getString(R.string.perm_desc_custom),
+                    status = if (granted) Status.GRANTED else Status.DENIED,
+                    group = Group.ServicesAndIntegrations,
+                    grant = GrantAction.None,
+                )
+            }
         }
 
         val protectionBase = info.protection

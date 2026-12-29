@@ -2656,7 +2656,10 @@ HARDLINE protections still apply: rm -rf /, mkfs, shutdown / reboot, dd to block
   <string name="perm_desc_battery">Keeps the Telegram bot foreground service responsive when the screen is off.</string>
   <string name="perm_label_post_notifications">Post notifications</string>
   <string name="perm_desc_post_notifications">Required so the bot foreground service and TTS / progress notifications can show.</string>
-  <string name="perm_desc_custom">Custom permission. Owner app may not be installed yet.</string>
+<string name="perm_desc_custom">Declared by another app (Termux, Shizuku, agent keyboard). Granted when that app is installed and trusts this one — no tap can grant it.</string>
+  <string name="perm_desc_platform_absent">Not used on this Android version.</string>
+  <string name="perm_label_all_files">All-files access</string>
+  <string name="perm_desc_all_files">Lets list_files, read_file and friends see every pre-existing file on shared storage. Granted via the system all-files toggle.</string>
   <string name="perm_desc_auto">Auto-granted at install (no user action needed).</string>
   <string name="perm_label_accessibility">Screen automation (Accessibility)</string>
   <string name="perm_desc_accessibility">Required for tap, swipe, click_node, screenshot, read_window_tree, set_text and other UI-driving tools.</string>

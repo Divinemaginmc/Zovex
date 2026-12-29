@@ -2584,7 +2584,10 @@ HARDLINE 保护仍然生效：rm -rf /、mkfs、shutdown / reboot、向块设备
   <string name="perm_desc_battery">保持 Telegram 机器人前台服务在息屏时仍可响应。</string>
   <string name="perm_label_post_notifications">发送通知</string>
   <string name="perm_desc_post_notifications">机器人前台服务和 TTS / 进度通知需要此权限才能显示。</string>
-  <string name="perm_desc_custom">自定义权限，所属应用可能尚未安装。</string>
+<string name="perm_desc_custom">由其他应用声明（Termux、Shizuku、agent keyboard）。对端应用安装并信任本应用时授予——无法点击授权。</string>
+  <string name="perm_desc_platform_absent">此 Android 版本不使用。</string>
+  <string name="perm_label_all_files">所有文件访问权限</string>
+  <string name="perm_desc_all_files">让 list_files、read_file 等工具能访问共享存储中的既有文件。通过系统“所有文件”开关授予。</string>
   <string name="perm_desc_auto">安装时自动授予（无需用户操作）。</string>
   <string name="perm_label_accessibility">屏幕自动化（无障碍服务）</string>
   <string name="perm_desc_accessibility">点击、滑动、click_node、截屏、read_window_tree、set_text 等 UI 操作工具所需。</string>
