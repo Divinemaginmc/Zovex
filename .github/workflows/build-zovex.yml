@@ -64,8 +64,11 @@ jobs:
         run: |
           set -o pipefail
           git clone --depth 1 --branch 1.4 https://github.com/rikkahub/hugeicons-compose.git /tmp/hugeicons
+          # Rename in the generator templates too (library/gen/src): the build's
+          # codegen step regenerates the icon sources and would otherwise
+          # overwrite the renamed files with the original me.rerere package.
           sed -i 's/me\.rerere\.hugeicons/com.divinemaginmc.hugeicons/g' \
-            $(grep -rl 'me\.rerere\.hugeicons' /tmp/hugeicons/library/src) \
+            $(grep -rl 'me\.rerere\.hugeicons' /tmp/hugeicons/library/src /tmp/hugeicons/library/gen/src) \
             /tmp/hugeicons/library/build.gradle.kts
           # The tag-1.4 publishing block already carries artifactId
           # hugeicons-compose / version 1.4; only the group needs to match the
