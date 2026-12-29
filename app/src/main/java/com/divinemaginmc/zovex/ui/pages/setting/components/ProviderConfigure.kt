@@ -212,17 +212,12 @@ fun ProviderSetting.convertTo(type: KClass<out ProviderSetting>): ProviderSettin
 
 internal fun ProviderSetting.defaultBaseUrlForReset(): String {
     val defaultProvider = DEFAULT_PROVIDERS.find { it.id == id }
-    if (defaultProvider != null) {
-        when (this) {
-            is ProviderSetting.OpenAI -> if (defaultProvider is ProviderSetting.OpenAI) return defaultProvider.baseUrl
-            is ProviderSetting.Google -> if (defaultProvider is ProviderSetting.Google) return defaultProvider.baseUrl
-            is ProviderSetting.Claude -> if (defaultProvider is ProviderSetting.Claude) return defaultProvider.baseUrl
-            is ProviderSetting.AICore -> return "" // on-device, no base URL
-            is ProviderSetting.LiteRtLocal -> return "" // on-device, no base URL
-            is ProviderSetting.LlamaCppLocal -> return "" // on-device, no base URL
-            is ProviderSetting.Codex -> return "" // OAuth, no base URL
-            is ProviderSetting.Grok -> return "" // OAuth, no base URL
-            is ProviderSetting.GeminiOAuth -> return "" // OAuth, no base URL
+    if (defaultProvider != null && defaultProvider::class == this::class) {
+        return when (defaultProvider) {
+            is ProviderSetting.OpenAI -> defaultProvider.baseUrl
+            is ProviderSetting.Google -> defaultProvider.baseUrl
+            is ProviderSetting.Claude -> defaultProvider.baseUrl
+            else -> ""
         }
     }
     return when (this) {

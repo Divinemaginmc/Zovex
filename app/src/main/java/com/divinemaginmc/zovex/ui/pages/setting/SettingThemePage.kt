@@ -135,5 +135,5 @@ private fun AccentSwatch(appearance: ZovexAppearance) {
             .size(32.dp)
             .glassEffect(Glass.Regular.tint(accent.copy(alpha = 0.85f)), CircleShape),
         contentAlignment = Alignment.Center,
-    )
+    ) { }
 }

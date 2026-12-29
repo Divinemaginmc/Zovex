@@ -1,11 +1,9 @@
 package com.divinemaginmc.zovex.ui.theme
 
 import androidx.compose.material3.CardColors
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ListItemColors
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.TopAppBarColors
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.ui.graphics.Color
 
 /**
  * Static Material3 color schemes for the app's signature surfaces.
@@ -16,24 +14,51 @@ import androidx.compose.material3.TopAppBarDefaults
  * should read from [androidx.compose.material3.MaterialTheme.colorScheme]
  * instead; this object only backs the glass surfaces (list rows, top bars,
  * cards) that are styled consistently across both schemes.
+ *
+ * The Material3 `Defaults.*Colors()` factory functions are `@Composable` in
+ * the pinned material3 version, so the schemes are built directly through the
+ * public data-class constructors instead.
  */
 object CustomColors {
 
-    val listItemColors: ListItemColors = ListItemDefaults.colors(
+    val listItemColors: ListItemColors = ListItemColors(
         containerColor = ZovexDarkColorScheme.surfaceContainer,
         contentColor = ZovexDarkColorScheme.onSurface,
+        leadingContentColor = ZovexDarkColorScheme.onSurfaceVariant,
+        trailingContentColor = ZovexDarkColorScheme.onSurfaceVariant,
+        overlineContentColor = ZovexDarkColorScheme.onSurfaceVariant,
+        supportingContentColor = ZovexDarkColorScheme.onSurfaceVariant,
+        disabledContainerColor = ZovexDarkColorScheme.surfaceContainer,
+        disabledContentColor = ZovexDarkColorScheme.onSurfaceVariant,
+        disabledLeadingContentColor = ZovexDarkColorScheme.onSurfaceVariant,
+        disabledTrailingContentColor = ZovexDarkColorScheme.onSurfaceVariant,
+        disabledOverlineContentColor = ZovexDarkColorScheme.onSurfaceVariant,
+        disabledSupportingContentColor = ZovexDarkColorScheme.onSurfaceVariant,
+        selectedContainerColor = ZovexDarkColorScheme.primaryContainer,
+        selectedContentColor = ZovexDarkColorScheme.onPrimaryContainer,
+        selectedLeadingContentColor = ZovexDarkColorScheme.onPrimaryContainer,
+        selectedTrailingContentColor = ZovexDarkColorScheme.onPrimaryContainer,
+        selectedOverlineContentColor = ZovexDarkColorScheme.onPrimaryContainer,
+        selectedSupportingContentColor = ZovexDarkColorScheme.onPrimaryContainer,
+        draggedContainerColor = ZovexDarkColorScheme.surfaceContainerHigh,
+        draggedContentColor = ZovexDarkColorScheme.onSurfaceVariant,
+        draggedLeadingContentColor = ZovexDarkColorScheme.onSurfaceVariant,
+        draggedTrailingContentColor = ZovexDarkColorScheme.onSurfaceVariant,
+        draggedOverlineContentColor = ZovexDarkColorScheme.onSurfaceVariant,
+        draggedSupportingContentColor = ZovexDarkColorScheme.onSurfaceVariant,
     )
 
-    val topBarColors: TopAppBarColors = TopAppBarDefaults.topAppBarColors(
+    val topBarColors: TopAppBarColors = TopAppBarColors(
         containerColor = ZovexDarkColorScheme.surfaceContainerHigh,
-        titleContentColor = ZovexDarkColorScheme.onSurface,
+        scrolledContainerColor = ZovexDarkColorScheme.surfaceContainerHighest,
         navigationIconContentColor = ZovexDarkColorScheme.onSurface,
+        titleContentColor = ZovexDarkColorScheme.onSurface,
         actionIconContentColor = ZovexDarkColorScheme.onSurface,
+        subtitleContentColor = ZovexDarkColorScheme.onSurfaceVariant,
     )
 
-    val cardColorsOnSurfaceContainer: CardColors = CardDefaults.cardColors(
+    val cardColorsOnSurfaceContainer: CardColors = CardColors(
         containerColor = ZovexDarkColorScheme.surfaceContainer,
-        contentContainerColor = ZovexDarkColorScheme.surfaceContainer,
         contentColor = ZovexDarkColorScheme.onSurface,
         disabledContainerColor = ZovexDarkColorScheme.surfaceContainerHigh,
         disabledContentColor = ZovexDarkColorScheme.onSurfaceVariant,
