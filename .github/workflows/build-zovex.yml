@@ -58,25 +58,29 @@ jobs:
       # package under a local rename (com.divinemaginmc.hugeicons) that the
       # published artifact does not carry. Build the library from source at
       # tag 1.4 with the same rename and publish it to mavenLocal under the
-      # catalog's coordinates, so CI matches the local (VPS) build exactly.
+      # upstream coordinate me.rerere.hugeicons:hugeicons-compose:1.4 (unique
+      # to mavenLocal — JitPack serves com.github.rikkahub, so the restored
+      # Gradle dependency cache cannot satisfy it), so CI matches the local
+      # (VPS) build exactly.
       - name: Build renamed hugeicons-compose library -> mavenLocal
         shell: bash
         run: |
           set -o pipefail
           git clone --depth 1 --branch 1.4 https://github.com/rikkahub/hugeicons-compose.git /tmp/hugeicons
-          # Rename in the generator templates too (library/gen/src): the build's
-          # codegen step regenerates the icon sources and would otherwise
-          # overwrite the renamed files with the original me.rerere package.
+          # Rename the package in sources AND the generator templates
+          # (library/gen/src): the build's codegen step regenerates the icon
+          # sources and would otherwise overwrite the renamed files with the
+          # original me.rerere package.
           sed -i 's/me\.rerere\.hugeicons/com.divinemaginmc.hugeicons/g' \
-            $(grep -rl 'me\.rerere\.hugeicons' /tmp/hugeicons/library/src /tmp/hugeicons/library/gen/src) \
-            /tmp/hugeicons/library/build.gradle.kts
-          # The tag-1.4 publishing block already carries artifactId
-          # hugeicons-compose / version 1.4. Publish under com.divinemaginmc so
-          # the coordinate is unique to mavenLocal: the restored Gradle
-          # dependency cache holds the original JitPack artifact
-          # (com.github.rikkahub:hugeicons-compose:1.4, package me.rerere.hugeicons)
-          # and Gradle reuses cached artifacts without re-checking mavenLocal.
-          sed -i 's/groupId = "com.divinemaginmc.hugeicons"/groupId = "com.divinemaginmc"/' \
+            $(grep -rl 'me\.rerere\.hugeicons' /tmp/hugeicons/library/src /tmp/hugeicons/library/gen/src)
+          # Rename only the AGP namespace in build.gradle.kts, and align the
+          # publishing coordinates with the app's catalog entry
+          # (me.rerere.hugeicons:hugeicons-compose:1.4) — tag 1.4 still
+          # publishes as hugeicons:1.0.
+          sed -i \
+            -e 's/namespace = "me\.rerere\.hugeicons"/namespace = "com.divinemaginmc.hugeicons"/' \
+            -e 's/artifactId = "hugeicons"/artifactId = "hugeicons-compose"/' \
+            -e 's/version = "1.0"/version = "1.4"/' \
             /tmp/hugeicons/library/build.gradle.kts
           cd /tmp/hugeicons && chmod +x gradlew && ./gradlew :library:publishToMavenLocal --no-daemon 2>&1 | tee /home/runner/work/Zovex/Zovex/hugeicons-build.log
 
