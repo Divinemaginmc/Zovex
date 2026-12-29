@@ -8,8 +8,7 @@ import io.requery.android.database.sqlite.SQLiteDatabaseConfiguration
 internal object SQLiteConfiguration {
     const val DATABASE_NAME = "zovex"
 
-
     fun openHelperFactory(context: Context) = RequerySQLiteOpenHelperFactory(
-        listOf(RequerySQLiteOpenHelperFactory.ConfigurationOptions { configure(context, it) })
+        emptyList()
     )
 }

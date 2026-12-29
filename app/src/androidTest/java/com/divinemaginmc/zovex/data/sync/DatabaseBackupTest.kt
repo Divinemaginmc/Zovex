@@ -4,7 +4,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.requery.android.database.sqlite.SQLiteDatabase
 import io.requery.android.database.sqlite.SQLiteDatabaseConfiguration
-import com.divinemaginmc.zovex.data.db.SQLiteConfiguration
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -29,7 +28,7 @@ class DatabaseBackupTest {
     }
 
     private fun open(file: File): SQLiteDatabase = SQLiteDatabase.openDatabase(
-        SQLiteConfiguration.configure(context, SQLiteDatabaseConfiguration(file.path, SQLiteDatabase.CREATE_IF_NECESSARY)),
+        SQLiteDatabaseConfiguration(file.path, SQLiteDatabase.CREATE_IF_NECESSARY),
         null,
         null,
     )

@@ -467,7 +467,7 @@ private fun ChatPageContent(
                 val voiceState by vm.voiceSession.state.collectAsStateWithLifecycle()
                 ZovexChatBar(
                     onStartVoiceMode = onStartVoiceMode,
-                    onCameraClick = attachmentPickerActions::onTakePicture,
+                    onCameraClick = attachmentPickerActions.onTakePicture,
                     voiceState = voiceState,
                     onStopVoiceMode = vm.voiceSession::stop,
                     state = inputState,
