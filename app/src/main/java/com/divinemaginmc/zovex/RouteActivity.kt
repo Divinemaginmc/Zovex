@@ -144,7 +144,6 @@ import com.divinemaginmc.zovex.ui.pages.webview.WebViewPage
 import com.divinemaginmc.zovex.ui.theme.LocalDarkMode
 import com.divinemaginmc.zovex.ui.theme.ZovexTheme
 import com.divinemaginmc.zovex.utils.CrashHandler
-import com.divinemaginmc.zovex.utils.openUsageAccessSettings
 import com.divinemaginmc.zovex.utils.resolveInitialChatStack
 import okhttp3.OkHttpClient
 import org.koin.android.ext.android.inject
@@ -289,7 +288,6 @@ class RouteActivity : ComponentActivity() {
             eventBus.events.collect { event ->
                 when (event) {
                     is AppEvent.Speak -> tts.speak(event.text)
-                    is AppEvent.OpenUsageAccessSettings -> this@RouteActivity.openUsageAccessSettings()
                     is AppEvent.ChatGenerationUpdate -> Unit // 本 fork 使用自有的前台服务通知，不经事件总线消费
                     is AppEvent.ChatGenerationEnded -> Unit // 本 fork 使用自有的前台服务通知，不经事件总线消费
                 }
