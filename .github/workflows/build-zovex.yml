@@ -63,11 +63,12 @@ jobs:
         run: |
           git clone --depth 1 --branch 1.4 https://github.com/rikkahub/hugeicons-compose.git /tmp/hugeicons
           sed -i 's/me\.rerere\.hugeicons/com.divinemaginmc.hugeicons/g' \
-            $(grep -rl 'me\.rerere\.hugeicons' /tmp/hugeicons/library/src)
-          sed -i \
-            -e 's/groupId = "com.divinemaginmc.hugeicons"/groupId = "com.github.rikkahub"/' \
-            -e 's/artifactId = "hugeicons"/artifactId = "hugeicons-compose"/' \
-            -e 's/version = "1.0"/version = "1.4"/' \
+            $(grep -rl 'me\.rerere\.hugeicons' /tmp/hugeicons/library/src) \
+            /tmp/hugeicons/library/build.gradle.kts
+          # The tag-1.4 publishing block already carries artifactId
+          # hugeicons-compose / version 1.4; only the group needs to match the
+          # app's catalog coordinate (com.github.rikkahub).
+          sed -i 's/groupId = "com.divinemaginmc.hugeicons"/groupId = "com.github.rikkahub"/' \
             /tmp/hugeicons/library/build.gradle.kts
           cd /tmp/hugeicons && ./gradlew :library:publishToMavenLocal --no-daemon -q
 
