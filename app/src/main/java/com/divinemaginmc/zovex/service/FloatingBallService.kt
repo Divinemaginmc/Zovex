@@ -31,6 +31,7 @@ import android.view.animation.OvershootInterpolator
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
@@ -54,8 +55,7 @@ import com.divinemaginmc.zovex.ui.hooks.readStringPreference
 import com.divinemaginmc.zovex.ui.hooks.writeStringPreference
 import com.divinemaginmc.zovex.ui.pages.quickchat.QuickChatActivity
 import com.divinemaginmc.zovex.ui.theme.ColorMode
-import com.divinemaginmc.zovex.ui.theme.findPresetTheme
-import com.divinemaginmc.zovex.ui.theme.findThemeById
+import com.divinemaginmc.zovex.ui.theme.appearanceColorScheme
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import java.io.File
@@ -718,13 +718,11 @@ class FloatingBallService : Service(), KoinComponent {
             ColorMode.LIGHT -> false
             ColorMode.DARK -> true
         }
-        val scheme = if (settings.dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            if (dark) dynamicDarkColorScheme(this) else dynamicLightColorScheme(this)
-        } else {
-            (findThemeById(settings.themeId, settings.customThemes) ?: findPresetTheme(settings.themeId))
-                .getColorScheme(dark)
-        }
-        scheme
+        appearanceColorScheme(
+            id = settings.themeId,
+            dark = dark,
+            accentOverride = dynamicAccent(dark),
+        )
     }.getOrNull()
 
     /**
@@ -748,12 +746,20 @@ class FloatingBallService : Service(), KoinComponent {
             ColorMode.LIGHT -> false
             ColorMode.DARK -> true
         }
-        return if (settings.dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            if (dark) dynamicDarkColorScheme(this) else dynamicLightColorScheme(this)
-        } else {
-            (findThemeById(settings.themeId, settings.customThemes) ?: findPresetTheme(settings.themeId))
-                .getColorScheme(dark)
-        }
+        return appearanceColorScheme(
+            id = settings.themeId,
+            dark = dark,
+            accentOverride = dynamicAccent(dark),
+        )
+    }
+
+    /** The wallpaper's primary colour when Dynamic colour is on, as the appearance's accent. */
+    private fun dynamicAccent(dark: Boolean): Color? {
+        val settings = settingsStore.settingsFlow.value
+        if (!settings.dynamicColor || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
+        return runCatching {
+            if (dark) dynamicDarkColorScheme(this).primary else dynamicLightColorScheme(this).primary
+        }.getOrNull()
     }
 
     private fun colorMode(): ColorMode {

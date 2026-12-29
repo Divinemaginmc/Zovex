@@ -61,8 +61,7 @@ import com.divinemaginmc.zovex.data.sync.BackupItem
 import com.divinemaginmc.zovex.data.sync.s3.S3Config
 import com.divinemaginmc.zovex.subagent.SubAgentDefaults
 import com.divinemaginmc.zovex.subagent.SubAgentDispatchProfile
-import com.divinemaginmc.zovex.ui.theme.CustomTheme
-import com.divinemaginmc.zovex.ui.theme.PresetThemes
+import com.divinemaginmc.zovex.ui.theme.DefaultAppearanceId
 import com.divinemaginmc.zovex.utils.JsonInstant
 import com.divinemaginmc.zovex.utils.toMutableStateFlow
 import com.divinemaginmc.search.SearchCommonOptions
@@ -176,7 +175,6 @@ class SettingsStore(
         // UI设置
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         val THEME_ID = stringPreferencesKey("theme_id")
-        val CUSTOM_THEMES = stringPreferencesKey("custom_themes")
         val DISPLAY_SETTING = stringPreferencesKey("display_setting")
         val NETWORK_SETTING = stringPreferencesKey("network_setting")
         val DEVELOPER_MODE = booleanPreferencesKey("developer_mode")
@@ -302,7 +300,6 @@ class SettingsStore(
             dataStore.edit { preferences ->
                 preferences[DYNAMIC_COLOR] = settings.dynamicColor
                 preferences[THEME_ID] = settings.themeId
-                preferences[CUSTOM_THEMES] = JsonInstant.encodeToString(settings.customThemes)
                 preferences[DEVELOPER_MODE] = settings.developerMode
                 preferences[DISPLAY_SETTING] = JsonInstant.encodeToString(
                     settings.displaySetting.copy(
@@ -523,13 +520,9 @@ class SettingsStore(
                     )
                 }.getOrDefault(SubAgentDispatchProfile.NEVER),
                 dynamicColor = preferences[DYNAMIC_COLOR] != false,
-                themeId = preferences[THEME_ID] ?: PresetThemes[0].id,
-                customThemes = preferences[CUSTOM_THEMES]?.let { raw ->
-                    runCatching { JsonInstant.decodeFromString<List<CustomTheme>>(raw) }.getOrElse {
-                        Log.w(TAG, "Failed to decode customThemes, using default", it)
-                        emptyList()
-                    }
-                } ?: emptyList(),
+                // The preset/custom-theme system is gone: an appearance is an accent, and an id
+                // that no longer exists falls back to the default one inside findAppearance().
+                themeId = preferences[THEME_ID] ?: DefaultAppearanceId,
                 developerMode = preferences[DEVELOPER_MODE] == true,
                 // `enableLatexRendering` is forced on: rendering LaTeX is strictly better than
                 // showing the raw `$...$` source, so the switch was removed and the stored value
@@ -932,8 +925,7 @@ data class Settings(
     @Transient
     val init: Boolean = false,
     val dynamicColor: Boolean = true,
-    val themeId: String = PresetThemes[0].id,
-    val customThemes: List<CustomTheme> = emptyList(),
+    val themeId: String = DefaultAppearanceId,
     val developerMode: Boolean = false,
     val displaySetting: DisplaySetting = DisplaySetting(),
     val networkSetting: NetworkSetting = NetworkSetting(),

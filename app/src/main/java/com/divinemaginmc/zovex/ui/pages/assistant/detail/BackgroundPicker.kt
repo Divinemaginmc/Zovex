@@ -4,21 +4,21 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -29,15 +29,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.divinemaginmc.zovex.R
-import com.divinemaginmc.zovex.data.model.AssistantBackgroundMode
 import com.divinemaginmc.zovex.data.files.FilesManager
+import com.divinemaginmc.zovex.data.model.AssistantBackgroundMode
 import com.divinemaginmc.zovex.ui.components.ui.FormItem
 import com.divinemaginmc.zovex.ui.components.ui.Select
 import com.divinemaginmc.zovex.ui.theme.CustomColors
+import com.wexpa.liquidglass.Glass
+import com.wexpa.liquidglass.glassEffect
 import org.koin.compose.koinInject
 
 /** Which wallpaper slot the user is editing. */
@@ -56,6 +62,20 @@ internal fun showsBackgroundModeSelector(
     lightBackground: String?,
 ): Boolean = background != null || darkBackground != null || lightBackground != null
 
+/**
+ * The background picker, rebuilt as glass.
+ *
+ * Three things changed with the material:
+ *
+ *  - the slot selector is a row of glass pills rather than a segmented button row, so the control
+ *    that decides *which* wallpaper you are editing is itself the material it picks;
+ *  - the preview sits inside a glass frame, and the frame keeps its shape while the wallpaper
+ *    behind it is scaled and faded by the opacity slider — you are looking at the wallpaper the
+ *    way the chat sees it, through a panel;
+ *  - the pickers are still dialogs. A dialog is its own window, and Liquid Glass records the
+ *    window it is drawn in, so glass inside one would fall back to a flat surface; keeping the
+ *    platform dialog is the honest choice rather than faking a panel.
+ */
 @Composable
 fun BackgroundPicker(
     modifier: Modifier = Modifier,
@@ -92,56 +112,40 @@ fun BackgroundPicker(
 
     FormItem(
         modifier = modifier,
-        label = {
-            Text(stringResource(R.string.assistant_page_chat_background))
-        },
-        description = {
-            Text(stringResource(R.string.assistant_page_chat_background_desc))
-        }
+        label = { Text(stringResource(R.string.assistant_page_chat_background)) },
+        description = { Text(stringResource(R.string.assistant_page_chat_background_desc)) }
     ) {
-        // Segmented control: common / dark / light
-        SingleChoiceSegmentedButtonRow(
-            modifier = Modifier.fillMaxWidth()
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            SegmentedButton(
-                selected = selectedSlot == BackgroundSlot.COMMON,
-                onClick = { selectedSlot = BackgroundSlot.COMMON },
-                shape = SegmentedButtonDefaults.itemShape(index = 0, count = 3),
-            ) {
-                Text(stringResource(R.string.assistant_page_background_slot_common))
-            }
-            SegmentedButton(
-                selected = selectedSlot == BackgroundSlot.DARK,
-                onClick = { selectedSlot = BackgroundSlot.DARK },
-                shape = SegmentedButtonDefaults.itemShape(index = 1, count = 3),
-            ) {
-                Text(stringResource(R.string.assistant_page_background_slot_dark))
-            }
-            SegmentedButton(
-                selected = selectedSlot == BackgroundSlot.LIGHT,
-                onClick = { selectedSlot = BackgroundSlot.LIGHT },
-                shape = SegmentedButtonDefaults.itemShape(index = 2, count = 3),
-            ) {
-                Text(stringResource(R.string.assistant_page_background_slot_light))
+            BackgroundSlot.entries.forEach { slot ->
+                GlassSlotPill(
+                    label = stringResource(
+                        when (slot) {
+                            BackgroundSlot.COMMON -> R.string.assistant_page_background_slot_common
+                            BackgroundSlot.DARK -> R.string.assistant_page_background_slot_dark
+                            BackgroundSlot.LIGHT -> R.string.assistant_page_background_slot_light
+                        }
+                    ),
+                    selected = selectedSlot == slot,
+                    onClick = { selectedSlot = slot },
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
 
         Spacer(Modifier.height(4.dp))
 
-        Button(
-            onClick = {
-                showPickOption = true
+        GlassActionButton(
+            label = if (currentValue != null) {
+                stringResource(R.string.assistant_page_change_background)
+            } else {
+                stringResource(R.string.assistant_page_select_background)
             },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(
-                text = if (currentValue != null) {
-                    stringResource(R.string.assistant_page_change_background)
-                } else {
-                    stringResource(R.string.assistant_page_select_background)
-                }
-            )
-        }
+            onClick = { showPickOption = true },
+            modifier = Modifier.fillMaxWidth(),
+        )
 
         if (currentValue != null) {
             Row(
@@ -155,22 +159,35 @@ fun BackgroundPicker(
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.weight(1f)
                 )
-                TextButton(
-                    onClick = {
-                        onUpdate(selectedSlot, null)
-                    }
-                ) {
+                TextButton(onClick = { onUpdate(selectedSlot, null) }) {
                     Text(stringResource(R.string.assistant_page_remove))
                 }
             }
 
-            AsyncImage(
-                model = currentValue,
-                contentDescription = null,
+            // The wallpaper seen through a pane: the frame is glass, the image inside is what the
+            // chat page will actually refract once this is set.
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .alpha(previewOpacity)
-            )
+                    .heightIn(min = 120.dp, max = 220.dp)
+                    .glassEffect(
+                        Glass.Regular.interactive(),
+                        RoundedCornerShape(24.dp),
+                    )
+                    .padding(6.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                AsyncImage(
+                    model = currentValue,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(180.dp)
+                        .clip(RoundedCornerShape(18.dp))
+                        .alpha(previewOpacity),
+                )
+            }
         } else if (selectedSlot != BackgroundSlot.COMMON && background != null) {
             Text(
                 text = stringResource(R.string.assistant_page_background_fallback_hint),
@@ -182,42 +199,36 @@ fun BackgroundPicker(
 
     if (showPickOption) {
         AlertDialog(
-            onDismissRequest = {
-                showPickOption = false
-            },
-            title = {
-                Text(stringResource(R.string.assistant_page_select_background))
-            },
+            onDismissRequest = { showPickOption = false },
+            title = { Text(stringResource(R.string.assistant_page_select_background)) },
             text = {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Button(
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(
                         onClick = {
                             showPickOption = false
                             imagePickerLauncher.launch("image/*")
                         },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(stringResource(R.string.assistant_page_select_from_gallery))
                     }
-                    Button(
+                    TextButton(
                         onClick = {
                             showPickOption = false
                             urlInput = ""
                             showUrlInput = true
                         },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(stringResource(R.string.assistant_page_enter_image_url))
                     }
                     if (currentValue != null) {
-                        Button(
+                        TextButton(
                             onClick = {
                                 showPickOption = false
                                 onUpdate(selectedSlot, null)
                             },
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(stringResource(R.string.assistant_page_remove_background))
                         }
@@ -225,11 +236,7 @@ fun BackgroundPicker(
                 }
             },
             confirmButton = {
-                TextButton(
-                    onClick = {
-                        showPickOption = false
-                    }
-                ) {
+                TextButton(onClick = { showPickOption = false }) {
                     Text(stringResource(R.string.assistant_page_cancel))
                 }
             }
@@ -238,12 +245,8 @@ fun BackgroundPicker(
 
     if (showUrlInput) {
         AlertDialog(
-            onDismissRequest = {
-                showUrlInput = false
-            },
-            title = {
-                Text(stringResource(R.string.assistant_page_enter_image_url))
-            },
+            onDismissRequest = { showUrlInput = false },
+            title = { Text(stringResource(R.string.assistant_page_enter_image_url)) },
             text = {
                 OutlinedTextField(
                     value = urlInput,
@@ -267,14 +270,69 @@ fun BackgroundPicker(
                 }
             },
             dismissButton = {
-                TextButton(
-                    onClick = {
-                        showUrlInput = false
-                    }
-                ) {
+                TextButton(onClick = { showUrlInput = false }) {
                     Text(stringResource(R.string.assistant_page_cancel))
                 }
             }
+        )
+    }
+}
+
+/** A slot chip drawn as glass; the chosen slot takes the accent tint. */
+@Composable
+private fun GlassSlotPill(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val tint = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent
+    Box(
+        modifier = modifier
+            .glassEffect(
+                Glass.Regular
+                    .tint(if (selected) tint.copy(alpha = 0.35f) else null)
+                    .interactive(),
+                RoundedCornerShape(percent = 50),
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/** A full-width action drawn as glass, with the accent for its label. */
+@Composable
+private fun GlassActionButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .glassEffect(
+                Glass.Regular
+                    .tint(MaterialTheme.colorScheme.primary.copy(alpha = 0.18f))
+                    .interactive(),
+                RoundedCornerShape(percent = 50),
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 18.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
         )
     }
 }
@@ -291,9 +349,7 @@ fun BackgroundModeSelector(
 ) {
     FormItem(
         modifier = modifier,
-        label = {
-            Text(stringResource(R.string.assistant_page_background_mode))
-        },
+        label = { Text(stringResource(R.string.assistant_page_background_mode)) },
         description = {
             Text(
                 stringResource(
@@ -305,7 +361,6 @@ fun BackgroundModeSelector(
             )
         },
         tail = {
-            // Same dropdown as Theme → Color mode, blended into the surrounding card.
             Select(
                 options = AssistantBackgroundMode.entries,
                 selectedOption = mode,

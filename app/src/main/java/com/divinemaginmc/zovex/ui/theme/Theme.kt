@@ -2,7 +2,11 @@ package com.divinemaginmc.zovex.ui.theme
 
 import android.app.Activity
 import androidx.compose.foundation.LocalOverscrollFactory
+import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
@@ -52,10 +56,20 @@ fun ZovexTheme(
     }
     val amoledDarkMode by rememberAmoledDarkMode()
 
-    // Always use Zovex colors unless user explicitly created & selected a custom theme
-    val customTheme = findThemeById(settings.themeId, settings.customThemes)
-    val colorScheme = customTheme?.getColorScheme(dark = darkTheme)
-        ?: if (darkTheme) ZovexDarkColorScheme else ZovexLightColorScheme
+    // One appearance, one accent. When Dynamic colour is on, the wallpaper's primary is used as
+    // *the accent* and run through the same derivation — the Material You greys would otherwise
+    // replace the obsidian/frost surfaces the glass is lit against.
+    val context = LocalContext.current
+    val dynamicAccent = if (settings.dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        runCatching {
+            if (darkTheme) dynamicDarkColorScheme(context).primary else dynamicLightColorScheme(context).primary
+        }.getOrNull()
+    } else {
+        null
+    }
+    val colorScheme = remember(darkTheme, settings.themeId, dynamicAccent) {
+        appearanceColorScheme(id = settings.themeId, dark = darkTheme, accentOverride = dynamicAccent)
+    }
 
     val colorSchemeConverted = remember(darkTheme, amoledDarkMode, colorScheme) {
         if (darkTheme && amoledDarkMode) {
