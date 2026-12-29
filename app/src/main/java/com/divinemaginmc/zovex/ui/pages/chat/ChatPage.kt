@@ -98,7 +98,7 @@ import com.divinemaginmc.zovex.data.repository.WorkspaceRepository
 import com.divinemaginmc.zovex.service.ChatError
 import com.divinemaginmc.zovex.ui.components.ai.ChatAttachmentPickerActions
 import com.divinemaginmc.zovex.Screen
-import com.divinemaginmc.zovex.ui.components.ai.ChatInput
+import com.divinemaginmc.zovex.ui.components.ai.ZovexChatBar
 import com.divinemaginmc.zovex.ui.components.ai.FilesPicker
 import com.divinemaginmc.zovex.ui.components.ai.SearchMode
 import com.divinemaginmc.zovex.ui.components.ai.completion.WorkspaceCompletionProvider
@@ -271,8 +271,7 @@ fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null) {
                         current = conversation,
                         vm = vm,
                         settings = setting,
-                        hazeState = hazeState,
-                    )
+                        )
                 }
             ) {
                 ChatPageContent(
@@ -286,7 +285,6 @@ fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null) {
                     navController = navController,
                     vm = vm,
                     chatListState = chatListState,
-                    hazeState = hazeState,
                     enableWebSearch = enableWebSearch,
                     currentChatModel = currentChatModel,
                     bigScreen = true,
@@ -306,8 +304,7 @@ fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null) {
                         current = conversation,
                         vm = vm,
                         settings = setting,
-                        hazeState = hazeState,
-                    )
+                        )
                 }
             ) {
                 ChatPageContent(
@@ -321,7 +318,6 @@ fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null) {
                     navController = navController,
                     vm = vm,
                     chatListState = chatListState,
-                    hazeState = hazeState,
                     enableWebSearch = enableWebSearch,
                     currentChatModel = currentChatModel,
                     bigScreen = false,
@@ -480,8 +476,9 @@ private fun ChatPageContent(
             bottomBar = {
                 val messageQueue by vm.messageQueue.collectAsStateWithLifecycle()
                 val voiceState by vm.voiceSession.state.collectAsStateWithLifecycle()
-                ChatInput(
+                ZovexChatBar(
                     onStartVoiceMode = onStartVoiceMode,
+                    onCameraClick = attachmentPickerActions::onTakePicture,
                     voiceState = voiceState,
                     onStopVoiceMode = vm.voiceSession::stop,
                     state = inputState,
@@ -492,7 +489,6 @@ private fun ChatPageContent(
                     onResumeMessageQueue = vm::resumeMessageQueue,
                     loading = loadingJob != null,
                     settings = setting,
-                    hazeState = hazeState,
                     completionProviders = completionProviders,
                     onCancelClick = {
                         vm.stopGeneration()
@@ -500,7 +496,7 @@ private fun ChatPageContent(
                     onSendClick = {
                         // Settings.dummy() is still standing in for the real settings: nothing
                         // resolves yet, so do nothing (the draft stays) rather than misreport.
-                        if (setting.init) return@ChatInput
+                        if (setting.init) return@ZovexChatBar
                         if (currentChatModel == null) {
                             toaster.show(
                                 context.getString(R.string.chat_select_model_first),
@@ -510,7 +506,7 @@ private fun ChatPageContent(
                             // first-run checklist so they can see everything that still needs
                             // setting up — and land on the "add a model" step.
                             navController.navigate(Screen.GettingStarted)
-                            return@ChatInput
+                            return@ZovexChatBar
                         }
                         if (inputState.isEditing()) {
                             vm.handleMessageEdit(
@@ -610,7 +606,6 @@ private fun ChatPageContent(
                     processingStatus = processingStatus,
                     previewMode = previewMode,
                     settings = setting,
-                    hazeState = hazeState,
                     errors = errors,
                     onDismissError = onDismissError,
                     onClearAllErrors = onClearAllErrors,
@@ -774,8 +769,7 @@ private fun ChatPageContent(
                         turnFooters = turnFooters,
                         bigScreen = bigScreen,
                         drawerState = drawerState,
-                        hazeState = hazeState,
-                        previewMode = previewMode,
+                            previewMode = previewMode,
                         onNewChat = {
                             navigateToChatPage(navController)
                         },
@@ -909,7 +903,6 @@ private fun TopBar(
                     onClick = {
                         scope.launch { drawerState.open() }
                     },
-                    hazeState = hazeState,
                 ) {
                     Icon(HugeIcons.Menu03, stringResource(R.string.menu))
                 }

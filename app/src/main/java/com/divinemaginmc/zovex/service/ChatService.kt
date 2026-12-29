@@ -1892,7 +1892,7 @@ class ChatService(
                 onBeforeModelRequest = {
                     awaitForegroundWorkReady()
                 },
-                // 插话：生成期间由 ChatInput 直接投递到 ConversationSteers。
+                // 插话：生成期间由 ZovexChatBar 直接投递到 ConversationSteers。
                 // hasPendingSteer 在每收到一个 chunk 时检查，用于提前结束当前 step；
                 // drainSteerMessages 只在真正要发起下一次模型请求前调用（见 GenerationLoop），
                 // 避免在工具恢复路径上把待执行的工具挤掉。

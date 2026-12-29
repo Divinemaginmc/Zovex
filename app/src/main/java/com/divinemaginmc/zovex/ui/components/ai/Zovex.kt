@@ -1,6 +1,17 @@
 package com.divinemaginmc.zovex.ui.components.ai
 
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.layout.width
+import com.divinemaginmc.hugeicons.stroke.Camera01
+import com.divinemaginmc.hugeicons.stroke.Voice
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -76,13 +87,11 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import androidx.compose.ui.window.DialogProperties
 import com.dokar.sonner.ToastType
-import dev.chrisbanes.haze.HazeInput
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.glass.hazeGlass
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.collectLatest
 import com.divinemaginmc.ai.core.ReasoningLevel
@@ -116,12 +125,9 @@ import com.divinemaginmc.zovex.ui.components.ui.AutoAIIconFill
 import com.divinemaginmc.zovex.ui.components.ui.CleanInputPaddingMaxDp
 import com.divinemaginmc.zovex.ui.components.ui.CleanInputPaddingMinDp
 import com.divinemaginmc.zovex.ui.components.ui.KeepScreenOn
-import com.divinemaginmc.zovex.ui.components.ui.cleanPanelFill
-import com.divinemaginmc.zovex.ui.components.ui.cleanPanelOutline
 import com.divinemaginmc.zovex.ui.components.ui.permission.PermissionManager
 import com.divinemaginmc.zovex.ui.components.ui.permission.PermissionRecordAudio
 import com.divinemaginmc.zovex.ui.components.ui.permission.rememberPermissionState
-import com.divinemaginmc.zovex.ui.components.ui.zovexGlassStyle
 import com.divinemaginmc.zovex.ui.context.LocalASRState
 import com.divinemaginmc.zovex.ui.context.LocalSettings
 import com.divinemaginmc.zovex.ui.context.LocalToaster
@@ -130,16 +136,115 @@ import com.divinemaginmc.zovex.utils.SoundEffectPlayer
 import org.koin.compose.koinInject
 import com.divinemaginmc.zovex.ui.pages.chat.VoicePhase
 import com.divinemaginmc.zovex.ui.pages.chat.VoiceSessionState
-import com.divinemaginmc.zovex.ui.theme.LocalDarkMode
 import kotlin.math.roundToInt
 import kotlin.uuid.Uuid
 
+// ── Zovex obsidian + electric palette ───────────────────────────────────────────────────────────
+// The composer is the one surface the user stares at all day, so it keeps fixed brand colours
+// instead of following the theme: obsidian card, electric-cyan edge that brightens when the bar is
+// open, violet in the gradient's middle stop.
+private val ZovexObsidian = Color(0xFF14161D)
+private val ZovexObsidianDeep = Color(0xFF090A0F)
+private val ZovexElectricCyan = Color(0xFF00E5FF)
+private val ZovexViolet = Color(0xFF9D4EDD)
+private val ZovexRim = Color(0xFF2A2E3D)
+private val ZovexInk = Color(0xFFE2E8F0)
+private val ZovexMuted = Color(0xFF94A3B8)
+private val ZovexButtonFill = Color(0xFF1E222D)
+
+/** The bar's gradient rim: bright cyan when active, dimmer when it is just resting. */
+private fun zovexRim(expanded: Boolean): Brush = Brush.linearGradient(
+    colors = listOf(
+        ZovexElectricCyan.copy(alpha = if (expanded) 0.55f else 0.25f),
+        ZovexViolet.copy(alpha = 0.25f),
+        ZovexRim.copy(alpha = 0.4f),
+    )
+)
+
+/**
+ * The detached circular "live voice" button that sits to the right of the pill while the bar is
+ * idle, and fades away once it opens into the two-row card — exactly the Gemini behaviour: the
+ * standalone orb belongs to the resting state.
+ */
 @Composable
-fun ChatInput(
+private fun ZovexLiveVoiceButton(onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = ZovexObsidian,
+        border = BorderStroke(1.dp, ZovexElectricCyan.copy(alpha = 0.35f)),
+        modifier = Modifier.size(50.dp),
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(
+                imageVector = HugeIcons.Voice,
+                contentDescription = stringResource(R.string.chat_page_voice_title),
+                tint = ZovexElectricCyan,
+            )
+        }
+    }
+}
+
+/**
+ * Smart send: a muted slate circle while there is nothing to send, electric cyan (with a dark
+ * glyph) the moment the draft has a character, and a stop control while a response is streaming
+ * and the input is empty.
+ */
+@Composable
+private fun ZovexSendButton(
+    loading: Boolean,
+    empty: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+) {
+    val showStop = loading && empty
+    val lit = !showStop && !empty
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .size(38.dp)
+            .testTag("chat_send_button")
+            .clip(CircleShape)
+            .combinedClickable(
+                enabled = enabled && (showStop || !empty),
+                onClick = onClick,
+                // Long-press still sends without waiting for the answer to stream back.
+                onLongClick = onLongClick,
+            ),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    color = when {
+                        showStop -> MaterialTheme.colorScheme.errorContainer
+                        lit -> ZovexElectricCyan
+                        else -> ZovexButtonFill
+                    },
+                    shape = CircleShape,
+                )
+        )
+        Icon(
+            imageVector = if (showStop) HugeIcons.Cancel01 else HugeIcons.ArrowUp02,
+            contentDescription = stringResource(
+                if (showStop) R.string.stop else R.string.send
+            ),
+            tint = when {
+                showStop -> MaterialTheme.colorScheme.onErrorContainer
+                lit -> ZovexObsidianDeep
+                else -> Color(0xFF64748B)
+            },
+            modifier = Modifier.size(18.dp),
+        )
+    }
+}
+
+@Composable
+fun ZovexChatBar(
     state: ChatInputState,
     loading: Boolean,
     settings: Settings,
-    hazeState: HazeState,
     onUpdateAssistant: (Assistant) -> Unit,
     enableSearch: Boolean,
     conversationChatModelId: Uuid? = null,
@@ -162,6 +267,7 @@ fun ChatInput(
     onFinishEditQueuedMessage: (Uuid, List<UIMessagePart>?) -> Unit = { _, _ -> },
     onResumeMessageQueue: () -> Unit = {},
     onStartVoiceMode: (() -> Unit)? = null,
+    onCameraClick: (() -> Unit)? = null,
     voiceState: VoiceSessionState = VoiceSessionState(),
     onStopVoiceMode: () -> Unit = {},
 ) {
@@ -254,29 +360,18 @@ fun ChatInput(
     // Clean layout (DisplaySetting.cleanLayout, off by default) keeps the open two-row box all the
     // time: full-width field on top, tools underneath, "+" moved to the right next to send.
     val cleanLayout = settings.displaySetting.cleanLayout
-    val useGlass = !cleanLayout || settings.displaySetting.cleanLayoutGlass
     val expanded = cleanLayout || naturallyExpanded
     // Animate the corner along with the layout change below, so the pill does not snap between
-    // its 28dp and 16dp radii while the bar is growing. Clean layout is always open and uses a
-    // smaller, flatter 14dp card.
+    // its 28dp pill radius and the 24dp radius of the open card.
     val containerCorner by animateDpAsState(
-        targetValue = when {
-            cleanLayout -> 14.dp
-            expanded -> 16.dp
-            else -> 28.dp
-        },
-        animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
+        targetValue = if (expanded) 24.dp else 28.dp,
+        animationSpec = spring(
+            stiffness = Spring.StiffnessMediumLow,
+            dampingRatio = Spring.DampingRatioNoBouncy,
+        ),
         label = "chatInputCorner",
     )
     val containerShape = RoundedCornerShape(containerCorner)
-    // Clean layout non-glass branch: a flat card with a hairline (Kelivo-style). Fill and rim come
-    // from the shared clean-panel helpers, so the header above is made of exactly the same pair.
-    // The opacity slider scales both materials: the flat fill directly, the glass tint through
-    // zovexGlassStyle's tintStrength (0 = clear, 1 = the recipe's own tint).
-    val darkTheme = LocalDarkMode.current
-    val cleanOpacity = if (cleanLayout) settings.displaySetting.cleanLayoutBottomOpacity else 1f
-    val cleanCardColor = cleanPanelFill(cleanOpacity)
-    val cleanCardOutline = cleanPanelOutline(darkTheme)
 
     Surface(
         color = Color.Transparent,
@@ -296,189 +391,201 @@ fun ChatInput(
                 onFinishEdit = onFinishEditQueuedMessage,
                 onResume = onResumeMessageQueue,
             )
-            // Fixed glass — the bar is the app's primary control surface, so it keeps the glass
-            // material regardless of the blur preference (same recipe as the drawer's cards).
-            // Fixed glass — the bar is the app's primary control surface, so it keeps the glass
-            // material regardless of the blur preference (same recipe as the drawer's cards).
-            // Clean layout keeps its 14dp flat card geometry, and can toggle between liquid
-            // glass and a flat solid card via DisplaySetting.cleanLayoutGlass.
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(containerShape)
-                    .then(
-                        if (useGlass) {
-                            Modifier.hazeGlass(
-                                input = HazeInput.Sources(hazeState),
-                                style = zovexGlassStyle(
-                                    containerShape,
-                                    blurRadius = 12.dp,
-                                    depth = 0.4f,
-                                    tintStrength = cleanOpacity,
-                                ),
+            // The bar is the app's primary control surface, so it does not go translucent: an
+            // obsidian card with an electric rim, bright when open and dimmed at rest, and the
+            // detached live-voice orb riding beside it while idle.
+            Row(
+                verticalAlignment = Alignment.Bottom,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Surface(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(containerShape)
+                        .animateContentSize(
+                            animationSpec = spring(stiffness = Spring.StiffnessMediumLow)
+                        ),
+                    shape = containerShape,
+                    tonalElevation = 0.dp,
+                    color = ZovexObsidian,
+                    border = BorderStroke(1.dp, zovexRim(expanded)),
+                ) {
+                    Column(
+                        // Extra inset so the round buttons stay clear of the capsule's edge; the
+                        // middle (text) column gives up that space instead.
+                        modifier = if (cleanLayout) {
+                            // Vertical inset is the user's call (DisplaySetting.cleanLayoutBottomPadding,
+                            // 0..24dp). It only grows the card; the field and the buttons keep their place.
+                            Modifier.padding(
+                                horizontal = 14.dp,
+                                vertical = settings.displaySetting.cleanLayoutBottomPadding
+                                    .coerceIn(CleanInputPaddingMinDp, CleanInputPaddingMaxDp).dp,
                             )
                         } else {
-                            Modifier
-                        }
-                    ),
-                shape = containerShape,
-                tonalElevation = 0.dp,
-                color = if (useGlass) Color.Transparent else cleanCardColor,
-                border = if (useGlass) null else BorderStroke(1.dp, cleanCardOutline),
-            ) {
-                Column(
-                    // Extra inset so the round buttons stay clear of the capsule's edge; the
-                    // middle (text) column gives up that space instead.
-                    modifier = if (cleanLayout) {
-                        // Vertical inset is the user's call (DisplaySetting.cleanLayoutBottomPadding,
-                        // 0..24dp). It only grows the card; the field and the buttons keep their place.
-                        Modifier.padding(
-                            horizontal = 14.dp,
-                            vertical = settings.displaySetting.cleanLayoutBottomPadding
-                                .coerceIn(CleanInputPaddingMinDp, CleanInputPaddingMaxDp).dp,
-                        )
-                    } else {
-                        Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
-                    },
-                    verticalArrangement = Arrangement.spacedBy(if (cleanLayout) 6.dp else 2.dp)
-                ) {
-                    if (voiceState.phase != VoicePhase.Off) {
-                        VoiceModeRow(
-                            state = voiceState,
-                            onStop = onStopVoiceMode,
-                            onRetry = { onStartVoiceMode?.invoke() },
-                        )
-                        androidx.compose.material3.HorizontalDivider(
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                        )
-                    }
-                    if (state.messageContent.isNotEmpty()) {
-                        MediaFileInputRow(state = state)
-                    }
-
-                    // One composition, two arrangements: as a pill the buttons flank the one-line
-                    // field, and once the bar opens (focus / attachments / multi-line draft) the
-                    // field takes the full width with the buttons on a row underneath it, the way
-                    // the input was laid out before it became a pill.
-                    //
-                    // The two arrangements go through ONE custom layout instead of an if/else on
-                    // purpose: an if/else moves the field to a different composition slot, and a
-                    // moved field is re-created, which drops the focus that had just arrived - the
-                    // bar flashed open and shut the moment it was tapped.
-                    val moreButton: @Composable () -> Unit = {
-                        // Attachments / tools / workspace panel (the bar's "drawer").
-                        ActionIconButton(onClick = onMoreClick) {
-                            Icon(
-                                imageVector = HugeIcons.Add01,
-                                contentDescription = stringResource(R.string.more_options)
+                            Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                        },
+                        verticalArrangement = Arrangement.spacedBy(if (cleanLayout) 6.dp else 2.dp)
+                    ) {
+                        if (voiceState.phase != VoicePhase.Off) {
+                            VoiceModeRow(
+                                state = voiceState,
+                                onStop = onStopVoiceMode,
+                                onRetry = { onStartVoiceMode?.invoke() },
+                            )
+                            androidx.compose.material3.HorizontalDivider(
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
                             )
                         }
-                    }
-                    val searchButton: @Composable () -> Unit = {
-                        SearchPickerButton(
-                            enableSearch = enableSearch,
-                            settings = settings,
-                            model = effectiveChatModel,
-                            onUpdateSearchMode = onUpdateSearchMode,
-                            onUpdateSearchService = onUpdateSearchService,
-                        )
-                    }
-                    ChatInputBar(
-                        expanded = expanded,
-                        modifier = Modifier.fillMaxWidth(),
-                        left = {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            ) {
-                                if (!cleanLayout) moreButton()
+                        if (state.messageContent.isNotEmpty()) {
+                            MediaFileInputRow(state = state)
+                        }
 
-                                // Model, with thinking depth on the same entry. The name is capped so a
-                                // long id cannot push the field off the pill; the sheet shows the full one.
-                                ModelReasoningChip(
-                                    settings = settings,
-                                    assistant = assistant,
-                                    conversationChatModelId = conversationChatModelId,
-                                    expanded = expanded,
-                                    onUpdateChatModel = onUpdateChatModel,
-                                    onUpdateModelReasoningLevel = onUpdateModelReasoningLevel,
+                        // One composition, two arrangements: as a pill the buttons flank the one-line
+                        // field, and once the bar opens (focus / attachments / multi-line draft) the
+                        // field takes the full width with the buttons on a row underneath it, the way
+                        // the input was laid out before it became a pill.
+                        //
+                        // The two arrangements go through ONE custom layout instead of an if/else on
+                        // purpose: an if/else moves the field to a different composition slot, and a
+                        // moved field is re-created, which drops the focus that had just arrived - the
+                        // bar flashed open and shut the moment it was tapped.
+                        val moreButton: @Composable () -> Unit = {
+                            // Attachments / tools / workspace panel (the bar's "drawer").
+                            ActionIconButton(
+                                onClick = onMoreClick,
+                                size = 38.dp,
+                                background = ZovexButtonFill,
+                            ) {
+                                Icon(
+                                    imageVector = HugeIcons.Add01,
+                                    contentDescription = stringResource(R.string.more_options)
                                 )
-
-                                // Clean layout groups the tools on the left: model, then search.
-                                if (cleanLayout) searchButton()
                             }
-                        },
-                        center = {
-                            TextInputRow(
-                                state = state,
-                                completionProviders = completionProviders,
-                                onSendMessage = { sendMessage() },
-                                onFocusChanged = { isFocused = it },
-                                // The pill is one line. A wrapping placeholder makes the whole bar
-                                // two rows tall, which is what "在想什么？" did once the model name
-                                // sat beside it. Multiline returns as soon as the bar opens.
-                                singleLine = !expanded,
-                                modifier = Modifier.fillMaxWidth(),
+                        }
+                        val searchButton: @Composable () -> Unit = {
+                            SearchPickerButton(
+                                enableSearch = enableSearch,
+                                settings = settings,
+                                model = effectiveChatModel,
+                                onUpdateSearchMode = onUpdateSearchMode,
+                                onUpdateSearchService = onUpdateSearchService,
                             )
-                        },
-                        right = {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            ) {
-                                // Full screen only once the bar is open. The collapsed pill has no room,
-                                // and a double-tap on the field would steal word selection.
-                                if (naturallyExpanded) {
-                                    ActionIconButton(onClick = { isFullScreen = true }) {
-                                        Icon(
-                                            imageVector = HugeIcons.Fullscreen,
-                                            contentDescription = stringResource(R.string.text_area_fullscreen_edit),
-                                        )
+                        }
+                        // Everything inside the card is drawn on obsidian, so the glyphs and any
+                        // idle-state control are inked here instead of inheriting the theme's
+                        // surface colour (which went dark-on-dark in the light theme).
+                        CompositionLocalProvider(LocalContentColor provides ZovexInk) {
+                            ChatInputBar(
+                                expanded = expanded,
+                                modifier = Modifier.fillMaxWidth(),
+                                left = {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    ) {
+                                        // Bottom-left of the open card, left edge of the resting pill: the
+                                        // single entry to attachments, tools and the workspace drawer.
+                                        moreButton()
+
+                                        // Model, with thinking depth on the same entry, only while the bar
+                                        // is open. The idle pill stays one line of "+ / hint / mic / camera",
+                                        // and a model name is exactly what used to wrap that line into two.
+                                        if (expanded) {
+                                            ModelReasoningChip(
+                                                settings = settings,
+                                                assistant = assistant,
+                                                conversationChatModelId = conversationChatModelId,
+                                                expanded = true,
+                                                onUpdateChatModel = onUpdateChatModel,
+                                                onUpdateModelReasoningLevel = onUpdateModelReasoningLevel,
+                                            )
+                                            searchButton()
+                                        }
                                     }
-                                }
-
-                                if (!cleanLayout) searchButton()
-
-                                if (cleanLayout) moreButton()
-
-                                // One slot, two faces: the send arrow while there is something to send, the
-                                // microphone when the draft is empty and speech input is available. While
-                                // recording the microphone stays (the transcript itself would otherwise
-                                // flip the slot to "send" and strand the recording).
-                                val voiceAvailable =
-                                    !voiceState.isActive && (asrState.isAvailable || asrState.isRecording)
-                                when {
-                                    asrState.isRecording -> AsrButton(state = asrState, onClick = onAsrClick)
-
-                                    loading && state.isEmpty() -> SendButton(
-                                        loading = true,
-                                        empty = true,
-                                        onClick = { sendMessage() },
-                                        onLongClick = { sendMessageWithoutAnswer() },
+                                },
+                                center = {
+                                    TextInputRow(
+                                        state = state,
+                                        completionProviders = completionProviders,
+                                        onSendMessage = { sendMessage() },
+                                        onFocusChanged = { isFocused = it },
+                                        // The pill is one line. A wrapping placeholder makes the whole bar
+                                        // two rows tall, which is what "在想什么？" did once the model name
+                                        // sat beside it. Multiline returns as soon as the bar opens.
+                                        singleLine = !expanded,
+                                        modifier = Modifier.fillMaxWidth(),
                                     )
+                                },
+                                right = {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    ) {
+                                        // Full screen only once the bar is open. The collapsed pill has no
+                                        // room, and a double-tap on the field would steal word selection.
+                                        if (naturallyExpanded) {
+                                            ActionIconButton(onClick = { isFullScreen = true }) {
+                                                Icon(
+                                                    imageVector = HugeIcons.Fullscreen,
+                                                    contentDescription = stringResource(R.string.text_area_fullscreen_edit),
+                                                )
+                                            }
+                                        }
 
-                                    !state.isEmpty() -> SendButton(
-                                        loading = loading,
-                                        empty = false,
-                                        onClick = { sendMessage() },
-                                        onLongClick = { sendMessageWithoutAnswer() },
-                                    )
+                                        // Camera sits in the pill's trailing group, not buried one tap
+                                        // deeper in the attachment sheet.
+                                        val camera: @Composable () -> Unit = {
+                                            ActionIconButton(onClick = onCameraClick ?: onMoreClick) {
+                                                Icon(
+                                                    imageVector = HugeIcons.Camera01,
+                                                    contentDescription = stringResource(R.string.photo),
+                                                )
+                                            }
+                                        }
 
-                                    voiceAvailable -> AsrButton(state = asrState, onClick = onAsrClick)
+                                        // Microphone first, then the shutter, then send: the right-hand
+                                        // group of the design, identical in both arrangements.
+                                        val showAsr =
+                                            !voiceState.isActive && (asrState.isAvailable || asrState.isRecording)
+                                        if (showAsr) {
+                                            // The microphone stays put while recording: the live transcript
+                                            // would otherwise flip the slot to "send" and strand the take.
+                                            AsrButton(state = asrState, onClick = onAsrClick)
+                                        }
 
-                                    else -> SendButton(
-                                        loading = false,
-                                        empty = true,
-                                        onClick = { sendMessage() },
-                                        onLongClick = { sendMessageWithoutAnswer() },
-                                    )
-                                }
-                            }
-                        },
-                    )
+                                        camera()
 
-                    if (loading) {
-                        KeepScreenOn()
+                                        // The arrow is always there, muted until the draft has a
+                                        // character. In the one-line pill it only appears once there is
+                                        // something to send, so the resting bar is + / hint / mic / camera.
+                                        if (expanded || loading || !state.isEmpty() || !showAsr) {
+                                            ZovexSendButton(
+                                                loading = loading,
+                                                empty = state.isEmpty(),
+                                                enabled = true,
+                                                onClick = { sendMessage() },
+                                                onLongClick = { sendMessageWithoutAnswer() },
+                                            )
+                                        }
+                                    }
+                                },
+                            )
+                        }
+
+                        if (loading) {
+                            KeepScreenOn()
+                        }
+                    }
+                }
+                // Gemini's resting state: a detached orb beside the pill, gone once it opens.
+                AnimatedVisibility(
+                    visible = !expanded && onStartVoiceMode != null,
+                    enter = fadeIn() + scaleIn(),
+                    exit = fadeOut() + scaleOut(),
+                ) {
+                    Row {
+                        Spacer(Modifier.width(8.dp))
+                        ZovexLiveVoiceButton(onClick = { onStartVoiceMode?.invoke() })
                     }
                 }
             }
@@ -673,67 +780,27 @@ private fun ChatInputBar(
 }
 
 @Composable
-private fun SendButton(
-    loading: Boolean,
-    empty: Boolean,
-    onClick: () -> Unit,
-    onLongClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val showStop = loading && empty
-    val containerColor = when {
-        showStop -> MaterialTheme.colorScheme.errorContainer
-        empty -> MaterialTheme.colorScheme.surfaceContainerHigh
-        else -> MaterialTheme.colorScheme.primary
-    }
-    val contentColor = when {
-        showStop -> MaterialTheme.colorScheme.onErrorContainer
-        empty -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-        else -> MaterialTheme.colorScheme.onPrimary
-    }
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier
-            .size(36.dp)
-            .testTag("chat_send_button")
-            .clip(CircleShape)
-            .combinedClickable(
-                enabled = showStop || !empty,
-                onClick = onClick,
-                onLongClick = onLongClick,
-            )
-    ) {
-        Surface(
-            modifier = Modifier.size(26.dp),
-            shape = CircleShape,
-            color = containerColor,
-            content = {},
-        )
-        Icon(
-            imageVector = if (showStop) HugeIcons.Cancel01 else HugeIcons.ArrowUp02,
-            contentDescription = stringResource(if (showStop) R.string.stop else R.string.send),
-            tint = contentColor,
-            modifier = Modifier.size(16.dp)
-        )
-    }
-}
-
-@Composable
 private fun ActionIconButton(
     onClick: () -> Unit,
+    size: Dp = 34.dp,
+    background: Color = Color.Transparent,
     content: @Composable () -> Unit,
 ) {
     Surface(
         onClick = onClick,
-        modifier = Modifier.size(30.dp),
+        modifier = Modifier.size(size),
         shape = CircleShape,
         tonalElevation = 0.dp,
-        color = Color.Transparent,
+        color = background,
     ) {
-        Box(
-            modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center
-        ) {
-            content()
+        // The card is obsidian whatever the theme is doing, so the glyphs are inked here
+        // rather than inheriting a surface colour role that goes dark-on-dark.
+        CompositionLocalProvider(LocalContentColor provides ZovexInk) {
+            Box(
+                modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center
+            ) {
+                content()
+            }
         }
     }
 }
@@ -881,7 +948,7 @@ private fun TextInputRow(
                 },
             shape = MaterialTheme.shapes.largeIncreased,
             placeholder = {
-                Text(stringResource(hint))
+                Text(stringResource(if (singleLine) R.string.zovex_composer_hint else hint))
             },
             lineLimits = if (singleLine) {
                 TextFieldLineLimits.SingleLine
@@ -908,6 +975,13 @@ private fun TextInputRow(
                 focusedIndicatorColor = Color.Transparent,
                 focusedContainerColor = Color.Transparent,
                 unfocusedContainerColor = Color.Transparent,
+                // The card is obsidian in both arrangements, so the field keeps one set of
+                // colours instead of following the theme's surface roles.
+                cursorColor = ZovexElectricCyan,
+                focusedTextColor = ZovexInk,
+                unfocusedTextColor = ZovexInk,
+                focusedPlaceholderColor = ZovexMuted,
+                unfocusedPlaceholderColor = ZovexMuted,
             ),
             leadingIcon = if (quickMessages.isNotEmpty()) {
                 {
