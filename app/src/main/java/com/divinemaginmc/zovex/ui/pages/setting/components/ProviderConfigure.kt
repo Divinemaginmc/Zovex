@@ -213,10 +213,13 @@ fun ProviderSetting.convertTo(type: KClass<out ProviderSetting>): ProviderSettin
 internal fun ProviderSetting.defaultBaseUrlForReset(): String {
     val defaultProvider = DEFAULT_PROVIDERS.find { it.id == id }
     if (defaultProvider != null && defaultProvider::class == this::class) {
-        return when (defaultProvider) {
-            is ProviderSetting.OpenAI -> defaultProvider.baseUrl
-            is ProviderSetting.Google -> defaultProvider.baseUrl
-            is ProviderSetting.Claude -> defaultProvider.baseUrl
+        // defaultProvider is the same concrete type as this; cast explicitly
+        // rather than relying on smart casts that Kotlin 2.2 propagates across
+        // the sealed `when` branches.
+        return when (this) {
+            is ProviderSetting.OpenAI -> (defaultProvider as ProviderSetting.OpenAI).baseUrl
+            is ProviderSetting.Google -> (defaultProvider as ProviderSetting.Google).baseUrl
+            is ProviderSetting.Claude -> (defaultProvider as ProviderSetting.Claude).baseUrl
             else -> ""
         }
     }
