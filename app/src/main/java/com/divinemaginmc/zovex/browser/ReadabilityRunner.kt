@@ -35,7 +35,7 @@ import java.io.InputStreamReader
  * ## How injection works
  *
  * On every call we re-inject the library. Tracking a per-page sentinel via
- * `window.__rikkahubReadabilityLoaded` would be marginally cheaper, but page
+ * `window.__zovexReadabilityLoaded` would be marginally cheaper, but page
  * navigation resets the JS context anyway — re-injecting a 90 KB string into the
  * already-JIT-compiled context is microseconds, and "always inject" avoids the
  * footgun where the sentinel survives but the function doesn't (e.g. CSP'd page,

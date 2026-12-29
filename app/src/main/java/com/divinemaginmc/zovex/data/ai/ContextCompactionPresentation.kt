@@ -20,7 +20,7 @@ import kotlin.uuid.Uuid
  */
 internal object ContextCompactionPresentation {
     const val TOOL_NAME = "context_compaction"
-    private const val DISPLAY_ONLY_METADATA_KEY = "rikkahub_display_only_context_compaction"
+    private const val DISPLAY_ONLY_METADATA_KEY = "zovex_display_only_context_compaction"
 
     fun createTool(compaction: ConversationCompaction): UIMessagePart.Tool = UIMessagePart.Tool(
         toolCallId = "context_compaction_${compaction.createdAt.toEpochMilli()}_${compaction.sourceEndNodeId}",

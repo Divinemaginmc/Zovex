@@ -21,7 +21,7 @@ class SkillWebviewCardMetaTest {
         val part = UIMessagePart.Text(
             text = "Open the piano",
             metadata = buildJsonObject {
-                put("rikkahub.webview", buildJsonObject {
+                put("zovex.webview", buildJsonObject {
                     put("url", "https://example.com/piano")
                     put("iframe", true)
                     put("source", "js_skill:virtual-piano")
@@ -53,7 +53,7 @@ class SkillWebviewCardMetaTest {
         val part = UIMessagePart.Text(
             text = "broken",
             metadata = buildJsonObject {
-                put("rikkahub.webview", buildJsonObject {
+                put("zovex.webview", buildJsonObject {
                     put("iframe", true)
                 })
             },
@@ -66,7 +66,7 @@ class SkillWebviewCardMetaTest {
         val part = UIMessagePart.Text(
             text = "broken",
             metadata = buildJsonObject {
-                put("rikkahub.webview", buildJsonObject {
+                put("zovex.webview", buildJsonObject {
                     put("url", "")
                 })
             },

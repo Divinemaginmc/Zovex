@@ -1,7 +1,7 @@
 import org.apache.tools.ant.taskdefs.condition.Os
 
 plugins {
-    id("rikkahub.android.library")
+    id("zovex.android.library")
 }
 
 val webUiDir = rootProject.layout.projectDirectory.dir("web-ui")

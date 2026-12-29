@@ -314,7 +314,7 @@ sealed class SearchServiceOptions {
     ) : SearchServiceOptions()
 
     @Serializable
-    @SerialName("rikkahub")
+    @SerialName("zovex")
     data class ZovexOptions(
         override val id: Uuid = Uuid.random(),
         val apiKey: String = "",

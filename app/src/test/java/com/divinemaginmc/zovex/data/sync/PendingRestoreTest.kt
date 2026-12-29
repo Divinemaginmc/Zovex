@@ -19,7 +19,7 @@ class PendingRestoreTest {
         File(temporary.root, "restore"), database(), File(temporary.root, "files")
     )
 
-    private fun database() = File(temporary.root, "databases/rikka_hub")
+    private fun database() = File(temporary.root, "databases/zovex")
 
     private fun write(file: File, contents: String): File {
         file.parentFile!!.mkdirs()
@@ -28,7 +28,7 @@ class PendingRestoreTest {
     }
 
     private fun stage(restore: PendingRestore): File = restore.createStagingDirectory().also {
-        write(File(it, "payload/database/rikka_hub"), "new database")
+        write(File(it, "payload/database/zovex"), "new database")
         write(File(it, "payload/files/upload/photo"), "new photo")
         write(File(it, "settings.json"), "new settings")
         restore.publish(it)
@@ -100,7 +100,7 @@ class PendingRestoreTest {
         assertEquals("old photo", File(temporary.root, "files/upload/photo").readText())
         assertFalse(File(temporary.root, "restore/pending").exists())
         val failed = File(temporary.root, "restore").listFiles()!!.single { it.name.startsWith("failed-") }
-        assertEquals("new database", File(failed, "payload/database/rikka_hub").readText())
+        assertEquals("new database", File(failed, "payload/database/zovex").readText())
         assertFalse(restore().apply { error("Failed restore must not be replayed") })
 
         stage(restore())
@@ -127,7 +127,7 @@ class PendingRestoreTest {
         }
 
         assertTrue(pending.isDirectory)
-        assertEquals("old database", File(pending, "originals/database/rikka_hub").readText())
+        assertEquals("old database", File(pending, "originals/database/zovex").readText())
         assertEquals("new database", database().readText())
     }
 

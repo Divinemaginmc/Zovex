@@ -1,5 +1,5 @@
 plugins {
-    id("rikkahub.android.library.compose")
+    id("zovex.android.library.compose")
 }
 
 android {

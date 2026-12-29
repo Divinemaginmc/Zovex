@@ -12,7 +12,7 @@ import com.divinemaginmc.zovex.data.db.SQLiteConfiguration
  * It is deliberately a **separate** database file rather than one more table inside
  * com.divinemaginmc.zovex.data.db.AppDatabase:
  *
- *  - The ledger is pure telemetry. Keeping it out of `rikka_hub.db` means a retention sweep
+ *  - The ledger is pure telemetry. Keeping it out of `zovex.db` means a retention sweep
  *    can never touch a user message, and the fork restore path (ImportedDatabaseReconciler,
  *    which pins the Room identity hash and a fork-only table DDL list) stays untouched —
  *    that path exists because a bad migration crashed the app on first launch (issue #105),

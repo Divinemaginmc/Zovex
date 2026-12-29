@@ -30,7 +30,7 @@ internal data class AutoCompactionMessageGroup(
         parts = nodes.flatMap { node ->
             val message = node.currentMessage
             if (message.role == MessageRole.USER) {
-                // 插话：转成带 `rikkahub.interjection` 标记的 Text part，
+                // 插话：转成带 `zovex.interjection` 标记的 Text part，
                 // 渲染层（ChatMessage）把它画成内嵌卡片，前后两段 assistant
                 // 在视觉上保持同一条连续消息。
                 listOf(interjectionPart(message))
@@ -57,7 +57,7 @@ private fun interjectionPart(message: UIMessage): UIMessagePart.Text {
     }.filter { it.isNotBlank() }.joinToString("\n").ifBlank { "…" }
     return UIMessagePart.Text(
         text = text,
-        metadata = JsonObject(mapOf("rikkahub.interjection" to JsonPrimitive(true))),
+        metadata = JsonObject(mapOf("zovex.interjection" to JsonPrimitive(true))),
     )
 }
 

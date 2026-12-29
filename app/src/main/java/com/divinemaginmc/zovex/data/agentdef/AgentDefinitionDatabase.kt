@@ -18,7 +18,7 @@ import com.divinemaginmc.zovex.data.db.SQLiteConfiguration
  *    the newest exported schema. Adding an entity moves the identity hash, which only the Room
  *    compiler can produce — so the change cannot be validated locally and costs CI rounds on
  *    a path that already crashed the app once (issue #105).
- *  - Nothing in the ledger of experts needs a foreign key or a join into `rikka_hub`.
+ *  - Nothing in the ledger of experts needs a foreign key or a join into `zovex`.
  *
  * The cost, recorded so it is not rediscovered: definitions are **not** part of the chat
  * backup import/restore flow, and code that needs both a definition and a conversation joins

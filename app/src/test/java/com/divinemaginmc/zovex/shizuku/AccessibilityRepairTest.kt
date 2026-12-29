@@ -12,7 +12,7 @@ import org.junit.Test
  */
 class AccessibilityRepairTest {
 
-    private val comp = "excp.rikkahub.debug/com.divinemaginmc.zovex.service.RikkaAccessibilityService"
+    private val comp = "excp.zovex.debug/com.divinemaginmc.zovex.service.RikkaAccessibilityService"
 
     @Test
     fun `an unset list - null, blank or the string null - becomes just our component`() {

@@ -25,7 +25,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "rikkahub"
+rootProject.name = "zovex"
 include(":app")
 include(":highlight")
 include(":ai")

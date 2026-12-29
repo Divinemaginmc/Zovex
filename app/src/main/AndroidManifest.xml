@@ -215,7 +215,7 @@
 
         <data
           android:host="shortcut"
-          android:scheme="rikkahub" />
+          android:scheme="zovex" />
       </intent-filter>
     </activity>
     <activity
@@ -231,7 +231,7 @@
         <data
           android:host="codex"
           android:path="/oauth"
-          android:scheme="rikkahub" />
+          android:scheme="zovex" />
       </intent-filter>
     </activity>
     <activity
@@ -247,7 +247,7 @@
         <data
           android:host="gemini"
           android:path="/oauth"
-          android:scheme="rikkahub" />
+          android:scheme="zovex" />
       </intent-filter>
     </activity>
     <activity

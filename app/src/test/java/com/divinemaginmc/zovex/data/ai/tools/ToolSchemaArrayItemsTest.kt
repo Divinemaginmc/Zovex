@@ -21,11 +21,11 @@ import java.io.File
 class ToolSchemaArrayItemsTest {
 
     private val toolDirs: List<String> = listOf(
-        "src/main/java/me/rerere/rikkahub/data/ai/tools/local",
-        "src/main/java/me/rerere/rikkahub/data/ai/tools",
-        "src/main/java/me/rerere/rikkahub/data/ai/mcp/control",
-        "src/main/java/me/rerere/rikkahub/subagent",
-        "src/main/java/me/rerere/rikkahub/workflow",
+        "src/main/java/me/rerere/zovex/data/ai/tools/local",
+        "src/main/java/me/rerere/zovex/data/ai/tools",
+        "src/main/java/me/rerere/zovex/data/ai/mcp/control",
+        "src/main/java/me/rerere/zovex/subagent",
+        "src/main/java/me/rerere/zovex/workflow",
     )
 
     private fun resolveModuleRoot(): File {

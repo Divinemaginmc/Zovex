@@ -64,7 +64,7 @@ internal class GrokCredentialStore(
     private companion object {
         const val FILE_NAME = "grok_accounts.enc"
         const val KEYSTORE = "AndroidKeyStore"
-        const val KEY_ALIAS = "rikkahub_grok_accounts"
+        const val KEY_ALIAS = "zovex_grok_accounts"
         const val TRANSFORMATION = "AES/GCM/NoPadding"
         const val IV_SIZE = 12
         const val TAG_LENGTH = 128

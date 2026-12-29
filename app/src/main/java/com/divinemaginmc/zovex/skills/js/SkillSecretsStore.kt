@@ -161,7 +161,7 @@ class SkillSecretsStore(context: Context) {
     companion object {
         private const val PREFS_NAME = "skill_secrets"
         private const val ANDROID_KEYSTORE = "AndroidKeyStore"
-        private const val KEY_ALIAS = "rikkahub_skill_secrets_v1"
+        private const val KEY_ALIAS = "zovex_skill_secrets_v1"
         private const val TRANSFORMATION = "AES/GCM/NoPadding"
         private const val GCM_TAG_BITS = 128
         private const val FALLBACK_IV_MARKER = "__no_keystore__"

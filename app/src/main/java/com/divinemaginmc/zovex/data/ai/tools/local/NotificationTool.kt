@@ -21,7 +21,7 @@ import com.divinemaginmc.zovex.data.ai.tools.ToolInvocationContext
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 
-private const val CHANNEL_ID = "rikkahub_ai_tool"
+private const val CHANNEL_ID = "zovex_ai_tool"
 private const val CHANNEL_NAME = "AI tool notifications"
 
 // PendingIntent request codes keyed by conversation id. String.hashCode() collides too
