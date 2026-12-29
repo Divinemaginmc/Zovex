@@ -55,6 +55,8 @@ import com.divinemaginmc.zovex.data.model.Avatar
 import com.divinemaginmc.zovex.data.model.InjectionPosition
 import com.divinemaginmc.zovex.data.model.Lorebook
 import com.divinemaginmc.zovex.data.model.PromptInjection
+import com.divinemaginmc.zovex.data.model.MiniApp
+import com.divinemaginmc.zovex.data.model.MiniAppRun
 import com.divinemaginmc.zovex.data.model.QuickMessage
 import com.divinemaginmc.zovex.data.model.Tag
 import com.divinemaginmc.zovex.data.sync.BackupItem
@@ -283,6 +285,8 @@ class SettingsStore(
         val MODE_INJECTIONS = stringPreferencesKey("mode_injections")
         val LOREBOOKS = stringPreferencesKey("lorebooks")
         val QUICK_MESSAGES = stringPreferencesKey("quick_messages")
+        val MINI_APPS = stringPreferencesKey("mini_apps")
+        val MINI_APP_RUNS = stringPreferencesKey("mini_app_runs")
 
         // 备份提醒
         val BACKUP_REMINDER_CONFIG = stringPreferencesKey("backup_reminder_config")
@@ -387,6 +391,8 @@ class SettingsStore(
                 preferences[MODE_INJECTIONS] = JsonInstant.encodeToString(settings.modeInjections)
                 preferences[LOREBOOKS] = JsonInstant.encodeToString(settings.lorebooks)
                 preferences[QUICK_MESSAGES] = JsonInstant.encodeToString(settings.quickMessages)
+                preferences[MINI_APPS] = JsonInstant.encodeToString(settings.miniApps)
+                preferences[MINI_APP_RUNS] = JsonInstant.encodeToString(settings.miniAppRuns)
                 preferences[WEB_SERVER_ENABLED] = settings.webServerEnabled
                 preferences[WEB_SERVER_PORT] = settings.webServerPort
                 preferences[WEB_SERVER_JWT_ENABLED] = settings.webServerJwtEnabled
@@ -603,6 +609,18 @@ class SettingsStore(
                 quickMessages = preferences[QUICK_MESSAGES]?.let { raw ->
                     runCatching { JsonInstant.decodeFromString<List<QuickMessage>>(raw) }.getOrElse {
                         Log.w(TAG, "Failed to decode quickMessages, using default", it)
+                        emptyList()
+                    }
+                } ?: emptyList(),
+                miniApps = preferences[MINI_APPS]?.let { raw ->
+                    runCatching { JsonInstant.decodeFromString<List<MiniApp>>(raw) }.getOrElse {
+                        Log.w(TAG, "Failed to decode miniApps, using default", it)
+                        emptyList()
+                    }
+                } ?: emptyList(),
+                miniAppRuns = preferences[MINI_APP_RUNS]?.let { raw ->
+                    runCatching { JsonInstant.decodeFromString<List<MiniAppRun>>(raw) }.getOrElse {
+                        Log.w(TAG, "Failed to decode miniAppRuns, using default", it)
                         emptyList()
                     }
                 } ?: emptyList(),
@@ -1038,6 +1056,10 @@ data class Settings(
     val modeInjections: List<PromptInjection.ModeInjection> = DEFAULT_MODE_INJECTIONS,
     val lorebooks: List<Lorebook> = emptyList(),
     val quickMessages: List<QuickMessage> = emptyList(),
+    // Mini Apps — saved configurations for agentic actions + their run records
+    // (conversationId = transcript, rating 1..10 after each run). VM trims runs on write.
+    val miniApps: List<MiniApp> = emptyList(),
+    val miniAppRuns: List<MiniAppRun> = emptyList(),
     val webServerEnabled: Boolean = false,
     val webServerPort: Int = 8080,
     val webServerJwtEnabled: Boolean = false,

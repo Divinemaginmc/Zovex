@@ -75,11 +75,13 @@ import com.divinemaginmc.hugeicons.stroke.Bookshelf01
 import com.divinemaginmc.hugeicons.stroke.ChartColumn
 import com.divinemaginmc.hugeicons.stroke.Connect
 import com.divinemaginmc.hugeicons.stroke.Delete01
+import com.divinemaginmc.hugeicons.stroke.FolderAdd
 import com.divinemaginmc.hugeicons.stroke.Folder01
 import com.divinemaginmc.hugeicons.stroke.Image02
 import com.divinemaginmc.hugeicons.stroke.InLove
 import com.divinemaginmc.hugeicons.stroke.LanguageCircle
 import com.divinemaginmc.hugeicons.stroke.PencilEdit01
+import com.divinemaginmc.hugeicons.stroke.Robot01
 import com.divinemaginmc.hugeicons.stroke.Search01
 import com.divinemaginmc.hugeicons.stroke.Video01
 import com.divinemaginmc.hugeicons.stroke.Settings03
@@ -275,6 +277,11 @@ fun ChatDrawerContent(
                 icon = HugeIcons.Folder01,
                 label = stringResource(R.string.drawer_projects),
                 onClick = { navController.navigate(Screen.Projects) },
+            )
+            DrawerRow(
+                icon = HugeIcons.Robot01,
+                label = stringResource(R.string.drawer_mini_apps),
+                onClick = { navController.navigate(Screen.MiniApps) },
             )
             DrawerRow(
                 icon = HugeIcons.Connect,

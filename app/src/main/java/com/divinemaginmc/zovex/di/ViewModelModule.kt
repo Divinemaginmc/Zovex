@@ -3,6 +3,7 @@ package com.divinemaginmc.zovex.di
 import com.divinemaginmc.zovex.ui.pages.assistant.AssistantVM
 import com.divinemaginmc.zovex.ui.pages.assistant.detail.AssistantDetailVM
 import com.divinemaginmc.zovex.ui.pages.backup.BackupVM
+import com.divinemaginmc.zovex.ui.pages.miniapps.MiniAppVM
 import com.divinemaginmc.zovex.ui.pages.chat.ChatDrawerVM
 import com.divinemaginmc.zovex.ui.pages.chat.ChatVM
 import com.divinemaginmc.zovex.ui.pages.debug.DebugVM
@@ -54,6 +55,7 @@ val viewModelModule = module {
     viewModelOf(::DeveloperVM)
     viewModelOf(::HistoryVM)
     viewModelOf(::AssistantVM)
+    viewModelOf(::MiniAppVM)
     viewModel<AssistantDetailVM> {
         AssistantDetailVM(
             id = it.get(),
