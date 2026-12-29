@@ -5,26 +5,23 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
-  rebrand:
+  rename:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Rename RikkaHub to Zovex (Files & Content)
-        uses: gautamkrishnar/rename-template-repository@v1
+      - name: Rename RikkaHub to Zovex
+        uses: kota65535/github-template-rename-action@v1
         with:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          template_string: 'RikkaHub'
-          new_string: 'Zovex'
-          excluded_files: '.git,.github'
-
-      - name: Rename lowercase rikkahub to zovex
-        uses: gautamkrishnar/rename-template-repository@v1
-        with:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          template_string: 'rikkahub'
-          new_string: 'zovex'
-          excluded_files: '.git,.github'
+          from-name: 'rikka-hub'
+          to-name: 'zovex'
+          paths-ignore: |
+            .github/**
+            **/*.jar
+            **/*.so
+            **/*.png
+            **/*.webp
