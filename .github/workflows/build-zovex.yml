@@ -71,9 +71,12 @@ jobs:
             $(grep -rl 'me\.rerere\.hugeicons' /tmp/hugeicons/library/src /tmp/hugeicons/library/gen/src) \
             /tmp/hugeicons/library/build.gradle.kts
           # The tag-1.4 publishing block already carries artifactId
-          # hugeicons-compose / version 1.4; only the group needs to match the
-          # app's catalog coordinate (com.github.rikkahub).
-          sed -i 's/groupId = "com.divinemaginmc.hugeicons"/groupId = "com.github.rikkahub"/' \
+          # hugeicons-compose / version 1.4. Publish under com.divinemaginmc so
+          # the coordinate is unique to mavenLocal: the restored Gradle
+          # dependency cache holds the original JitPack artifact
+          # (com.github.rikkahub:hugeicons-compose:1.4, package me.rerere.hugeicons)
+          # and Gradle reuses cached artifacts without re-checking mavenLocal.
+          sed -i 's/groupId = "com.divinemaginmc.hugeicons"/groupId = "com.divinemaginmc"/' \
             /tmp/hugeicons/library/build.gradle.kts
           cd /tmp/hugeicons && chmod +x gradlew && ./gradlew :library:publishToMavenLocal --no-daemon 2>&1 | tee /home/runner/work/Zovex/Zovex/hugeicons-build.log
 
