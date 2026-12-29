@@ -60,7 +60,9 @@ jobs:
       # tag 1.4 with the same rename and publish it to mavenLocal under the
       # catalog's coordinates, so CI matches the local (VPS) build exactly.
       - name: Build renamed hugeicons-compose library -> mavenLocal
+        shell: bash
         run: |
+          set -o pipefail
           git clone --depth 1 --branch 1.4 https://github.com/rikkahub/hugeicons-compose.git /tmp/hugeicons
           sed -i 's/me\.rerere\.hugeicons/com.divinemaginmc.hugeicons/g' \
             $(grep -rl 'me\.rerere\.hugeicons' /tmp/hugeicons/library/src) \
@@ -70,7 +72,7 @@ jobs:
           # app's catalog coordinate (com.github.rikkahub).
           sed -i 's/groupId = "com.divinemaginmc.hugeicons"/groupId = "com.github.rikkahub"/' \
             /tmp/hugeicons/library/build.gradle.kts
-          cd /tmp/hugeicons && ./gradlew :library:publishToMavenLocal --no-daemon -q
+          cd /tmp/hugeicons && ./gradlew :library:publishToMavenLocal --no-daemon 2>&1 | tee /home/runner/work/Zovex/Zovex/hugeicons-build.log
 
       - name: Build Debug APK
         shell: bash
@@ -98,7 +100,7 @@ jobs:
             echo "### Build failure on \`${GITHUB_REF_NAME}\` @ \`${GITHUB_SHA::7}\`"
             echo
             echo '```'
-            for f in build-debug.log build-performance.log; do
+            for f in hugeicons-build.log build-debug.log build-performance.log; do
               if [ -f "$f" ]; then
                 echo "--- $f (last 150 lines) ---"
                 tail -n 150 "$f"
