@@ -1,0 +1,33 @@
+name: Rename Package Prefix to com.divinemaginmc
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rename-prefix:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Replace me.rerere with com.divinemaginmc
+        run: |
+          # 1. Replace package ID in Kotlin, Java, XML, and Gradle files
+          find . -type f -not -path '*/.git/*' -not -path '*/.github/*' -exec sed -i 's/me\.rerere/com.divinemaginmc/g' {} +
+
+          # 2. Move source directories from me/rerere/* to com/divinemaginmc/*
+          for src_dir in $(find . -type d -path "*/me/rerere" -not -path "*/.git/*"); do
+            base_dir=$(echo "$src_dir" | sed 's|/me/rerere||')
+            mkdir -p "$base_dir/com/divinemaginmc"
+            cp -rn "$src_dir/." "$base_dir/com/divinemaginmc/"
+            rm -rf "$base_dir/me/rerere"
+            rmdir -p "$base_dir/me" 2>/dev/null || true
+          done
+
+      - name: Commit and push package rename
+        uses: EndBug/add-and-commit@v9
+        with:
+          message: "Refactor package prefix to com.divinemaginmc"
