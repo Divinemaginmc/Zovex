@@ -3,8 +3,8 @@ package com.divinemaginmc.zovex.ui.components.message
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import me.rerere.ai.ui.UIMessagePart
-import me.rerere.common.http.jsonObjectOrNull
+import com.divinemaginmc.ai.ui.UIMessagePart
+import com.divinemaginmc.common.http.jsonObjectOrNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue

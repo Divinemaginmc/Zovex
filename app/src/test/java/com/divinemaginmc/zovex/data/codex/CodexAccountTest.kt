@@ -1,7 +1,7 @@
 package com.divinemaginmc.zovex.data.codex
 
 import kotlinx.serialization.json.Json
-import me.rerere.ai.core.ReasoningLevel
+import com.divinemaginmc.ai.core.ReasoningLevel
 import okhttp3.Headers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

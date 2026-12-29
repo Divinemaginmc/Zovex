@@ -10,9 +10,9 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
-import me.rerere.ai.core.InputSchema
-import me.rerere.ai.core.Tool
-import me.rerere.ai.ui.UIMessagePart
+import com.divinemaginmc.ai.core.InputSchema
+import com.divinemaginmc.ai.core.Tool
+import com.divinemaginmc.ai.ui.UIMessagePart
 
 // internal (not private) because ChatService imports TOOL_CATALOG_MAX_SUMMARY_CHARS to build
 // catalog summaries of the same length this file enforces when it serialises search hits.

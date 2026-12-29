@@ -2,7 +2,7 @@ package com.divinemaginmc.zovex.browser
 
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
-import me.rerere.ai.ui.UIMessagePart
+import com.divinemaginmc.ai.ui.UIMessagePart
 import com.divinemaginmc.zovex.data.ai.tools.local.NULL_CONTEXT
 import com.divinemaginmc.zovex.data.ai.tools.local.browserBackTool
 import com.divinemaginmc.zovex.data.ai.tools.local.browserClickAndReadTool
@@ -48,7 +48,7 @@ class BrowserToolsTest {
         BrowserController.clearTaskWindow()
     }
 
-    private fun execText(tool: me.rerere.ai.core.Tool, argsJson: String): String = runBlocking {
+    private fun execText(tool: com.divinemaginmc.ai.core.Tool, argsJson: String): String = runBlocking {
         val parts = tool.execute(Json.parseToJsonElement(argsJson))
         (parts.first { it is UIMessagePart.Text } as UIMessagePart.Text).text
     }

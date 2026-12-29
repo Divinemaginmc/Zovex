@@ -51,26 +51,26 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.HorizontalDivider
-import me.rerere.ai.provider.Model
-import me.rerere.ai.provider.OpenRouterRouting
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.Cancel01
-import me.rerere.hugeicons.stroke.Delete01
-import me.rerere.hugeicons.stroke.Edit01
+import com.divinemaginmc.ai.provider.Model
+import com.divinemaginmc.ai.provider.OpenRouterRouting
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.Cancel01
+import com.divinemaginmc.hugeicons.stroke.Delete01
+import com.divinemaginmc.hugeicons.stroke.Edit01
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dokar.sonner.ToastType
-import me.rerere.ai.provider.ClaudePromptCacheTtl
-import me.rerere.ai.provider.ProviderSetting
-import me.rerere.llamacpp.LlamaCppCatalog
-import me.rerere.llamacpp.LlamaCppCatalogEntry
-import me.rerere.locallm.LocalRuntime
-import me.rerere.locallm.litert.LiteRtCatalog
-import me.rerere.locallm.litert.LiteRtCatalogEntry
+import com.divinemaginmc.ai.provider.ClaudePromptCacheTtl
+import com.divinemaginmc.ai.provider.ProviderSetting
+import com.divinemaginmc.llamacpp.LlamaCppCatalog
+import com.divinemaginmc.llamacpp.LlamaCppCatalogEntry
+import com.divinemaginmc.locallm.LocalRuntime
+import com.divinemaginmc.locallm.litert.LiteRtCatalog
+import com.divinemaginmc.locallm.litert.LiteRtCatalogEntry
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.data.api.HuggingFaceModelSearch
 import com.divinemaginmc.zovex.data.datastore.DEFAULT_PROVIDERS
-import me.rerere.hugeicons.stroke.View
-import me.rerere.hugeicons.stroke.ViewOff
+import com.divinemaginmc.hugeicons.stroke.View
+import com.divinemaginmc.hugeicons.stroke.ViewOff
 import com.divinemaginmc.zovex.ui.context.LocalToaster
 import com.divinemaginmc.zovex.ui.pages.setting.locallm.SettingLocalLlmViewModel
 import com.divinemaginmc.zovex.ui.theme.JetbrainsMono
@@ -857,7 +857,7 @@ private fun ColumnScope.ProviderConfigureAICore(
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.setting_provider_aicore_release_stage), modifier = Modifier.weight(1f))
         SingleChoiceSegmentedButtonRow {
-            val stages = me.rerere.ai.provider.AICoreReleaseStage.entries
+            val stages = com.divinemaginmc.ai.provider.AICoreReleaseStage.entries
             stages.forEachIndexed { index, stage ->
                 SegmentedButton(
                     shape = SegmentedButtonDefaults.itemShape(index = index, count = stages.size),
@@ -1641,7 +1641,7 @@ private fun InstalledModelRow(
     model: Model,
     visionUnavailable: Boolean,
     allowVisionRetry: Boolean,
-    perfSample: me.rerere.locallm.LocalRuntimePreferences.PerfSample?,
+    perfSample: com.divinemaginmc.locallm.LocalRuntimePreferences.PerfSample?,
     onRename: (String) -> Unit,
     onDelete: () -> Unit,
     onRetryVision: () -> Unit,

@@ -3,7 +3,7 @@ package com.divinemaginmc.zovex.data.db.migrations
 import android.util.Log
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
-import me.rerere.ai.ui.UIMessage
+import com.divinemaginmc.ai.ui.UIMessage
 import com.divinemaginmc.zovex.data.model.MessageNode
 import com.divinemaginmc.zovex.data.db.DatabaseMigrationTracker
 import com.divinemaginmc.zovex.utils.JsonInstant

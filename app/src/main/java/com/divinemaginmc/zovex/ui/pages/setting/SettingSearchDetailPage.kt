@@ -1,8 +1,8 @@
 package com.divinemaginmc.zovex.ui.pages.setting
 
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.Play
-import me.rerere.hugeicons.stroke.Delete01
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.Play
+import com.divinemaginmc.hugeicons.stroke.Delete01
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -46,7 +46,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import me.rerere.highlight.LocalCodeHighlighter
+import com.divinemaginmc.highlight.LocalCodeHighlighter
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.ui.components.nav.BackButton
 import com.divinemaginmc.zovex.ui.components.richtext.HighlightCodeVisualTransformation
@@ -56,12 +56,12 @@ import com.divinemaginmc.zovex.ui.theme.CustomColors
 import com.divinemaginmc.zovex.ui.theme.JetbrainsMono
 import com.divinemaginmc.zovex.ui.theme.LocalDarkMode
 import com.divinemaginmc.zovex.utils.plus
-import me.rerere.search.DoubaoSearchMode
-import me.rerere.search.SearchCommonOptions
-import me.rerere.search.SearchResult
-import me.rerere.search.SearchService
-import me.rerere.search.SearchServiceOptions
-import me.rerere.search.limitedBy
+import com.divinemaginmc.search.DoubaoSearchMode
+import com.divinemaginmc.search.SearchCommonOptions
+import com.divinemaginmc.search.SearchResult
+import com.divinemaginmc.search.SearchService
+import com.divinemaginmc.search.SearchServiceOptions
+import com.divinemaginmc.search.limitedBy
 import org.koin.androidx.compose.koinViewModel
 import kotlin.uuid.Uuid
 

@@ -1,7 +1,7 @@
 package com.divinemaginmc.zovex.ui.pages.chat
 
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.Alert01
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.Alert01
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -10,7 +10,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
-import me.rerere.ai.core.MessageRole
+import com.divinemaginmc.ai.core.MessageRole
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.data.model.Conversation
 

@@ -3,7 +3,7 @@ package com.divinemaginmc.zovex.data.ai.tools
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import me.rerere.ai.ui.UIMessagePart
+import com.divinemaginmc.ai.ui.UIMessagePart
 import com.divinemaginmc.zovex.data.files.SkillMetadata
 import org.junit.Assert.assertEquals
 import org.junit.Rule

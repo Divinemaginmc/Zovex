@@ -1,8 +1,8 @@
 package com.divinemaginmc.zovex.ui.pages.assistant.detail
 
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.Add01
-import me.rerere.hugeicons.stroke.Delete01
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.Add01
+import com.divinemaginmc.hugeicons.stroke.Delete01
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -28,9 +28,9 @@ import androidx.compose.ui.unit.dp
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
-import me.rerere.ai.provider.CustomBody
-import me.rerere.ai.provider.CustomHeader
-import me.rerere.highlight.LocalCodeHighlighter
+import com.divinemaginmc.ai.provider.CustomBody
+import com.divinemaginmc.ai.provider.CustomHeader
+import com.divinemaginmc.highlight.LocalCodeHighlighter
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.ui.components.ui.CardGroup
 import com.divinemaginmc.zovex.ui.components.ui.SelectTextField

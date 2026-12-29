@@ -1,9 +1,9 @@
 package com.divinemaginmc.zovex.ui.pages.translator
 
 import android.content.ClipData
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.Clipboard
-import me.rerere.hugeicons.stroke.LanguageCircle
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.Clipboard
+import com.divinemaginmc.hugeicons.stroke.LanguageCircle
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Arrangement
@@ -54,7 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dokar.sonner.ToastType
 import kotlinx.coroutines.launch
-import me.rerere.ai.provider.ModelType
+import com.divinemaginmc.ai.provider.ModelType
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.ui.components.ai.ModelSelector
 import com.divinemaginmc.zovex.ui.components.nav.BackButton

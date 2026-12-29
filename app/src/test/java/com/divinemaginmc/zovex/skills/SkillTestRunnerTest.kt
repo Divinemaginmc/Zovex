@@ -3,7 +3,7 @@ package com.divinemaginmc.zovex.skills
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
-import me.rerere.ai.ui.UIMessagePart
+import com.divinemaginmc.ai.ui.UIMessagePart
 import com.divinemaginmc.zovex.data.files.SkillManager
 import com.divinemaginmc.zovex.data.model.Conversation
 import org.junit.Assert.assertEquals

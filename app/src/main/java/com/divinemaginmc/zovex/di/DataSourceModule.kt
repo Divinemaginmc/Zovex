@@ -6,8 +6,8 @@ import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.http.HttpHeaders
 import io.pebbletemplates.pebble.PebbleEngine
 import kotlinx.serialization.json.Json
-import me.rerere.ai.provider.ProviderManager
-import me.rerere.common.http.AcceptLanguageBuilder
+import com.divinemaginmc.ai.provider.ProviderManager
+import com.divinemaginmc.common.http.AcceptLanguageBuilder
 import com.divinemaginmc.zovex.BuildConfig
 import com.divinemaginmc.zovex.AppScope
 import com.divinemaginmc.zovex.data.ai.AIRequestInterceptor
@@ -43,7 +43,7 @@ import com.divinemaginmc.zovex.data.network.SettingsProxySelector
 import com.divinemaginmc.zovex.data.network.SettingsProxyAuthenticator
 import com.divinemaginmc.zovex.data.network.SettingsSocks5Authenticator
 import com.divinemaginmc.zovex.data.sync.webdav.WebDavSync
-import me.rerere.search.SearchService
+import com.divinemaginmc.search.SearchService
 import com.divinemaginmc.zovex.data.sync.S3Sync
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -372,7 +372,7 @@ val dataSourceModule = module {
             pm.providerDecorator = { provider -> decorateForUsage(provider, usageLedger) }
             pm.registerProvider(
                 "local_litert",
-                me.rerere.locallm.litert.LiteRtProvider(
+                com.divinemaginmc.locallm.litert.LiteRtProvider(
                     context = get(),
                     runtime = get(),
                     prefs = get(),
@@ -383,7 +383,7 @@ val dataSourceModule = module {
             )
             pm.registerProvider(
                 "local_llamacpp",
-                me.rerere.llamacpp.LlamaCppProvider(
+                com.divinemaginmc.llamacpp.LlamaCppProvider(
                     context = get(),
                     runtime = get(),
                     prefs = get(),

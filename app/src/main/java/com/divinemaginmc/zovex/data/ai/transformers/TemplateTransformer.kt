@@ -4,8 +4,8 @@ import io.pebbletemplates.pebble.PebbleEngine
 import io.pebbletemplates.pebble.loader.Loader
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
-import me.rerere.ai.ui.UIMessage
-import me.rerere.ai.ui.UIMessagePart
+import com.divinemaginmc.ai.ui.UIMessage
+import com.divinemaginmc.ai.ui.UIMessagePart
 import com.divinemaginmc.zovex.data.datastore.SettingsStore
 import com.divinemaginmc.zovex.utils.toLocalDate
 import com.divinemaginmc.zovex.utils.toLocalTime

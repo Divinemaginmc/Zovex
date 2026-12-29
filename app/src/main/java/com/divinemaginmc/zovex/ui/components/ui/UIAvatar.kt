@@ -51,9 +51,9 @@ import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
-import me.rerere.common.android.appTempFolder
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.Edit03
+import com.divinemaginmc.common.android.appTempFolder
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.Edit03
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.data.datastore.SettingsStore
 import com.divinemaginmc.zovex.data.files.FilesManager

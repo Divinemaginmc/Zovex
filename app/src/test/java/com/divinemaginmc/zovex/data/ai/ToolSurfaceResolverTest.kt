@@ -1,7 +1,7 @@
 package com.divinemaginmc.zovex.data.ai
 
-import me.rerere.ai.provider.Modality
-import me.rerere.ai.provider.Model
+import com.divinemaginmc.ai.provider.Modality
+import com.divinemaginmc.ai.provider.Model
 import com.divinemaginmc.zovex.data.ai.tools.ToolInvocationContext
 import com.divinemaginmc.zovex.data.model.Assistant
 import org.junit.Assert.assertEquals

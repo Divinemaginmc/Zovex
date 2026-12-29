@@ -4,12 +4,12 @@ import androidx.core.net.toFile
 import androidx.core.net.toUri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import me.rerere.ai.ui.UIMessage
-import me.rerere.ai.ui.UIMessagePart
-import me.rerere.document.DocxParser
-import me.rerere.document.EpubParser
-import me.rerere.document.PdfParser
-import me.rerere.document.PptxParser
+import com.divinemaginmc.ai.ui.UIMessage
+import com.divinemaginmc.ai.ui.UIMessagePart
+import com.divinemaginmc.document.DocxParser
+import com.divinemaginmc.document.EpubParser
+import com.divinemaginmc.document.PdfParser
+import com.divinemaginmc.document.PptxParser
 import com.divinemaginmc.zovex.utils.isAllowedFileType
 import java.io.File
 

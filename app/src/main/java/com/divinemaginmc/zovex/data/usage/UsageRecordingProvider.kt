@@ -2,20 +2,20 @@ package com.divinemaginmc.zovex.data.usage
 
 import android.util.Log
 import kotlinx.coroutines.flow.Flow
-import me.rerere.ai.core.TokenUsage
-import me.rerere.ai.provider.Provider
-import me.rerere.ai.provider.ProviderSetting
-import me.rerere.ai.provider.TextGenerationParams
-import me.rerere.ai.provider.TextGenerationResult
-import me.rerere.ai.ui.StreamChunk
-import me.rerere.ai.ui.UIMessage
+import com.divinemaginmc.ai.core.TokenUsage
+import com.divinemaginmc.ai.provider.Provider
+import com.divinemaginmc.ai.provider.ProviderSetting
+import com.divinemaginmc.ai.provider.TextGenerationParams
+import com.divinemaginmc.ai.provider.TextGenerationResult
+import com.divinemaginmc.ai.ui.StreamChunk
+import com.divinemaginmc.ai.ui.UIMessage
 
 private const val TAG = "UsageLedger"
 
 /**
  * P2-11c2 - the single collection point.
  *
- * Wraps whatever provider [me.rerere.ai.provider.ProviderManager] would have returned, so
+ * Wraps whatever provider [com.divinemaginmc.ai.provider.ProviderManager] would have returned, so
  * every text generation in the app - chat turn, tool-loop follow-ups, title, suggestion,
  * compaction, translation - is accounted for without changing a single call site.
  *

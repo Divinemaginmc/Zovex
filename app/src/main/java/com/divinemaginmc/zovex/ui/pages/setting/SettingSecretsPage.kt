@@ -29,9 +29,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dokar.sonner.ToastType
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.Delete01
-import me.rerere.hugeicons.stroke.Lock
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.Delete01
+import com.divinemaginmc.hugeicons.stroke.Lock
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.data.secrets.AgentSecretsStore
 import com.divinemaginmc.zovex.ui.components.nav.BackButton

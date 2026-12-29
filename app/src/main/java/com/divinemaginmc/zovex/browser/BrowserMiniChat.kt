@@ -52,11 +52,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
-import me.rerere.ai.core.MessageRole
-import me.rerere.ai.ui.UIMessagePart
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.Cancel01
-import me.rerere.hugeicons.stroke.Sparkles
+import com.divinemaginmc.ai.core.MessageRole
+import com.divinemaginmc.ai.ui.UIMessagePart
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.Cancel01
+import com.divinemaginmc.hugeicons.stroke.Sparkles
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.service.ChatService
 import org.koin.compose.koinInject

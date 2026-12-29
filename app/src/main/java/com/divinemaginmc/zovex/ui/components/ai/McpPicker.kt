@@ -42,10 +42,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastFilter
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.Alert01
-import me.rerere.hugeicons.stroke.Icon1stBracket
-import me.rerere.hugeicons.stroke.McpServer
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.Alert01
+import com.divinemaginmc.hugeicons.stroke.Icon1stBracket
+import com.divinemaginmc.hugeicons.stroke.McpServer
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.data.ai.mcp.McpManager
 import com.divinemaginmc.zovex.data.ai.mcp.McpServerConfig

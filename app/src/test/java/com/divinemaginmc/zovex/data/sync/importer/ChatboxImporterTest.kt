@@ -1,7 +1,7 @@
 package com.divinemaginmc.zovex.data.sync.importer
 
 import kotlinx.coroutines.runBlocking
-import me.rerere.ai.ui.UIMessagePart
+import com.divinemaginmc.ai.ui.UIMessagePart
 import com.divinemaginmc.zovex.data.model.Conversation
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals

@@ -23,9 +23,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import me.rerere.ai.core.ReasoningLevel
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.ArrowRight01
+import com.divinemaginmc.ai.core.ReasoningLevel
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.ArrowRight01
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.data.ai.prompts.DEFAULT_COMPRESS_PROMPT
 import com.divinemaginmc.zovex.data.ai.prompts.DEFAULT_OCR_PROMPT

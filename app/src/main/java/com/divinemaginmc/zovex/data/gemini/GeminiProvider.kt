@@ -26,27 +26,27 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
-import me.rerere.ai.core.MessageRole
-import me.rerere.ai.provider.ImageGenerationParams
-import me.rerere.ai.provider.Modality
-import me.rerere.ai.provider.Model
-import me.rerere.ai.provider.ModelAbility
-import me.rerere.ai.provider.Provider
-import me.rerere.ai.provider.ProviderSetting
-import me.rerere.ai.provider.TextGenerationParams
-import me.rerere.ai.provider.TextGenerationResult
-import me.rerere.ai.provider.providers.google.CODE_ASSIST_SAFETY_CATEGORIES
-import me.rerere.ai.provider.providers.google.GoogleProvider
-import me.rerere.ai.ui.ImageGenerationItem
-import me.rerere.ai.ui.MessageChunk
-import me.rerere.ai.ui.StreamChunk
-import me.rerere.ai.ui.StreamChunkHandler
-import me.rerere.ai.ui.UIMessage
-import me.rerere.ai.ui.UIMessagePart
-import me.rerere.ai.util.HttpException
-import me.rerere.ai.util.stringSafe
-import me.rerere.ai.util.toHeaders
-import me.rerere.common.android.Logging
+import com.divinemaginmc.ai.core.MessageRole
+import com.divinemaginmc.ai.provider.ImageGenerationParams
+import com.divinemaginmc.ai.provider.Modality
+import com.divinemaginmc.ai.provider.Model
+import com.divinemaginmc.ai.provider.ModelAbility
+import com.divinemaginmc.ai.provider.Provider
+import com.divinemaginmc.ai.provider.ProviderSetting
+import com.divinemaginmc.ai.provider.TextGenerationParams
+import com.divinemaginmc.ai.provider.TextGenerationResult
+import com.divinemaginmc.ai.provider.providers.google.CODE_ASSIST_SAFETY_CATEGORIES
+import com.divinemaginmc.ai.provider.providers.google.GoogleProvider
+import com.divinemaginmc.ai.ui.ImageGenerationItem
+import com.divinemaginmc.ai.ui.MessageChunk
+import com.divinemaginmc.ai.ui.StreamChunk
+import com.divinemaginmc.ai.ui.StreamChunkHandler
+import com.divinemaginmc.ai.ui.UIMessage
+import com.divinemaginmc.ai.ui.UIMessagePart
+import com.divinemaginmc.ai.util.HttpException
+import com.divinemaginmc.ai.util.stringSafe
+import com.divinemaginmc.ai.util.toHeaders
+import com.divinemaginmc.common.android.Logging
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -568,7 +568,7 @@ private fun stripThinkingConfigForGptOss(modelId: String, request: JsonObject): 
  *
  * Code Assist fronts Anthropic models as well as Gemini, and Anthropic rejects any request whose
  * thinking budget is under 1024 tokens. Gemini's own reasoning levels can ask for less (e.g.
- * [me.rerere.ai.core.ReasoningLevel.LOW] is 1000), so anything in 1..1023 is raised here; `0`
+ * [com.divinemaginmc.ai.core.ReasoningLevel.LOW] is 1000), so anything in 1..1023 is raised here; `0`
  * (reasoning off) and budgets already at or above the floor are left untouched, as is the
  * `thinkingLevel` string used by Gemini-3 models. Must run before
  * [raiseMaxTokensAboveThinkingBudget] so that function sees the clamped budget.

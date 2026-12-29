@@ -1,13 +1,13 @@
 package com.divinemaginmc.zovex.data.gemini
 
-import me.rerere.ai.core.MessageRole
-import me.rerere.ai.ui.GoogleThoughtMetadata
-import me.rerere.ai.ui.MessageChunk
-import me.rerere.ai.ui.StreamChunk
-import me.rerere.ai.ui.UIMessage
-import me.rerere.ai.ui.UIMessageChoice
-import me.rerere.ai.ui.UIMessagePart
-import me.rerere.ai.ui.toMetadata
+import com.divinemaginmc.ai.core.MessageRole
+import com.divinemaginmc.ai.ui.GoogleThoughtMetadata
+import com.divinemaginmc.ai.ui.MessageChunk
+import com.divinemaginmc.ai.ui.StreamChunk
+import com.divinemaginmc.ai.ui.UIMessage
+import com.divinemaginmc.ai.ui.UIMessageChoice
+import com.divinemaginmc.ai.ui.UIMessagePart
+import com.divinemaginmc.ai.ui.toMetadata
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

@@ -16,9 +16,9 @@ import com.termux.terminal.TerminalSessionClient
 import com.termux.view.TerminalView
 import com.termux.view.TerminalViewClient
 import com.divinemaginmc.zovex.data.files.FileFolders
-import me.rerere.workspace.RootfsPatchOptions
-import me.rerere.workspace.RootfsPatcher
-import me.rerere.workspace.WorkspaceManager
+import com.divinemaginmc.workspace.RootfsPatchOptions
+import com.divinemaginmc.workspace.RootfsPatcher
+import com.divinemaginmc.workspace.WorkspaceManager
 import java.io.File
 
 internal fun createWorkspaceTerminalSession(

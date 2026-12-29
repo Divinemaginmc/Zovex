@@ -1,6 +1,6 @@
 package com.divinemaginmc.zovex.data.ai.transformers
 
-import me.rerere.ai.ui.UIMessage
+import com.divinemaginmc.ai.ui.UIMessage
 import com.divinemaginmc.zovex.data.files.FilesManager
 import org.koin.java.KoinJavaComponent.getKoin
 

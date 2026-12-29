@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import me.rerere.ai.ui.UIMessagePart
+import com.divinemaginmc.ai.ui.UIMessagePart
 import com.divinemaginmc.zovex.data.agentrun.AgentRunKind
 import com.divinemaginmc.zovex.data.agentrun.AgentRunRepository
 import com.divinemaginmc.zovex.data.agentrun.AgentRunStatus

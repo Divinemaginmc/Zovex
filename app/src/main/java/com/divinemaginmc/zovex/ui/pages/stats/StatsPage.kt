@@ -1,14 +1,14 @@
 package com.divinemaginmc.zovex.ui.pages.stats
 
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.ArrowDown01
-import me.rerere.hugeicons.stroke.ArrowUp01
-import me.rerere.hugeicons.stroke.ChartColumn
-import me.rerere.hugeicons.stroke.Database02
-import me.rerere.hugeicons.stroke.Message01
-import me.rerere.hugeicons.stroke.Robot01
-import me.rerere.hugeicons.stroke.Rocket01
-import me.rerere.hugeicons.stroke.Zap
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.ArrowDown01
+import com.divinemaginmc.hugeicons.stroke.ArrowUp01
+import com.divinemaginmc.hugeicons.stroke.ChartColumn
+import com.divinemaginmc.hugeicons.stroke.Database02
+import com.divinemaginmc.hugeicons.stroke.Message01
+import com.divinemaginmc.hugeicons.stroke.Robot01
+import com.divinemaginmc.hugeicons.stroke.Rocket01
+import com.divinemaginmc.hugeicons.stroke.Zap
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable

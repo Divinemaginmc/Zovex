@@ -1,15 +1,15 @@
 package com.divinemaginmc.zovex.ui.pages.setting
 
 import android.net.Uri
-import me.rerere.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.HugeIcons
 import com.divinemaginmc.zovex.ui.pages.setting.components.ProviderRequirement
-import me.rerere.hugeicons.stroke.Camera01
-import me.rerere.hugeicons.stroke.DragDropHorizontal
-import me.rerere.hugeicons.stroke.Image02
-import me.rerere.hugeicons.stroke.FileImport
-import me.rerere.hugeicons.stroke.Add01
-import me.rerere.hugeicons.stroke.Search01
-import me.rerere.hugeicons.stroke.Cancel01
+import com.divinemaginmc.hugeicons.stroke.Camera01
+import com.divinemaginmc.hugeicons.stroke.DragDropHorizontal
+import com.divinemaginmc.hugeicons.stroke.Image02
+import com.divinemaginmc.hugeicons.stroke.FileImport
+import com.divinemaginmc.hugeicons.stroke.Add01
+import com.divinemaginmc.hugeicons.stroke.Search01
+import com.divinemaginmc.hugeicons.stroke.Cancel01
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
@@ -69,7 +69,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dokar.sonner.ToastType
 import io.github.g00fy2.quickie.QRResult
 import io.github.g00fy2.quickie.ScanQRCode
-import me.rerere.ai.provider.ProviderSetting
+import com.divinemaginmc.ai.provider.ProviderSetting
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.Screen
 import com.divinemaginmc.zovex.data.datastore.ProviderCategory

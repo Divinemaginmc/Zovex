@@ -1,6 +1,6 @@
 package com.divinemaginmc.zovex.data.search
 
-import me.rerere.search.SearchServiceOptions
+import com.divinemaginmc.search.SearchServiceOptions
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test

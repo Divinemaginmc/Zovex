@@ -1,6 +1,6 @@
 package com.divinemaginmc.zovex.subagent
 
-import me.rerere.ai.core.Tool
+import com.divinemaginmc.ai.core.Tool
 import com.divinemaginmc.zovex.data.agentdef.AgentDefinition
 import com.divinemaginmc.zovex.data.agentdef.AgentNamespace
 import com.divinemaginmc.zovex.data.agentdef.toAssistant

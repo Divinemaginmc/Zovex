@@ -42,11 +42,11 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import me.rerere.asr.ASRState
+import com.divinemaginmc.asr.ASRState
 import com.divinemaginmc.zovex.R
-import me.rerere.asr.ASRStatus
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.Voice
+import com.divinemaginmc.asr.ASRStatus
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.Voice
 
 private enum class AsrDisplayState {
     Idle, Connecting, Active

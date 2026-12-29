@@ -8,8 +8,8 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import me.rerere.ai.core.Tool
-import me.rerere.ai.ui.UIMessagePart
+import com.divinemaginmc.ai.core.Tool
+import com.divinemaginmc.ai.ui.UIMessagePart
 import com.divinemaginmc.zovex.data.db.AppDatabase
 import com.divinemaginmc.zovex.data.db.entity.ScheduledJobEntity
 import com.divinemaginmc.zovex.data.db.entity.ScheduledJobRunEntity

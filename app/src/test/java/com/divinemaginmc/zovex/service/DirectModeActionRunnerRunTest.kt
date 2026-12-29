@@ -3,8 +3,8 @@ package com.divinemaginmc.zovex.service
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonObject
-import me.rerere.ai.core.Tool
-import me.rerere.ai.ui.UIMessagePart
+import com.divinemaginmc.ai.core.Tool
+import com.divinemaginmc.ai.ui.UIMessagePart
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue

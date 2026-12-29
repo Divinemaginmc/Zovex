@@ -45,11 +45,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dokar.sonner.ToastType
 import kotlinx.coroutines.launch
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.Add01
-import me.rerere.hugeicons.stroke.Delete01
-import me.rerere.hugeicons.stroke.Edit01
-import me.rerere.hugeicons.stroke.Play
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.Add01
+import com.divinemaginmc.hugeicons.stroke.Delete01
+import com.divinemaginmc.hugeicons.stroke.Edit01
+import com.divinemaginmc.hugeicons.stroke.Play
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.data.db.entity.SshHostEntity
 import com.divinemaginmc.zovex.data.ssh.KnownHostEntry

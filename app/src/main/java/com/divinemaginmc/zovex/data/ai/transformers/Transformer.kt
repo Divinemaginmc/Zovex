@@ -2,8 +2,8 @@ package com.divinemaginmc.zovex.data.ai.transformers
 
 import android.content.Context
 import kotlinx.coroutines.flow.MutableStateFlow
-import me.rerere.ai.provider.Model
-import me.rerere.ai.ui.UIMessage
+import com.divinemaginmc.ai.provider.Model
+import com.divinemaginmc.ai.ui.UIMessage
 import com.divinemaginmc.zovex.data.datastore.Settings
 import com.divinemaginmc.zovex.data.model.Assistant
 import kotlin.uuid.Uuid

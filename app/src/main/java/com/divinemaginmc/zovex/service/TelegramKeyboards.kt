@@ -6,9 +6,9 @@ import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import me.rerere.ai.provider.Model
-import me.rerere.ai.provider.ModelType
-import me.rerere.ai.provider.ProviderSetting
+import com.divinemaginmc.ai.provider.Model
+import com.divinemaginmc.ai.provider.ModelType
+import com.divinemaginmc.ai.provider.ProviderSetting
 import com.divinemaginmc.zovex.data.telegram.TelegramHtmlRenderer
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger

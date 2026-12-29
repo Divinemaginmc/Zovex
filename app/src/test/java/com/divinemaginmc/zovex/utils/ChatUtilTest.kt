@@ -45,8 +45,8 @@ class ChatUtilTest {
             "app.apk",
             "application/vnd.android.package-archive",
         )
-        assertTrue(image is me.rerere.ai.ui.UIMessagePart.Image)
-        assertTrue(doc is me.rerere.ai.ui.UIMessagePart.Document)
-        assertEquals("app.apk", (doc as me.rerere.ai.ui.UIMessagePart.Document).fileName)
+        assertTrue(image is com.divinemaginmc.ai.ui.UIMessagePart.Image)
+        assertTrue(doc is com.divinemaginmc.ai.ui.UIMessagePart.Document)
+        assertEquals("app.apk", (doc as com.divinemaginmc.ai.ui.UIMessagePart.Document).fileName)
     }
 }

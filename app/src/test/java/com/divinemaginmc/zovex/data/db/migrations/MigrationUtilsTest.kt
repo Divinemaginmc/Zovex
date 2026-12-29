@@ -21,7 +21,7 @@ class MigrationUtilsTest {
     @Test
     fun `rewrites fully-qualified part type to short serial name`() {
         val input = """
-            [{"role":"user","parts":[{"type":"me.rerere.ai.ui.UIMessagePart.Text","text":"hi"}]}]
+            [{"role":"user","parts":[{"type":"com.divinemaginmc.ai.ui.UIMessagePart.Text","text":"hi"}]}]
         """.trimIndent()
         val out = JsonInstant.parseToJsonElement(migrateMessagesJson(input)).jsonArray
         val part = out[0].jsonObject["parts"]!!.jsonArray[0].jsonObject
@@ -47,7 +47,7 @@ class MigrationUtilsTest {
     fun `rewrites nested output part types recursively`() {
         val input = """
             [{"role":"assistant","parts":[
-              {"type":"me.rerere.ai.ui.UIMessagePart.Tool","output":[
+              {"type":"com.divinemaginmc.ai.ui.UIMessagePart.Tool","output":[
                 {"type":"UIMessagePart.Text","text":"nested"}
               ]}
             ]}]

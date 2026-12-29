@@ -6,8 +6,8 @@ import io.ktor.server.response.respond
 import io.ktor.server.routing.post
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.route
-import me.rerere.ai.provider.BuiltInTools
-import me.rerere.ai.provider.ModelType
+import com.divinemaginmc.ai.provider.BuiltInTools
+import com.divinemaginmc.ai.provider.ModelType
 import com.divinemaginmc.zovex.data.datastore.SettingsStore
 import com.divinemaginmc.zovex.data.datastore.findModelById
 import com.divinemaginmc.zovex.web.BadRequestException

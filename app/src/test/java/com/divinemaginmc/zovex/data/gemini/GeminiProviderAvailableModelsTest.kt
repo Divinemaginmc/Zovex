@@ -1,9 +1,9 @@
 package com.divinemaginmc.zovex.data.gemini
 
 import kotlinx.serialization.json.Json
-import me.rerere.ai.provider.Modality
-import me.rerere.ai.provider.Model
-import me.rerere.ai.provider.ModelAbility
+import com.divinemaginmc.ai.provider.Modality
+import com.divinemaginmc.ai.provider.Model
+import com.divinemaginmc.ai.provider.ModelAbility
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

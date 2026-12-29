@@ -1,9 +1,9 @@
 package com.divinemaginmc.zovex.ui.pages.setting.components
 
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.ArrowDown01
-import me.rerere.hugeicons.stroke.ArrowUp01
-import me.rerere.hugeicons.stroke.Refresh03
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.ArrowDown01
+import com.divinemaginmc.hugeicons.stroke.ArrowUp01
+import com.divinemaginmc.hugeicons.stroke.Refresh03
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,9 +27,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import me.rerere.ai.provider.BalanceOption
-import me.rerere.ai.provider.ProviderSetting
-import me.rerere.common.http.isJsonExprValid
+import com.divinemaginmc.ai.provider.BalanceOption
+import com.divinemaginmc.ai.provider.ProviderSetting
+import com.divinemaginmc.common.http.isJsonExprValid
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.data.datastore.DEFAULT_PROVIDERS
 import com.divinemaginmc.zovex.ui.theme.JetbrainsMono

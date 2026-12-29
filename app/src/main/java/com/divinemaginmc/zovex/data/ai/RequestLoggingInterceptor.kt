@@ -1,8 +1,8 @@
 package com.divinemaginmc.zovex.data.ai
 
-import me.rerere.common.android.LogEntry
-import me.rerere.common.android.LogLevel
-import me.rerere.common.android.Logging
+import com.divinemaginmc.common.android.LogEntry
+import com.divinemaginmc.common.android.LogLevel
+import com.divinemaginmc.common.android.Logging
 import okhttp3.Interceptor
 import okhttp3.Response
 import okio.Buffer

@@ -5,7 +5,7 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverter
 import androidx.room.TypeConverters
-import me.rerere.ai.core.TokenUsage
+import com.divinemaginmc.ai.core.TokenUsage
 import com.divinemaginmc.zovex.data.agentrun.AgentRun
 import com.divinemaginmc.zovex.data.agentrun.AgentRunDao
 import com.divinemaginmc.zovex.data.db.dao.ConversationDAO

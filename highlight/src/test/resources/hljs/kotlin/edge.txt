@@ -2,7 +2,7 @@
 
 @file:JvmName("Edge")
 
-package me.rerere.edge
+package com.divinemaginmc.edge
 
 import kotlin.reflect.KClass
 

@@ -11,8 +11,8 @@ import androidx.room.withTransaction
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import me.rerere.ai.ui.UIMessage
-import me.rerere.common.android.Logging
+import com.divinemaginmc.ai.ui.UIMessage
+import com.divinemaginmc.common.android.Logging
 import com.divinemaginmc.zovex.data.db.AppDatabase
 import com.divinemaginmc.zovex.data.db.fts.MessageFtsManager
 import com.divinemaginmc.zovex.data.db.fts.MessageSearchSort

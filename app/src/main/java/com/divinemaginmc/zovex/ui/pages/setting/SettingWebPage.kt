@@ -3,11 +3,11 @@ package com.divinemaginmc.zovex.ui.pages.setting
 import android.content.Intent
 import android.os.Build
 
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.View
-import me.rerere.hugeicons.stroke.ViewOff
-import me.rerere.hugeicons.stroke.Play
-import me.rerere.hugeicons.stroke.StopCircle
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.View
+import com.divinemaginmc.hugeicons.stroke.ViewOff
+import com.divinemaginmc.hugeicons.stroke.Play
+import com.divinemaginmc.hugeicons.stroke.StopCircle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -50,7 +50,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
-import me.rerere.hugeicons.stroke.Stop
+import com.divinemaginmc.hugeicons.stroke.Stop
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.data.datastore.SettingsStore
 import com.divinemaginmc.zovex.service.WebServerService

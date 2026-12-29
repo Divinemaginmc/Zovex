@@ -7,10 +7,10 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import me.rerere.ai.provider.Model
-import me.rerere.ai.provider.ProviderSetting
-import me.rerere.ai.registry.ModelRegistry
-import me.rerere.common.http.jsonObjectOrNull
+import com.divinemaginmc.ai.provider.Model
+import com.divinemaginmc.ai.provider.ProviderSetting
+import com.divinemaginmc.ai.registry.ModelRegistry
+import com.divinemaginmc.common.http.jsonObjectOrNull
 import com.divinemaginmc.zovex.utils.JsonInstant
 import java.io.File
 import java.util.zip.ZipFile

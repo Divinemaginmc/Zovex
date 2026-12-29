@@ -35,11 +35,11 @@ import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.glass.hazeGlass
 import kotlinx.coroutines.launch
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.Cancel01
-import me.rerere.hugeicons.stroke.LeftToRightListBullet
-import me.rerere.hugeicons.stroke.Menu03
-import me.rerere.hugeicons.stroke.MessageAdd01
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.Cancel01
+import com.divinemaginmc.hugeicons.stroke.LeftToRightListBullet
+import com.divinemaginmc.hugeicons.stroke.Menu03
+import com.divinemaginmc.hugeicons.stroke.MessageAdd01
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.data.datastore.Settings
 import com.divinemaginmc.zovex.data.datastore.resolveChatModel

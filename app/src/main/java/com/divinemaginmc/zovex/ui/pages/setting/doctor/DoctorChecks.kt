@@ -7,7 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import me.rerere.ai.provider.ProviderSetting
+import com.divinemaginmc.ai.provider.ProviderSetting
 import com.divinemaginmc.zovex.BuildConfig
 import com.divinemaginmc.zovex.data.ai.AssistantResolver
 import com.divinemaginmc.zovex.data.ai.mcp.McpManager
@@ -174,7 +174,7 @@ class DoctorChecks(
     // Surface the persisted LiteRT accelerator decision so the user can see whether their
     // local models actually engaged GPU/NPU or silently fell back to CPU.
     // Nullable + defaulted same as the others above for legacy test path compatibility.
-    private val localRuntimePreferences: me.rerere.locallm.LocalRuntimePreferences? = null,
+    private val localRuntimePreferences: com.divinemaginmc.locallm.LocalRuntimePreferences? = null,
     // Doctor refresh: backs the skills.* rows. Nullable + defaulted same as the others.
     private val skillManager: SkillManager? = null,
     // Doctor refresh: backs the service.mcp_servers row. Nullable + defaulted same as the others.
@@ -1083,20 +1083,20 @@ class DoctorChecks(
             val provs = settings.providers
             val configured = provs.count { p ->
                 when (p) {
-                    is me.rerere.ai.provider.ProviderSetting.OpenAI -> p.apiKey.isNotBlank()
-                    is me.rerere.ai.provider.ProviderSetting.Google -> p.apiKey.isNotBlank()
-                    is me.rerere.ai.provider.ProviderSetting.Claude -> p.apiKey.isNotBlank()
-                    is me.rerere.ai.provider.ProviderSetting.AICore -> p.enabled  // on-device, no API key
+                    is com.divinemaginmc.ai.provider.ProviderSetting.OpenAI -> p.apiKey.isNotBlank()
+                    is com.divinemaginmc.ai.provider.ProviderSetting.Google -> p.apiKey.isNotBlank()
+                    is com.divinemaginmc.ai.provider.ProviderSetting.Claude -> p.apiKey.isNotBlank()
+                    is com.divinemaginmc.ai.provider.ProviderSetting.AICore -> p.enabled  // on-device, no API key
                     // Local provider (LiteRT): usable when enabled AND at least one model has
                     // been loaded/downloaded. A disabled provider with no models is the factory
                     // default — don't count it.
-                    is me.rerere.ai.provider.ProviderSetting.LiteRtLocal -> p.enabled && p.models.isNotEmpty()
+                    is com.divinemaginmc.ai.provider.ProviderSetting.LiteRtLocal -> p.enabled && p.models.isNotEmpty()
                     // Local provider (llama.cpp): usable when enabled AND at least one model
                     // has been loaded, same criterion as LiteRT above.
-                    is me.rerere.ai.provider.ProviderSetting.LlamaCppLocal -> p.enabled && p.models.isNotEmpty()
-                    is me.rerere.ai.provider.ProviderSetting.Codex -> p.enabled  // OAuth, no API key
-                    is me.rerere.ai.provider.ProviderSetting.Grok -> p.enabled  // OAuth, no API key
-                    is me.rerere.ai.provider.ProviderSetting.GeminiOAuth -> p.enabled  // OAuth, no API key
+                    is com.divinemaginmc.ai.provider.ProviderSetting.LlamaCppLocal -> p.enabled && p.models.isNotEmpty()
+                    is com.divinemaginmc.ai.provider.ProviderSetting.Codex -> p.enabled  // OAuth, no API key
+                    is com.divinemaginmc.ai.provider.ProviderSetting.Grok -> p.enabled  // OAuth, no API key
+                    is com.divinemaginmc.ai.provider.ProviderSetting.GeminiOAuth -> p.enabled  // OAuth, no API key
                 }
             }
             add(
@@ -1119,8 +1119,8 @@ class DoctorChecks(
         runCatching {
             val prefs = localRuntimePreferences
             if (prefs != null) {
-                val accel = prefs.acceleratorFlow(me.rerere.locallm.LocalRuntime.LiteRT).first()
-                val forceCpu = prefs.forceCpu(me.rerere.locallm.LocalRuntime.LiteRT)
+                val accel = prefs.acceleratorFlow(com.divinemaginmc.locallm.LocalRuntime.LiteRT).first()
+                val forceCpu = prefs.forceCpu(com.divinemaginmc.locallm.LocalRuntime.LiteRT)
                 val detail = when {
                     accel == null -> context.getString(R.string.doctor_detail_accel_not_probed)
                     forceCpu && accel == "CPU" ->
@@ -1155,7 +1155,7 @@ class DoctorChecks(
                 // can see at a glance whether the runtime is hitting expected rates. We
                 // INFO when present; WARN never (the model could legitimately be slow on a
                 // weak device — the user knows their hardware better than we do).
-                val perfMap = prefs.perfTelemetryFlow(me.rerere.locallm.LocalRuntime.LiteRT).first()
+                val perfMap = prefs.perfTelemetryFlow(com.divinemaginmc.locallm.LocalRuntime.LiteRT).first()
                 if (perfMap.isNotEmpty()) {
                     val rows = perfMap.values.sortedByDescending { it.sampledAtMs }
                     val detail = rows.joinToString("\n") { s ->
@@ -1183,7 +1183,7 @@ class DoctorChecks(
                 // OEM linker namespace (One UI / OriginOS) hitting upstream LiteRT-LM
                 // issue #2292 (gpu_backend_opengl.cc:CreateSharedMemoryManager UNIMPLEMENTED).
                 val visionUnavailable = prefs
-                    .visionUnavailableFlow(me.rerere.locallm.LocalRuntime.LiteRT).first()
+                    .visionUnavailableFlow(com.divinemaginmc.locallm.LocalRuntime.LiteRT).first()
                 if (visionUnavailable.isNotEmpty()) {
                     add(
                         DoctorCheck(
@@ -1211,7 +1211,7 @@ class DoctorChecks(
         runCatching {
             val prefs = localRuntimePreferences
             if (prefs != null) {
-                val installed = prefs.installedModels(me.rerere.locallm.LocalRuntime.LlamaCpp)
+                val installed = prefs.installedModels(com.divinemaginmc.locallm.LocalRuntime.LlamaCpp)
                 val status = llamaCppModelStatus(installed)
                 val detail = when {
                     status.total == 0 -> context.getString(R.string.doctor_detail_no_llama_models)
@@ -1822,7 +1822,7 @@ class DoctorChecks(
 
 /**
  * Pure decision logic backing the "net.llamacpp_models" row: given the filename ->
- * absolute-path map from [me.rerere.locallm.LocalRuntimePreferences.installedModels],
+ * absolute-path map from [com.divinemaginmc.locallm.LocalRuntimePreferences.installedModels],
  * report the total installed count and which filenames' backing file is no longer on
  * disk. Extracted to a top-level function (rather than left inline) so it's unit-testable
  * on the JVM without an Android Context — [DoctorChecks] itself needs one for every other

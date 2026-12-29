@@ -24,10 +24,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import me.rerere.ai.provider.Model
-import me.rerere.ai.provider.ModelPricing
-import me.rerere.ai.provider.OffPeakRates
-import me.rerere.ai.provider.PeakWindow
+import com.divinemaginmc.ai.provider.Model
+import com.divinemaginmc.ai.provider.ModelPricing
+import com.divinemaginmc.ai.provider.OffPeakRates
+import com.divinemaginmc.ai.provider.PeakWindow
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.data.usage.PriceEntrySpec
 import com.divinemaginmc.zovex.data.usage.PriceTableSpec

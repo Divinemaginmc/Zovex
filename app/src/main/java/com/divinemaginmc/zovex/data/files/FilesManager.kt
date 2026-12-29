@@ -14,9 +14,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import me.rerere.ai.ui.UIMessage
-import me.rerere.ai.ui.UIMessagePart
-import me.rerere.common.android.Logging
+import com.divinemaginmc.ai.ui.UIMessage
+import com.divinemaginmc.ai.ui.UIMessagePart
+import com.divinemaginmc.common.android.Logging
 import com.divinemaginmc.zovex.AppScope
 import com.divinemaginmc.zovex.data.db.entity.ManagedFileEntity
 import com.divinemaginmc.zovex.data.repository.FilesRepository

@@ -1,14 +1,14 @@
 package com.divinemaginmc.zovex.ui.pages.assistant.detail
 
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.BookOpen01
-import me.rerere.hugeicons.stroke.Brain02
-import me.rerere.hugeicons.stroke.ArrowRight01
-import me.rerere.hugeicons.stroke.Code
-import me.rerere.hugeicons.stroke.Message02
-import me.rerere.hugeicons.stroke.Settings03
-import me.rerere.hugeicons.stroke.Puzzle
-import me.rerere.hugeicons.stroke.Wrench01
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.BookOpen01
+import com.divinemaginmc.hugeicons.stroke.Brain02
+import com.divinemaginmc.hugeicons.stroke.ArrowRight01
+import com.divinemaginmc.hugeicons.stroke.Code
+import com.divinemaginmc.hugeicons.stroke.Message02
+import com.divinemaginmc.hugeicons.stroke.Settings03
+import com.divinemaginmc.hugeicons.stroke.Puzzle
+import com.divinemaginmc.hugeicons.stroke.Wrench01
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column

@@ -1,8 +1,8 @@
 package com.divinemaginmc.zovex.data.ai.tools
 
-import me.rerere.ai.core.InputSchema
+import com.divinemaginmc.ai.core.InputSchema
 import com.divinemaginmc.zovex.data.datastore.Settings
-import me.rerere.search.SearchServiceOptions
+import com.divinemaginmc.search.SearchServiceOptions
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

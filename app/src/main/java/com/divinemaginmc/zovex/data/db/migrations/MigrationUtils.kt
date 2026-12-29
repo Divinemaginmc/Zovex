@@ -5,42 +5,42 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
-import me.rerere.ai.ui.UIMessage
-import me.rerere.ai.ui.migrateToolNodes
+import com.divinemaginmc.ai.ui.UIMessage
+import com.divinemaginmc.ai.ui.migrateToolNodes
 import com.divinemaginmc.zovex.utils.JsonInstant
 import com.divinemaginmc.zovex.utils.jsonPrimitiveOrNull
 
 internal val partTypeMapping = mapOf(
     "Text" to "text",
     "UIMessagePart.Text" to "text",
-    "me.rerere.ai.ui.UIMessagePart.Text" to "text",
+    "com.divinemaginmc.ai.ui.UIMessagePart.Text" to "text",
     "Image" to "image",
     "UIMessagePart.Image" to "image",
-    "me.rerere.ai.ui.UIMessagePart.Image" to "image",
+    "com.divinemaginmc.ai.ui.UIMessagePart.Image" to "image",
     "Video" to "video",
     "UIMessagePart.Video" to "video",
-    "me.rerere.ai.ui.UIMessagePart.Video" to "video",
+    "com.divinemaginmc.ai.ui.UIMessagePart.Video" to "video",
     "Audio" to "audio",
     "UIMessagePart.Audio" to "audio",
-    "me.rerere.ai.ui.UIMessagePart.Audio" to "audio",
+    "com.divinemaginmc.ai.ui.UIMessagePart.Audio" to "audio",
     "Document" to "document",
     "UIMessagePart.Document" to "document",
-    "me.rerere.ai.ui.UIMessagePart.Document" to "document",
+    "com.divinemaginmc.ai.ui.UIMessagePart.Document" to "document",
     "Reasoning" to "reasoning",
     "UIMessagePart.Reasoning" to "reasoning",
-    "me.rerere.ai.ui.UIMessagePart.Reasoning" to "reasoning",
+    "com.divinemaginmc.ai.ui.UIMessagePart.Reasoning" to "reasoning",
     "Search" to "search",
     "UIMessagePart.Search" to "search",
-    "me.rerere.ai.ui.UIMessagePart.Search" to "search",
+    "com.divinemaginmc.ai.ui.UIMessagePart.Search" to "search",
     "ToolCall" to "tool_call",
     "UIMessagePart.ToolCall" to "tool_call",
-    "me.rerere.ai.ui.UIMessagePart.ToolCall" to "tool_call",
+    "com.divinemaginmc.ai.ui.UIMessagePart.ToolCall" to "tool_call",
     "ToolResult" to "tool_result",
     "UIMessagePart.ToolResult" to "tool_result",
-    "me.rerere.ai.ui.UIMessagePart.ToolResult" to "tool_result",
+    "com.divinemaginmc.ai.ui.UIMessagePart.ToolResult" to "tool_result",
     "Tool" to "tool",
     "UIMessagePart.Tool" to "tool",
-    "me.rerere.ai.ui.UIMessagePart.Tool" to "tool",
+    "com.divinemaginmc.ai.ui.UIMessagePart.Tool" to "tool",
 )
 
 internal fun migrateMessagesJson(messagesJson: String): String {

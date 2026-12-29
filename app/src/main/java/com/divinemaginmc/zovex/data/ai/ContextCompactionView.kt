@@ -2,7 +2,7 @@ package com.divinemaginmc.zovex.data.ai
 
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import me.rerere.ai.ui.UIMessage
+import com.divinemaginmc.ai.ui.UIMessage
 import com.divinemaginmc.zovex.data.model.Conversation
 import com.divinemaginmc.zovex.data.model.ConversationCompaction
 import com.divinemaginmc.zovex.data.model.MessageNode

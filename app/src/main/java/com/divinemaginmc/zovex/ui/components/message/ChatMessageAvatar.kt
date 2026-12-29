@@ -11,10 +11,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import me.rerere.ai.core.MessageRole
-import me.rerere.ai.provider.Model
-import me.rerere.ai.ui.UIMessage
-import me.rerere.ai.ui.isEmptyUIMessage
+import com.divinemaginmc.ai.core.MessageRole
+import com.divinemaginmc.ai.provider.Model
+import com.divinemaginmc.ai.ui.UIMessage
+import com.divinemaginmc.ai.ui.isEmptyUIMessage
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.data.model.Assistant
 import com.divinemaginmc.zovex.data.model.Avatar

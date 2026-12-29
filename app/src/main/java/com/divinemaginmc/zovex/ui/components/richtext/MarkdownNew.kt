@@ -74,8 +74,8 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.sample
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.Tick01
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.Tick01
 import com.divinemaginmc.zovex.ui.components.table.DataTable
 import com.divinemaginmc.zovex.ui.context.LocalSettings
 import com.divinemaginmc.zovex.ui.theme.JetbrainsMono

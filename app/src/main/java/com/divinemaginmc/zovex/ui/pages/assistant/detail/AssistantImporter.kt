@@ -35,7 +35,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import me.rerere.ai.ui.UIMessage
+import com.divinemaginmc.ai.ui.UIMessage
 import com.divinemaginmc.zovex.data.model.Assistant
 import com.divinemaginmc.zovex.data.files.FilesManager
 import com.divinemaginmc.zovex.ui.components.ui.AutoAIIcon

@@ -3,7 +3,7 @@ package com.divinemaginmc.zovex.service
 import android.util.Log
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
-import me.rerere.ai.ui.UIMessagePart
+import com.divinemaginmc.ai.ui.UIMessagePart
 import com.divinemaginmc.zovex.data.telegram.AttachmentKind
 import com.divinemaginmc.zovex.data.telegram.TelegramAttachment
 import com.divinemaginmc.zovex.data.telegram.TelegramBotClient

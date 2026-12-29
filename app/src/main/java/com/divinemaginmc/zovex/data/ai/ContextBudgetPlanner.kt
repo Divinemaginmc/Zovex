@@ -1,7 +1,7 @@
 package com.divinemaginmc.zovex.data.ai
 
-import me.rerere.ai.ui.UIMessage
-import me.rerere.ai.ui.UIMessagePart
+import com.divinemaginmc.ai.ui.UIMessage
+import com.divinemaginmc.ai.ui.UIMessagePart
 
 data class ContextBudgetPlan(
     val estimatedInputTokens: Int,

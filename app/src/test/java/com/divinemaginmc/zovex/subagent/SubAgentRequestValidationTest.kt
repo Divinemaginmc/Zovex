@@ -97,7 +97,7 @@ class SubAgentRequestValidationTest {
         // The validator deliberately avoids depending on the :ai module; this assertion is
         // the drift alarm between the two lists.
         assertEquals(
-            me.rerere.ai.core.ReasoningLevel.entries.map { it.name.lowercase() },
+            com.divinemaginmc.ai.core.ReasoningLevel.entries.map { it.name.lowercase() },
             SubAgentDefaults.VALID_REASONING_LEVELS,
         )
     }

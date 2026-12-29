@@ -3,8 +3,8 @@ package com.divinemaginmc.zovex.data.ai.transformers
 import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
-import me.rerere.ai.core.MessageRole
-import me.rerere.ai.ui.UIMessage
+import com.divinemaginmc.ai.core.MessageRole
+import com.divinemaginmc.ai.ui.UIMessage
 import com.divinemaginmc.zovex.utils.toLocalDateTime
 import java.time.ZoneId
 import java.time.format.TextStyle

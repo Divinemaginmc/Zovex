@@ -1,15 +1,15 @@
 package com.divinemaginmc.zovex.service
 
 import kotlinx.serialization.json.JsonPrimitive
-import me.rerere.ai.core.MessageRole
-import me.rerere.ai.core.ReasoningLevel
-import me.rerere.ai.provider.BuiltInTools
-import me.rerere.ai.provider.CustomBody
-import me.rerere.ai.provider.CustomHeader
-import me.rerere.ai.provider.Model
-import me.rerere.ai.provider.ProviderSetting
-import me.rerere.ai.ui.UIMessage
-import me.rerere.ai.ui.UIMessagePart
+import com.divinemaginmc.ai.core.MessageRole
+import com.divinemaginmc.ai.core.ReasoningLevel
+import com.divinemaginmc.ai.provider.BuiltInTools
+import com.divinemaginmc.ai.provider.CustomBody
+import com.divinemaginmc.ai.provider.CustomHeader
+import com.divinemaginmc.ai.provider.Model
+import com.divinemaginmc.ai.provider.ProviderSetting
+import com.divinemaginmc.ai.ui.UIMessage
+import com.divinemaginmc.ai.ui.UIMessagePart
 import com.divinemaginmc.zovex.data.ai.tools.shouldUseExternalWebSearch
 import com.divinemaginmc.zovex.data.datastore.AutoCompactionThresholdMode
 import com.divinemaginmc.zovex.data.datastore.DEFAULT_AUTO_MODEL_ID

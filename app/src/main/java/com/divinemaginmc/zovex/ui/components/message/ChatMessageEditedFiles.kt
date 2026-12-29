@@ -38,15 +38,15 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import me.rerere.ai.ui.UIMessagePart
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.File02
-import me.rerere.hugeicons.stroke.FileImport
-import me.rerere.hugeicons.stroke.Share08
+import com.divinemaginmc.ai.ui.UIMessagePart
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.File02
+import com.divinemaginmc.hugeicons.stroke.FileImport
+import com.divinemaginmc.hugeicons.stroke.Share08
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.data.model.Assistant
 import com.divinemaginmc.zovex.data.repository.WorkspaceRepository
-import me.rerere.workspace.WorkspaceStorageArea
+import com.divinemaginmc.workspace.WorkspaceStorageArea
 import org.koin.compose.koinInject
 import java.io.File
 

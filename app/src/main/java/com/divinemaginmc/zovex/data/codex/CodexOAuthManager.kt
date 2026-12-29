@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
-import me.rerere.common.http.await
+import com.divinemaginmc.common.http.await
 import com.divinemaginmc.zovex.R
 import okhttp3.FormBody
 import okhttp3.OkHttpClient

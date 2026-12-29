@@ -18,10 +18,10 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
-import me.rerere.ai.ui.UIMessagePart
-import me.rerere.oauth.CustomTabsOAuthAuthorizationLauncher
-import me.rerere.oauth.OAuthHttpClient
-import me.rerere.oauth.OAuthLoopbackCallbackServer
+import com.divinemaginmc.ai.ui.UIMessagePart
+import com.divinemaginmc.oauth.CustomTabsOAuthAuthorizationLauncher
+import com.divinemaginmc.oauth.OAuthHttpClient
+import com.divinemaginmc.oauth.OAuthLoopbackCallbackServer
 import com.divinemaginmc.zovex.AppScope
 import com.divinemaginmc.zovex.data.datastore.SettingsStore
 import com.divinemaginmc.zovex.data.datastore.getCurrentAssistant

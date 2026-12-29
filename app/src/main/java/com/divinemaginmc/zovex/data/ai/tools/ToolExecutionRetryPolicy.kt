@@ -13,8 +13,8 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
-import me.rerere.ai.ui.UIMessagePart
-import me.rerere.ai.util.HttpException
+import com.divinemaginmc.ai.ui.UIMessagePart
+import com.divinemaginmc.ai.util.HttpException
 
 /**
  * T-05 / (3) — execution-layer retry policy for locally dispatched tool calls.

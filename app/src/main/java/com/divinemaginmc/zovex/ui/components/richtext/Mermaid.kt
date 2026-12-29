@@ -23,9 +23,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.dokar.sonner.ToastType
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.Download01
-import me.rerere.hugeicons.stroke.View
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.Download01
+import com.divinemaginmc.hugeicons.stroke.View
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.Screen
 import com.divinemaginmc.zovex.ui.components.webview.WEB_VIEW_ASSET_URL

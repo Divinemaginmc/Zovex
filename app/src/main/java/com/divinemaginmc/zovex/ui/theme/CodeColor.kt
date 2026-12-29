@@ -1,7 +1,7 @@
 package com.divinemaginmc.zovex.ui.theme
 
 import androidx.compose.ui.graphics.Color
-import me.rerere.highlight.HighlightTextColorPalette
+import com.divinemaginmc.highlight.HighlightTextColorPalette
 
 // Atom One Dark Theme Colors
 val AtomOneDarkPalette = HighlightTextColorPalette(

@@ -45,7 +45,7 @@ jar -tf $(find ~/.gradle/caches -path "*hugeicons-compose*/jars/classes.jar" | h
 
 ```kotlin
 // Import each icon used
-import me.rerere.hugeicons.stroke.AiMagic
+import com.divinemaginmc.hugeicons.stroke.AiMagic
 
 // Use in Compose
 Icon(HugeIcons.AiMagic, contentDescription = null)

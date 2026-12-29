@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import com.divinemaginmc.zovex.data.db.entity.WorkspaceEntity
 import com.divinemaginmc.zovex.data.repository.WorkspaceRepository
-import me.rerere.workspace.RootfsInstallProgress
+import com.divinemaginmc.workspace.RootfsInstallProgress
 
 class WorkspaceVM(
     private val repository: WorkspaceRepository,

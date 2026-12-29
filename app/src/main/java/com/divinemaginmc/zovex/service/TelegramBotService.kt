@@ -27,10 +27,10 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
-import me.rerere.ai.core.MessageRole
-import me.rerere.ai.provider.Modality
-import me.rerere.ai.ui.UIMessage
-import me.rerere.ai.ui.UIMessagePart
+import com.divinemaginmc.ai.core.MessageRole
+import com.divinemaginmc.ai.provider.Modality
+import com.divinemaginmc.ai.ui.UIMessage
+import com.divinemaginmc.ai.ui.UIMessagePart
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.data.ai.tools.HeadlessConversations
 import com.divinemaginmc.zovex.data.datastore.SettingsStore
@@ -488,7 +488,7 @@ class TelegramBotService : Service() {
                 val selected = conv.messageNodes.mapNotNull { it.messages.getOrNull(it.selectIndex) }
                 val lastAssistant = selected.lastOrNull { it.role.name.equals("assistant", ignoreCase = true) }
                 lastAssistant?.parts
-                    ?.filterIsInstance<me.rerere.ai.ui.UIMessagePart.Text>()
+                    ?.filterIsInstance<com.divinemaginmc.ai.ui.UIMessagePart.Text>()
                     ?.joinToString("\n") { it.text }
                     ?.trim()
                     .orEmpty()
@@ -1678,7 +1678,7 @@ class TelegramBotService : Service() {
         val effectiveModelId = assistant.chatModelId ?: s.chatModelId
         val enabledProviders = s.providers
             .filter { it.enabled }
-            .filter { p -> p.models.any { it.type == me.rerere.ai.provider.ModelType.CHAT } }
+            .filter { p -> p.models.any { it.type == com.divinemaginmc.ai.provider.ModelType.CHAT } }
         val currentPair = enabledProviders
             .flatMap { p -> p.models.map { p to it } }
             .firstOrNull { (_, m) -> m.id == effectiveModelId }
@@ -1721,7 +1721,7 @@ class TelegramBotService : Service() {
             return
         }
         val providerModels = provider.models
-            .filter { it.type == me.rerere.ai.provider.ModelType.CHAT }
+            .filter { it.type == com.divinemaginmc.ai.provider.ModelType.CHAT }
             .map { provider to it }
         if (providerModels.isEmpty()) {
             client.answerCallbackQuery(cq.callbackQueryId, "no chat models in ${provider.name}")

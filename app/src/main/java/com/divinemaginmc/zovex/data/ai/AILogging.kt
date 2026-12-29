@@ -8,9 +8,9 @@ import kotlinx.coroutines.launch
 import com.divinemaginmc.zovex.AppScope
 import com.divinemaginmc.zovex.data.datastore.AiLogLevel
 import com.divinemaginmc.zovex.data.datastore.SettingsStore
-import me.rerere.ai.provider.ProviderSetting
-import me.rerere.ai.provider.TextGenerationParams
-import me.rerere.ai.ui.UIMessage
+import com.divinemaginmc.ai.provider.ProviderSetting
+import com.divinemaginmc.ai.provider.TextGenerationParams
+import com.divinemaginmc.ai.ui.UIMessage
 
 sealed class AILogging {
     data class Generation(

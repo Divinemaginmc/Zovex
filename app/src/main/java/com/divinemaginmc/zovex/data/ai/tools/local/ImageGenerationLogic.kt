@@ -3,7 +3,7 @@ package com.divinemaginmc.zovex.data.ai.tools.local
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import me.rerere.ai.ui.ImageAspectRatio
+import com.divinemaginmc.ai.ui.ImageAspectRatio
 
 /**
  * P2-33 — the pure core of the `generate_image` / `edit_image` local tools.

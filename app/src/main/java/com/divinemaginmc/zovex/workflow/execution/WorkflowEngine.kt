@@ -9,7 +9,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import me.rerere.ai.core.Tool
+import com.divinemaginmc.ai.core.Tool
 import com.divinemaginmc.zovex.data.ai.AssistantResolver
 import com.divinemaginmc.zovex.data.ai.ToolSurfaceResolver
 import com.divinemaginmc.zovex.data.ai.tools.HeadlessToolApprovalPolicy
@@ -444,7 +444,7 @@ class WorkflowActionRunner {
                     outputs.joinToString("\n"))
             }
             // Surface the first ~200 chars of the tool's text output for the run history.
-            val text = out.filterIsInstance<me.rerere.ai.ui.UIMessagePart.Text>()
+            val text = out.filterIsInstance<com.divinemaginmc.ai.ui.UIMessagePart.Text>()
                 .joinToString("\n") { it.text }
             outputs += "[$idx] ${action.tool}: ${text.take(200)}"
             if (dynamicArgs) captured += text.take(ActionTemplates.MAX_CAPTURED_OUTPUT_CHARS)

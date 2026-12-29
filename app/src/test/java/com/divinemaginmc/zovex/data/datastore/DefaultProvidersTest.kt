@@ -1,6 +1,6 @@
 package com.divinemaginmc.zovex.data.datastore
 
-import me.rerere.ai.provider.ProviderSetting
+import com.divinemaginmc.ai.provider.ProviderSetting
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

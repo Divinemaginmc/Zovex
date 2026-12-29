@@ -24,7 +24,7 @@ import com.divinemaginmc.zovex.utils.JsonInstant
 import com.divinemaginmc.zovex.utils.SoundEffectPlayer
 import com.divinemaginmc.zovex.utils.UpdateChecker
 import com.divinemaginmc.zovex.web.WebServerManager
-import me.rerere.tts.provider.TTSManager
+import com.divinemaginmc.tts.provider.TTSManager
 import org.koin.dsl.module
 
 val appModule = module {
@@ -260,9 +260,9 @@ val appModule = module {
     }
 
     // Phase 22A: Local-LLM on-device providers
-    single { me.rerere.locallm.LocalRuntimePreferences(get()) }
-    single { me.rerere.locallm.litert.LiteRtRuntime(get()) }
-    single { me.rerere.llamacpp.LlamaCppRuntime() }
+    single { com.divinemaginmc.locallm.LocalRuntimePreferences(get()) }
+    single { com.divinemaginmc.locallm.litert.LiteRtRuntime(get()) }
+    single { com.divinemaginmc.llamacpp.LlamaCppRuntime() }
 
     single {
         ChatToolFactory(

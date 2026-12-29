@@ -3,7 +3,7 @@ package com.divinemaginmc.zovex.data.ai.tools.local
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import me.rerere.ai.ui.ImageAspectRatio
+import com.divinemaginmc.ai.ui.ImageAspectRatio
 
 /**
  * P2-33b — the pure core of the `generate_video` local tool, a deliberate mirror of

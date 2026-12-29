@@ -1,8 +1,8 @@
 package com.divinemaginmc.zovex.data.usage
 
-import me.rerere.ai.core.TokenUsage
-import me.rerere.ai.provider.ModelPricing
-import me.rerere.ai.provider.PeakWindow
+import com.divinemaginmc.ai.core.TokenUsage
+import com.divinemaginmc.ai.provider.ModelPricing
+import com.divinemaginmc.ai.provider.PeakWindow
 import java.security.MessageDigest
 
 /** The four rates that decide what one call costs, per million tokens. */

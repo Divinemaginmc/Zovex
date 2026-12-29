@@ -50,10 +50,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import me.rerere.ai.core.ReasoningLevel
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.Idea
-import me.rerere.hugeicons.stroke.Idea01
+import com.divinemaginmc.ai.core.ReasoningLevel
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.Idea
+import com.divinemaginmc.hugeicons.stroke.Idea01
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.ui.components.ui.ToggleSurface
 import com.divinemaginmc.zovex.ui.components.ui.icons.ReasoningHigh

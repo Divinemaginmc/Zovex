@@ -39,11 +39,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
-import me.rerere.ai.provider.Model
-import me.rerere.ai.ui.UIMessagePart
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.Idea01
-import me.rerere.hugeicons.stroke.Message01
+import com.divinemaginmc.ai.provider.Model
+import com.divinemaginmc.ai.ui.UIMessagePart
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.Idea01
+import com.divinemaginmc.hugeicons.stroke.Message01
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.data.model.Assistant
 import com.divinemaginmc.zovex.data.model.AssistantAffectScope

@@ -6,8 +6,8 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.ArrowLeft01
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.ArrowLeft01
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.ui.context.LocalNavController
 import com.divinemaginmc.zovex.ui.theme.CustomColors

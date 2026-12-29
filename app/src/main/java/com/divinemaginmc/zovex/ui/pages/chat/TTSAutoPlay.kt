@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
-import me.rerere.ai.core.MessageRole
+import com.divinemaginmc.ai.core.MessageRole
 import com.divinemaginmc.zovex.data.datastore.Settings
 import com.divinemaginmc.zovex.data.model.Conversation
 import com.divinemaginmc.zovex.ui.context.LocalTTSState

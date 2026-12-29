@@ -3,9 +3,9 @@ package com.divinemaginmc.zovex.data.ai.tools
 import android.util.Log
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
-import me.rerere.ai.core.Tool
-import me.rerere.ai.provider.BuiltInTools
-import me.rerere.ai.provider.Model
+import com.divinemaginmc.ai.core.Tool
+import com.divinemaginmc.ai.provider.BuiltInTools
+import com.divinemaginmc.ai.provider.Model
 import com.divinemaginmc.zovex.data.ai.mcp.McpManager
 import com.divinemaginmc.zovex.data.ai.ToolSurfaceResolver
 import com.divinemaginmc.zovex.data.ai.mcp.McpTool
@@ -15,7 +15,7 @@ import com.divinemaginmc.zovex.data.model.Assistant
 import com.divinemaginmc.zovex.data.repository.ConversationRepository
 import com.divinemaginmc.zovex.data.repository.MemoryRepository
 import com.divinemaginmc.zovex.data.repository.WorkspaceRepository
-import me.rerere.workspace.WorkspaceShellStatus
+import com.divinemaginmc.workspace.WorkspaceShellStatus
 import kotlin.uuid.Uuid
 
 private const val TAG = "ChatToolFactory"

@@ -7,7 +7,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
-import me.rerere.ai.ui.UIMessagePart
+import com.divinemaginmc.ai.ui.UIMessagePart
 import com.divinemaginmc.zovex.data.files.SkillContent
 import com.divinemaginmc.zovex.data.files.SkillMetadata
 import org.junit.Assert.assertEquals
@@ -27,7 +27,7 @@ class SkillGetContentToolTest {
     private fun meta(name: String) =
         SkillMetadata(name = name, description = "desc for $name", skillDir = File("/tmp/$name"))
 
-    private fun exec(tool: me.rerere.ai.core.Tool, args: String): String = runBlocking {
+    private fun exec(tool: com.divinemaginmc.ai.core.Tool, args: String): String = runBlocking {
         (tool.execute(Json.parseToJsonElement(args)).first() as UIMessagePart.Text).text
     }
 

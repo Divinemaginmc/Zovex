@@ -1,8 +1,8 @@
 package com.divinemaginmc.zovex
 
-import me.rerere.ai.provider.BalanceOption
-import me.rerere.ai.provider.Model
-import me.rerere.ai.provider.ProviderSetting
+import com.divinemaginmc.ai.provider.BalanceOption
+import com.divinemaginmc.ai.provider.Model
+import com.divinemaginmc.ai.provider.ProviderSetting
 import com.divinemaginmc.zovex.ui.components.ui.decodeProviderSetting
 import com.divinemaginmc.zovex.ui.components.ui.encodeForShare
 import org.junit.Assert.assertEquals

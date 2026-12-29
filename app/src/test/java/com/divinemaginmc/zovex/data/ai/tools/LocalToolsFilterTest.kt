@@ -1,6 +1,6 @@
 package com.divinemaginmc.zovex.data.ai.tools
 
-import me.rerere.ai.core.Tool
+import com.divinemaginmc.ai.core.Tool
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue

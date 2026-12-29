@@ -27,8 +27,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.Tick01
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.Tick01
 import com.divinemaginmc.zovex.ui.theme.CustomTheme
 import com.divinemaginmc.zovex.ui.theme.LocalDarkMode
 

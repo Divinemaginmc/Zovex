@@ -1,13 +1,13 @@
 package com.divinemaginmc.zovex.ui.pages.assistant.detail
 
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.ArrowDown01
-import me.rerere.hugeicons.stroke.ArrowUp01
-import me.rerere.hugeicons.stroke.Add01
-import me.rerere.hugeicons.stroke.Delete01
-import me.rerere.hugeicons.stroke.Cancel01
-import me.rerere.hugeicons.stroke.DragDropVertical
-import me.rerere.hugeicons.stroke.Refresh03
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.ArrowDown01
+import com.divinemaginmc.hugeicons.stroke.ArrowUp01
+import com.divinemaginmc.hugeicons.stroke.Add01
+import com.divinemaginmc.hugeicons.stroke.Delete01
+import com.divinemaginmc.hugeicons.stroke.Cancel01
+import com.divinemaginmc.hugeicons.stroke.DragDropVertical
+import com.divinemaginmc.hugeicons.stroke.Refresh03
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -71,10 +71,10 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.fastForEach
 import androidx.compose.ui.util.fastForEachIndexed
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import me.rerere.ai.core.MessageRole
-import me.rerere.ai.provider.Model
-import me.rerere.ai.ui.UIMessage
-import me.rerere.ai.ui.UIMessagePart
+import com.divinemaginmc.ai.core.MessageRole
+import com.divinemaginmc.ai.provider.Model
+import com.divinemaginmc.ai.ui.UIMessage
+import com.divinemaginmc.ai.ui.UIMessagePart
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.data.ai.transformers.DefaultPlaceholderProvider
 import com.divinemaginmc.zovex.data.ai.transformers.TemplateTransformer

@@ -20,10 +20,10 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
-import me.rerere.ai.provider.ProviderManager
-import me.rerere.ai.provider.VideoGenerationParams
-import me.rerere.ai.ui.ImageAspectRatio
-import me.rerere.ai.ui.VideoGenerationItem
+import com.divinemaginmc.ai.provider.ProviderManager
+import com.divinemaginmc.ai.provider.VideoGenerationParams
+import com.divinemaginmc.ai.ui.ImageAspectRatio
+import com.divinemaginmc.ai.ui.VideoGenerationItem
 import com.divinemaginmc.zovex.data.ai.tools.local.MAX_VIDEO_DURATION_SECONDS
 import com.divinemaginmc.zovex.data.ai.tools.local.MIN_VIDEO_DURATION_SECONDS
 import com.divinemaginmc.zovex.data.ai.tools.local.clampVideoCount

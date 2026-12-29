@@ -1,13 +1,13 @@
 package com.divinemaginmc.zovex.ui.pages.chat
 
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.Folder01
-import me.rerere.hugeicons.stroke.Forward02
-import me.rerere.hugeicons.stroke.Pin
-import me.rerere.hugeicons.stroke.PinOff
-import me.rerere.hugeicons.stroke.Delete01
-import me.rerere.hugeicons.stroke.PencilEdit01
-import me.rerere.hugeicons.stroke.Tick02
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.Folder01
+import com.divinemaginmc.hugeicons.stroke.Forward02
+import com.divinemaginmc.hugeicons.stroke.Pin
+import com.divinemaginmc.hugeicons.stroke.PinOff
+import com.divinemaginmc.hugeicons.stroke.Delete01
+import com.divinemaginmc.hugeicons.stroke.PencilEdit01
+import com.divinemaginmc.hugeicons.stroke.Tick02
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background

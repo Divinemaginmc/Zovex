@@ -1,7 +1,7 @@
 package com.divinemaginmc.zovex.data.ai
 
-import me.rerere.ai.ui.UIMessage
-import me.rerere.ai.ui.UIMessagePart
+import com.divinemaginmc.ai.ui.UIMessage
+import com.divinemaginmc.ai.ui.UIMessagePart
 import com.divinemaginmc.zovex.data.model.Conversation
 import com.divinemaginmc.zovex.data.model.ConversationCompaction
 import com.divinemaginmc.zovex.data.model.MessageNode
@@ -82,7 +82,7 @@ class ContextCompactionPresentationTest {
     @Test
     fun `stream updates keep compaction card before parts emitted afterwards`() {
         val initial = UIMessage(
-            role = me.rerere.ai.core.MessageRole.ASSISTANT,
+            role = com.divinemaginmc.ai.core.MessageRole.ASSISTANT,
             parts = listOf(
                 UIMessagePart.Text("search results"),
                 UIMessagePart.Tool(

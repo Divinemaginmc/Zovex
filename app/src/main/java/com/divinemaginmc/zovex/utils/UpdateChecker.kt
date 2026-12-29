@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import me.rerere.common.http.await
+import com.divinemaginmc.common.http.await
 import com.divinemaginmc.zovex.AppScope
 import com.divinemaginmc.zovex.BuildConfig
 import com.divinemaginmc.zovex.R

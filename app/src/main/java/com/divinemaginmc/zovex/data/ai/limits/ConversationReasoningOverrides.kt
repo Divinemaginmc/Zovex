@@ -2,7 +2,7 @@ package com.divinemaginmc.zovex.data.ai.limits
 
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.uuid.Uuid
-import me.rerere.ai.core.ReasoningLevel
+import com.divinemaginmc.ai.core.ReasoningLevel
 
 /**
  * Process-scoped per-conversation override for the assistant's [ReasoningLevel].

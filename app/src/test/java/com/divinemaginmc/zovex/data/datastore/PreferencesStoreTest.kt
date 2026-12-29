@@ -3,7 +3,7 @@ package com.divinemaginmc.zovex.data.datastore
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
-import me.rerere.ai.core.ReasoningLevel
+import com.divinemaginmc.ai.core.ReasoningLevel
 import com.divinemaginmc.zovex.data.model.Assistant
 import com.divinemaginmc.zovex.utils.JsonInstant
 import org.junit.Assert.assertEquals

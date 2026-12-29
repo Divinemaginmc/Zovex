@@ -23,11 +23,11 @@ import java.io.InputStream
 import java.io.OutputStream
 import com.divinemaginmc.zovex.data.db.entity.WorkspaceEntity
 import com.divinemaginmc.zovex.data.repository.WorkspaceRepository
-import me.rerere.workspace.RootfsInstallProgress
-import me.rerere.workspace.RootfsInstallStage
-import me.rerere.workspace.WorkspaceFileEntry
-import me.rerere.workspace.WorkspaceCommandResult
-import me.rerere.workspace.WorkspaceStorageArea
+import com.divinemaginmc.workspace.RootfsInstallProgress
+import com.divinemaginmc.workspace.RootfsInstallStage
+import com.divinemaginmc.workspace.WorkspaceFileEntry
+import com.divinemaginmc.workspace.WorkspaceCommandResult
+import com.divinemaginmc.workspace.WorkspaceStorageArea
 
 class WorkspaceDetailVM(
     private val id: String,

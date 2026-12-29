@@ -1,6 +1,6 @@
 package com.divinemaginmc.zovex.ui.pages.extensions.workspace
 
-import me.rerere.workspace.WorkspaceFileEntry
+import com.divinemaginmc.workspace.WorkspaceFileEntry
 
 /**
  * 工作区文件的粗略分类, 用于决定点击文件时的行为:

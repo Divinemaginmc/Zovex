@@ -5,9 +5,9 @@ import android.content.Intent
 import androidx.core.content.FileProvider
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import me.rerere.ai.core.InputSchema
-import me.rerere.ai.core.Tool
-import me.rerere.ai.ui.UIMessagePart
+import com.divinemaginmc.ai.core.InputSchema
+import com.divinemaginmc.ai.core.Tool
+import com.divinemaginmc.ai.ui.UIMessagePart
 
 /**
  * Phase 14 — Reliability bundle, surfaced as LLM tools so the assistant can drive the

@@ -32,10 +32,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.CancelCircle
-import me.rerere.hugeicons.stroke.CheckmarkCircle01
-import me.rerere.hugeicons.stroke.Sparkles
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.CancelCircle
+import com.divinemaginmc.hugeicons.stroke.CheckmarkCircle01
+import com.divinemaginmc.hugeicons.stroke.Sparkles
 import com.divinemaginmc.zovex.R
 
 /**

@@ -8,11 +8,11 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
-import me.rerere.ai.provider.BalanceOption
-import me.rerere.ai.provider.Modality
-import me.rerere.ai.provider.Model
-import me.rerere.ai.provider.ModelAbility
-import me.rerere.ai.provider.ProviderSetting
+import com.divinemaginmc.ai.provider.BalanceOption
+import com.divinemaginmc.ai.provider.Modality
+import com.divinemaginmc.ai.provider.Model
+import com.divinemaginmc.ai.provider.ModelAbility
+import com.divinemaginmc.ai.provider.ProviderSetting
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.ui.components.richtext.MarkdownBlock
 import kotlin.uuid.Uuid

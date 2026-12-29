@@ -1,6 +1,6 @@
 package com.divinemaginmc.zovex.ui.pages.setting.components
 
-import me.rerere.ai.provider.ProviderSetting
+import com.divinemaginmc.ai.provider.ProviderSetting
 import com.divinemaginmc.zovex.ui.components.ui.TagType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

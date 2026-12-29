@@ -1,7 +1,7 @@
 package com.divinemaginmc.zovex.data.ai
 
-import me.rerere.ai.ui.UIMessage
-import me.rerere.ai.ui.UIMessagePart
+import com.divinemaginmc.ai.ui.UIMessage
+import com.divinemaginmc.ai.ui.UIMessagePart
 import com.divinemaginmc.zovex.data.model.Conversation
 import com.divinemaginmc.zovex.data.model.ConversationCompaction
 import com.divinemaginmc.zovex.data.model.MessageNode
@@ -123,7 +123,7 @@ class ContextCompactionViewTest {
                 createdAt = Instant.now(),
             ),
         )
-        val updatedTail = nodes[2].currentMessage.copy(parts = listOf(me.rerere.ai.ui.UIMessagePart.Text("updated three")))
+        val updatedTail = nodes[2].currentMessage.copy(parts = listOf(com.divinemaginmc.ai.ui.UIMessagePart.Text("updated three")))
 
         val merged = ContextCompactionView.mergeGeneratedMessages(
             conversation = conversation,
@@ -148,7 +148,7 @@ class ContextCompactionViewTest {
             )
         }
         val toolNode = MessageNode(
-            messages = listOf(UIMessage(role = me.rerere.ai.core.MessageRole.ASSISTANT, parts = tools))
+            messages = listOf(UIMessage(role = com.divinemaginmc.ai.core.MessageRole.ASSISTANT, parts = tools))
         )
         val conversation = Conversation(
             assistantId = Uuid.random(),

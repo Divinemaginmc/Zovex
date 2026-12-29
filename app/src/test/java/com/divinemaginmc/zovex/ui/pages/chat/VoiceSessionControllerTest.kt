@@ -9,11 +9,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
-import me.rerere.ai.ui.UIMessagePart
-import me.rerere.asr.ASRController
-import me.rerere.asr.ASRState
-import me.rerere.asr.ASRStatus
-import me.rerere.asr.ASRVoiceTurn
+import com.divinemaginmc.ai.ui.UIMessagePart
+import com.divinemaginmc.asr.ASRController
+import com.divinemaginmc.asr.ASRState
+import com.divinemaginmc.asr.ASRStatus
+import com.divinemaginmc.asr.ASRVoiceTurn
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.service.MessageQueue
 import org.junit.Assert.*

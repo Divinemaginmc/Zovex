@@ -36,10 +36,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
-import me.rerere.ai.core.ReasoningLevel
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.ArrowDown01
-import me.rerere.hugeicons.stroke.Tick02
+import com.divinemaginmc.ai.core.ReasoningLevel
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.ArrowDown01
+import com.divinemaginmc.hugeicons.stroke.Tick02
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.data.ai.tools.ApprovalMode
 import com.divinemaginmc.zovex.data.datastore.SettingsStore

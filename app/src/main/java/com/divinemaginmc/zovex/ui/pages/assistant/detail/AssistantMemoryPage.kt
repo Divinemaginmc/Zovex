@@ -1,10 +1,10 @@
 package com.divinemaginmc.zovex.ui.pages.assistant.detail
 
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.ArrowRight01
-import me.rerere.hugeicons.stroke.PencilEdit01
-import me.rerere.hugeicons.stroke.Add01
-import me.rerere.hugeicons.stroke.Delete01
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.ArrowRight01
+import com.divinemaginmc.hugeicons.stroke.PencilEdit01
+import com.divinemaginmc.hugeicons.stroke.Add01
+import com.divinemaginmc.hugeicons.stroke.Delete01
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -58,7 +58,7 @@ import com.divinemaginmc.zovex.ui.components.ui.RikkaConfirmDialog
 import com.divinemaginmc.zovex.ui.hooks.EditStateContent
 import com.divinemaginmc.zovex.ui.hooks.useEditState
 import com.divinemaginmc.zovex.ui.theme.CustomColors
-import me.rerere.workspace.WorkspaceStorageArea
+import com.divinemaginmc.workspace.WorkspaceStorageArea
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import org.koin.core.parameter.parametersOf

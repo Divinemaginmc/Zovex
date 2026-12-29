@@ -45,7 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dokar.sonner.ToastType
 import kotlinx.coroutines.launch
-import me.rerere.common.android.Logging
+import com.divinemaginmc.common.android.Logging
 import com.divinemaginmc.zovex.data.model.Avatar
 import com.divinemaginmc.zovex.ui.components.ui.UIAvatar
 import com.divinemaginmc.zovex.ui.components.nav.BackButton

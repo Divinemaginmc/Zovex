@@ -1,9 +1,9 @@
 package com.divinemaginmc.zovex.data.ai.transformers
 
 import kotlinx.datetime.LocalDateTime
-import me.rerere.ai.core.MessageRole
-import me.rerere.ai.ui.UIMessage
-import me.rerere.ai.ui.UIMessagePart
+import com.divinemaginmc.ai.core.MessageRole
+import com.divinemaginmc.ai.ui.UIMessage
+import com.divinemaginmc.ai.ui.UIMessagePart
 import com.divinemaginmc.zovex.data.ai.ContextCompactionView
 import com.divinemaginmc.zovex.data.model.Conversation
 import com.divinemaginmc.zovex.data.model.ConversationCompaction

@@ -1,10 +1,10 @@
 package com.divinemaginmc.zovex.ui.pages.webview
 
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.ArrowRight01
-import me.rerere.hugeicons.stroke.Bug01
-import me.rerere.hugeicons.stroke.Earth
-import me.rerere.hugeicons.stroke.Refresh01
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.ArrowRight01
+import com.divinemaginmc.hugeicons.stroke.Bug01
+import com.divinemaginmc.hugeicons.stroke.Earth
+import com.divinemaginmc.hugeicons.stroke.Refresh01
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -36,7 +36,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import me.rerere.hugeicons.stroke.MoreVertical
+import com.divinemaginmc.hugeicons.stroke.MoreVertical
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.ui.components.nav.BackButton
 import com.divinemaginmc.zovex.ui.components.webview.WEB_VIEW_BASE_URL

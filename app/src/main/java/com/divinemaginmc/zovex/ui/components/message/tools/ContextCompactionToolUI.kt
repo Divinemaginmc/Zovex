@@ -3,8 +3,8 @@ package com.divinemaginmc.zovex.ui.components.message.tools
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.MagicWand01
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.MagicWand01
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.data.ai.ContextCompactionPresentation
 

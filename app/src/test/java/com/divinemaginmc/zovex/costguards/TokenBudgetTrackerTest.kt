@@ -1,8 +1,8 @@
 package com.divinemaginmc.zovex.costguards
 
-import me.rerere.ai.core.MessageRole
-import me.rerere.ai.core.TokenUsage
-import me.rerere.ai.ui.UIMessage
+import com.divinemaginmc.ai.core.MessageRole
+import com.divinemaginmc.ai.core.TokenUsage
+import com.divinemaginmc.ai.ui.UIMessage
 import com.divinemaginmc.zovex.data.model.Conversation
 import com.divinemaginmc.zovex.data.model.MessageNode
 import org.junit.Assert.assertEquals

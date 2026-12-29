@@ -33,9 +33,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dokar.sonner.ToastType
 import kotlinx.coroutines.launch
-import me.rerere.ai.provider.Model
-import me.rerere.ai.provider.ProviderManager
-import me.rerere.ai.provider.ProviderSetting
+import com.divinemaginmc.ai.provider.Model
+import com.divinemaginmc.ai.provider.ProviderManager
+import com.divinemaginmc.ai.provider.ProviderSetting
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.data.codex.CodexAccount
 import com.divinemaginmc.zovex.data.codex.CodexAccountRepository

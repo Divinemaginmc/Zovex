@@ -2,12 +2,12 @@ package com.divinemaginmc.zovex.data.ai.transformers
 
 import android.util.Log
 import kotlinx.coroutines.CancellationException
-import me.rerere.ai.core.MessageRole
-import me.rerere.ai.ui.UIMessage
-import me.rerere.ai.ui.UIMessagePart
+import com.divinemaginmc.ai.core.MessageRole
+import com.divinemaginmc.ai.ui.UIMessage
+import com.divinemaginmc.ai.ui.UIMessagePart
 import com.divinemaginmc.zovex.data.db.entity.WorkspaceEntity
 import com.divinemaginmc.zovex.data.repository.WorkspaceRepository
-import me.rerere.workspace.WorkspaceShellStatus
+import com.divinemaginmc.workspace.WorkspaceShellStatus
 import java.io.ByteArrayOutputStream
 import java.nio.file.Paths
 

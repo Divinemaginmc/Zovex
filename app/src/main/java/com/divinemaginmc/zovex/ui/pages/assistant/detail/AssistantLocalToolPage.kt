@@ -32,9 +32,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.ArrowDown01
-import me.rerere.hugeicons.stroke.ArrowUp01
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.ArrowDown01
+import com.divinemaginmc.hugeicons.stroke.ArrowUp01
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.data.agentdef.LocalToolGroups
 import com.divinemaginmc.zovex.data.ai.tools.LocalToolOption

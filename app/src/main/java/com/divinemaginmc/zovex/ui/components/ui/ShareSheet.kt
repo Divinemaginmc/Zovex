@@ -25,9 +25,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import me.rerere.ai.provider.ProviderSetting
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.Share03
+import com.divinemaginmc.ai.provider.ProviderSetting
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.Share03
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.utils.JsonInstant
 import kotlin.io.encoding.Base64

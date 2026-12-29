@@ -62,7 +62,7 @@ class PreferenceStoreMigrationHelpersTest {
     fun `assistant migration rewrites preset message part types`() {
         val input = """
             [{"id":"x","presetMessages":[{"role":"user","parts":[
-              {"type":"me.rerere.ai.ui.UIMessagePart.Text","text":"hi"},
+              {"type":"com.divinemaginmc.ai.ui.UIMessagePart.Text","text":"hi"},
               {"type":"UIMessagePart.Image","url":"u"}
             ]}]}]
         """.trimIndent()

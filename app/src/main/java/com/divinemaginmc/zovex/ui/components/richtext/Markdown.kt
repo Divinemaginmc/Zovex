@@ -94,10 +94,10 @@ import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.Copy01
-import me.rerere.hugeicons.stroke.Download04
-import me.rerere.hugeicons.stroke.Tick01
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.Copy01
+import com.divinemaginmc.hugeicons.stroke.Download04
+import com.divinemaginmc.hugeicons.stroke.Tick01
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.data.datastore.Settings
 import com.divinemaginmc.zovex.ui.components.table.DataTable

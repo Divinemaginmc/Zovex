@@ -41,12 +41,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.ArrowDown01
-import me.rerere.hugeicons.stroke.ArrowRight01
-import me.rerere.hugeicons.stroke.ArrowUp01
-import me.rerere.hugeicons.stroke.Search01
-import me.rerere.hugeicons.stroke.Sparkles
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.ArrowDown01
+import com.divinemaginmc.hugeicons.stroke.ArrowRight01
+import com.divinemaginmc.hugeicons.stroke.ArrowUp01
+import com.divinemaginmc.hugeicons.stroke.Search01
+import com.divinemaginmc.hugeicons.stroke.Sparkles
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.data.datastore.ToolCallStyle
 

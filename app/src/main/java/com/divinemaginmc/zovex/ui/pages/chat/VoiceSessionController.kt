@@ -19,8 +19,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
-import me.rerere.asr.ASRController
-import me.rerere.asr.ASRStatus
+import com.divinemaginmc.asr.ASRController
+import com.divinemaginmc.asr.ASRStatus
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.service.MessageQueuePausedException
 

@@ -1,7 +1,7 @@
 package com.divinemaginmc.zovex.service
 
-import me.rerere.ai.core.MessageRole
-import me.rerere.ai.ui.UIMessage
+import com.divinemaginmc.ai.core.MessageRole
+import com.divinemaginmc.ai.ui.UIMessage
 
 /**
  * Pure helpers for ChatService.generateTitle. Extracted so a title always ends up set,

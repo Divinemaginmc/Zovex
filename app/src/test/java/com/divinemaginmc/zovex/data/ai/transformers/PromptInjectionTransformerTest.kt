@@ -1,8 +1,8 @@
 package com.divinemaginmc.zovex.data.ai.transformers
 
-import me.rerere.ai.core.MessageRole
-import me.rerere.ai.ui.UIMessage
-import me.rerere.ai.ui.UIMessagePart
+import com.divinemaginmc.ai.core.MessageRole
+import com.divinemaginmc.ai.ui.UIMessage
+import com.divinemaginmc.ai.ui.UIMessagePart
 import com.divinemaginmc.zovex.data.model.Assistant
 import com.divinemaginmc.zovex.data.model.InjectionPosition
 import com.divinemaginmc.zovex.data.model.PromptInjection

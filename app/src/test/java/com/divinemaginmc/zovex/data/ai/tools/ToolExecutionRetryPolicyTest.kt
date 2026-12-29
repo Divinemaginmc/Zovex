@@ -10,8 +10,8 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
-import me.rerere.ai.ui.UIMessagePart
-import me.rerere.ai.util.HttpException
+import com.divinemaginmc.ai.ui.UIMessagePart
+import com.divinemaginmc.ai.util.HttpException
 import com.divinemaginmc.zovex.data.ai.tools.ToolExecutionRetryPolicy.RetryOutcome
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

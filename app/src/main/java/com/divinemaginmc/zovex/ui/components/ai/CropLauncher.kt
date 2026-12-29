@@ -16,8 +16,8 @@ import androidx.core.net.toFile
 import com.dokar.sonner.ToastType
 import com.yalantis.ucrop.UCrop
 import com.yalantis.ucrop.UCropActivity
-import me.rerere.common.android.Logging
-import me.rerere.common.android.appTempFolder
+import com.divinemaginmc.common.android.Logging
+import com.divinemaginmc.common.android.appTempFolder
 import com.divinemaginmc.zovex.ui.context.LocalToaster
 import java.io.File
 

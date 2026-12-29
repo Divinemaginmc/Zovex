@@ -25,7 +25,7 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.HazeColorEffect
 import dev.chrisbanes.haze.blur.hazeBlur
-import me.rerere.ai.ui.UIMessage
+import com.divinemaginmc.ai.ui.UIMessage
 import com.divinemaginmc.zovex.data.usage.TurnFooter
 import com.divinemaginmc.zovex.ui.context.LocalSettings
 import com.divinemaginmc.zovex.ui.pages.chat.CHAT_WALLPAPER_HAZE_KEY

@@ -43,7 +43,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import me.rerere.ai.provider.ModelType
+import com.divinemaginmc.ai.provider.ModelType
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.data.db.entity.WorkspaceEntity
 import com.divinemaginmc.zovex.data.model.Assistant
@@ -110,7 +110,7 @@ fun AssistantBasicPage(id: String) {
 internal fun AssistantBasicContent(
     innerPadding: PaddingValues,
     assistant: Assistant,
-    providers: List<me.rerere.ai.provider.ProviderSetting>,
+    providers: List<com.divinemaginmc.ai.provider.ProviderSetting>,
     tags: List<DataTag>,
     workspaces: List<WorkspaceEntity>,
     onUpdate: (Assistant) -> Unit,

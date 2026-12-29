@@ -1,6 +1,6 @@
 package com.divinemaginmc.zovex.data.datastore
 
-import me.rerere.ai.provider.Model
+import com.divinemaginmc.ai.provider.Model
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import kotlin.uuid.Uuid

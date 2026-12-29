@@ -10,8 +10,8 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
-import me.rerere.ai.core.MessageRole
-import me.rerere.ai.ui.UIMessagePart
+import com.divinemaginmc.ai.core.MessageRole
+import com.divinemaginmc.ai.ui.UIMessagePart
 import com.divinemaginmc.zovex.data.datastore.getCurrentAssistant
 import com.divinemaginmc.zovex.data.telegram.TelegramCallbackQuery
 import com.divinemaginmc.zovex.data.telegram.TelegramHtmlRenderer
@@ -284,10 +284,10 @@ internal suspend fun TelegramBotService.handleModelCommand(chatId: Long, arg: St
     val assistant = s.getCurrentAssistant()
     val enabledProviders = s.providers
         .filter { it.enabled }
-        .filter { p -> p.models.any { it.type == me.rerere.ai.provider.ModelType.CHAT } }
+        .filter { p -> p.models.any { it.type == com.divinemaginmc.ai.provider.ModelType.CHAT } }
     val allModels = enabledProviders
         .flatMap { p -> p.models.map { p to it } }
-        .filter { (_, m) -> m.type == me.rerere.ai.provider.ModelType.CHAT }
+        .filter { (_, m) -> m.type == com.divinemaginmc.ai.provider.ModelType.CHAT }
 
     if (arg.isBlank()) {
         // No arg — interactive picker. Two-step when 2+ providers expose chat models

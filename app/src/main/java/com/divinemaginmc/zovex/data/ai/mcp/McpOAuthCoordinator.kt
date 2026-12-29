@@ -10,9 +10,9 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import me.rerere.oauth.OAuthAuthorizationLauncher
-import me.rerere.oauth.OAuthHttpClient
-import me.rerere.oauth.OAuthLoopbackCallbackServer
+import com.divinemaginmc.oauth.OAuthAuthorizationLauncher
+import com.divinemaginmc.oauth.OAuthHttpClient
+import com.divinemaginmc.oauth.OAuthLoopbackCallbackServer
 import com.divinemaginmc.zovex.AppScope
 import com.divinemaginmc.zovex.data.datastore.SettingsStore
 import java.util.concurrent.ConcurrentHashMap

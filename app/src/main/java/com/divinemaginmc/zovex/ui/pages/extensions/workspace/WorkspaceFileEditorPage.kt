@@ -37,7 +37,7 @@ import com.divinemaginmc.zovex.ui.components.webview.rememberWebViewState
 import com.divinemaginmc.zovex.ui.context.LocalToaster
 import com.divinemaginmc.zovex.ui.theme.CustomColors
 import com.divinemaginmc.zovex.ui.theme.JetbrainsMono
-import me.rerere.workspace.WorkspaceStorageArea
+import com.divinemaginmc.workspace.WorkspaceStorageArea
 import org.koin.compose.koinInject
 
 /**

@@ -1,7 +1,7 @@
 package com.divinemaginmc.zovex.data.ai.transformers
 
 import com.divinemaginmc.zovex.data.db.entity.WorkspaceEntity
-import me.rerere.workspace.WorkspaceShellStatus
+import com.divinemaginmc.workspace.WorkspaceShellStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

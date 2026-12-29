@@ -1,6 +1,6 @@
 package com.divinemaginmc.zovex.costguards
 
-import me.rerere.ai.core.TokenUsage
+import com.divinemaginmc.ai.core.TokenUsage
 import com.divinemaginmc.zovex.data.model.Conversation
 
 /**

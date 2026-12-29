@@ -22,10 +22,10 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.fastForEach
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.contentOrNull
-import me.rerere.ai.ui.UIMessagePart
-import me.rerere.common.http.jsonObjectOrNull
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.Tools
+import com.divinemaginmc.ai.ui.UIMessagePart
+import com.divinemaginmc.common.http.jsonObjectOrNull
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.Tools
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.ui.components.richtext.HighlightCodeBlock
 import com.divinemaginmc.zovex.ui.components.ui.FormItem

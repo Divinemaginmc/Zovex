@@ -1,11 +1,11 @@
 package com.divinemaginmc.zovex.ui.pages.setting.locallm
 
-import me.rerere.ai.provider.Modality
-import me.rerere.ai.provider.Model
-import me.rerere.ai.provider.ModelAbility
-import me.rerere.ai.provider.ProviderSetting
-import me.rerere.locallm.LocalRuntime
-import me.rerere.locallm.litert.LiteRtModelMetadata
+import com.divinemaginmc.ai.provider.Modality
+import com.divinemaginmc.ai.provider.Model
+import com.divinemaginmc.ai.provider.ModelAbility
+import com.divinemaginmc.ai.provider.ProviderSetting
+import com.divinemaginmc.locallm.LocalRuntime
+import com.divinemaginmc.locallm.litert.LiteRtModelMetadata
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

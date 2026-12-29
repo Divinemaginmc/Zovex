@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "me.rerere.llamacpp"
+    namespace = "com.divinemaginmc.llamacpp"
     compileSdk = 37
 
     defaultConfig {

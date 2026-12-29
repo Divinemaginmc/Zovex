@@ -26,18 +26,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.ArrowLeft01
-import me.rerere.hugeicons.stroke.ArrowRight01
-import me.rerere.hugeicons.stroke.Cancel01
-import me.rerere.hugeicons.stroke.Forward02
-import me.rerere.hugeicons.stroke.Pause
-import me.rerere.hugeicons.stroke.Play
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.ArrowLeft01
+import com.divinemaginmc.hugeicons.stroke.ArrowRight01
+import com.divinemaginmc.hugeicons.stroke.Cancel01
+import com.divinemaginmc.hugeicons.stroke.Forward02
+import com.divinemaginmc.hugeicons.stroke.Pause
+import com.divinemaginmc.hugeicons.stroke.Play
 import com.divinemaginmc.zovex.ui.context.LocalTTSState
 import com.divinemaginmc.zovex.ui.context.LocalToaster
 import com.divinemaginmc.zovex.ui.hooks.CustomTtsState
-import me.rerere.tts.model.PlaybackState
-import me.rerere.tts.model.PlaybackStatus
+import com.divinemaginmc.tts.model.PlaybackState
+import com.divinemaginmc.tts.model.PlaybackStatus
 import androidx.compose.ui.res.stringResource
 import com.divinemaginmc.zovex.R
 

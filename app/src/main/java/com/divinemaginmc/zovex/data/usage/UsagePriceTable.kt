@@ -4,9 +4,9 @@ import java.math.BigDecimal
 import java.security.MessageDigest
 import java.util.Locale
 import kotlinx.serialization.Serializable
-import me.rerere.ai.provider.ModelPricing
-import me.rerere.ai.provider.OffPeakRates
-import me.rerere.ai.provider.PeakWindow
+import com.divinemaginmc.ai.provider.ModelPricing
+import com.divinemaginmc.ai.provider.OffPeakRates
+import com.divinemaginmc.ai.provider.PeakWindow
 
 /** One peak interval as an agent or a text field writes it: minutes from local midnight. */
 @Serializable

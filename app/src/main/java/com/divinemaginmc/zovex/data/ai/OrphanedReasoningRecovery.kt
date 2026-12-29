@@ -3,8 +3,8 @@ package com.divinemaginmc.zovex.data.ai
 import android.util.Log
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.Instant
-import me.rerere.ai.ui.UIMessage
-import me.rerere.ai.ui.UIMessagePart
+import com.divinemaginmc.ai.ui.UIMessage
+import com.divinemaginmc.ai.ui.UIMessagePart
 import com.divinemaginmc.zovex.data.db.dao.ConversationDAO
 import com.divinemaginmc.zovex.data.db.dao.MessageNodeDAO
 import com.divinemaginmc.zovex.utils.JsonInstant

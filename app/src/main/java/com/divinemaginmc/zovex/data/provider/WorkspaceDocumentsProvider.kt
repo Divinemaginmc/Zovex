@@ -13,7 +13,7 @@ import kotlinx.coroutines.runBlocking
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.data.db.dao.WorkspaceDAO
 import com.divinemaginmc.zovex.data.db.entity.WorkspaceEntity
-import me.rerere.workspace.WorkspaceManager
+import com.divinemaginmc.workspace.WorkspaceManager
 import org.koin.core.context.GlobalContext
 import java.io.File
 

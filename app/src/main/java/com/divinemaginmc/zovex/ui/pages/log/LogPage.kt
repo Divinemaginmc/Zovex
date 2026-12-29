@@ -2,9 +2,9 @@ package com.divinemaginmc.zovex.ui.pages.log
 
 import android.content.ClipData
 import androidx.compose.ui.platform.ClipEntry
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.Copy01
-import me.rerere.hugeicons.stroke.Delete01
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.Copy01
+import com.divinemaginmc.hugeicons.stroke.Delete01
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.layout.Arrangement
@@ -42,9 +42,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
-import me.rerere.common.android.LogEntry
-import me.rerere.common.android.LogLevel
-import me.rerere.common.android.Logging
+import com.divinemaginmc.common.android.LogEntry
+import com.divinemaginmc.common.android.LogLevel
+import com.divinemaginmc.common.android.Logging
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.data.datastore.SettingsStore
 import androidx.lifecycle.compose.collectAsStateWithLifecycle

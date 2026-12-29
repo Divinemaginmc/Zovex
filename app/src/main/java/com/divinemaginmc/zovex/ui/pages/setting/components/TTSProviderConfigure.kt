@@ -19,14 +19,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.View
-import me.rerere.hugeicons.stroke.ViewOff
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.View
+import com.divinemaginmc.hugeicons.stroke.ViewOff
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.ui.components.ui.FormItem
 import com.divinemaginmc.zovex.ui.components.ui.OutlinedNumberInput
 import com.divinemaginmc.zovex.ui.components.ui.SelectTextField
-import me.rerere.tts.provider.TTSProviderSetting
+import com.divinemaginmc.tts.provider.TTSProviderSetting
 
 @Composable
 fun TTSProviderConfigure(

@@ -1,7 +1,7 @@
 package com.divinemaginmc.zovex.data.ai.tools
 
-import me.rerere.workspace.WorkspaceTreeEntry
-import me.rerere.workspace.WorkspaceTreeResult
+import com.divinemaginmc.workspace.WorkspaceTreeEntry
+import com.divinemaginmc.workspace.WorkspaceTreeResult
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

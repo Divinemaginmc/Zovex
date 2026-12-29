@@ -1,6 +1,6 @@
 package com.divinemaginmc.zovex.ui.components.message
 
-import me.rerere.ai.ui.UIMessagePart
+import com.divinemaginmc.ai.ui.UIMessagePart
 
 /**
  * 这个 Text part 在界面上是不是什么都显示不出来。

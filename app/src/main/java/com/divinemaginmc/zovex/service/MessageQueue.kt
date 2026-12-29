@@ -3,8 +3,8 @@ package com.divinemaginmc.zovex.service
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import me.rerere.ai.ui.UIMessagePart
-import me.rerere.ai.ui.isEmptyInputMessage
+import com.divinemaginmc.ai.ui.UIMessagePart
+import com.divinemaginmc.ai.ui.isEmptyInputMessage
 import com.divinemaginmc.zovex.data.model.Conversation
 import com.divinemaginmc.zovex.data.model.localFileUrls
 import kotlin.uuid.Uuid

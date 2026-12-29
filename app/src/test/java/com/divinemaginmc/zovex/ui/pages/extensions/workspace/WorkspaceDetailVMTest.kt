@@ -1,6 +1,6 @@
 package com.divinemaginmc.zovex.ui.pages.extensions.workspace
 
-import me.rerere.workspace.WorkspaceFileEntry
+import com.divinemaginmc.workspace.WorkspaceFileEntry
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

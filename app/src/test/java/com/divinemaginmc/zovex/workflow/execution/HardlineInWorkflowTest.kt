@@ -3,9 +3,9 @@ package com.divinemaginmc.zovex.workflow.execution
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import me.rerere.ai.core.InputSchema
-import me.rerere.ai.core.Tool
-import me.rerere.ai.ui.UIMessagePart
+import com.divinemaginmc.ai.core.InputSchema
+import com.divinemaginmc.ai.core.Tool
+import com.divinemaginmc.ai.ui.UIMessagePart
 import com.divinemaginmc.zovex.workflow.model.WorkflowAction
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

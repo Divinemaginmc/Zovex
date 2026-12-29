@@ -1,6 +1,6 @@
 package com.divinemaginmc.zovex.data.ai
 
-import me.rerere.ai.provider.Model
+import com.divinemaginmc.ai.provider.Model
 import com.divinemaginmc.zovex.data.datastore.AutoCompactionThresholdMode
 import com.divinemaginmc.zovex.data.datastore.Settings
 import com.divinemaginmc.zovex.data.datastore.getEffectiveContextLength

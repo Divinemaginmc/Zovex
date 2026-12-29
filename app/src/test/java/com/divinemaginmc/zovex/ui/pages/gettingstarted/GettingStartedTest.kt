@@ -1,8 +1,8 @@
 package com.divinemaginmc.zovex.ui.pages.gettingstarted
 
-import me.rerere.ai.provider.Model
-import me.rerere.ai.provider.ModelType
-import me.rerere.ai.provider.ProviderSetting
+import com.divinemaginmc.ai.provider.Model
+import com.divinemaginmc.ai.provider.ModelType
+import com.divinemaginmc.ai.provider.ProviderSetting
 import com.divinemaginmc.zovex.data.ai.tools.LocalToolOption
 import com.divinemaginmc.zovex.data.datastore.Settings
 import com.divinemaginmc.zovex.data.model.Assistant

@@ -5,8 +5,8 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.divinemaginmc.zovex.utils.JsonInstant
-import me.rerere.workspace.Workspace
-import me.rerere.workspace.WorkspaceShellStatus
+import com.divinemaginmc.workspace.Workspace
+import com.divinemaginmc.workspace.WorkspaceShellStatus
 
 @Entity(
     tableName = "workspaces",

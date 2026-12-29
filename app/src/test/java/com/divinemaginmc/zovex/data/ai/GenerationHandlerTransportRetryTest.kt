@@ -2,8 +2,8 @@ package com.divinemaginmc.zovex.data.ai
 
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
-import me.rerere.ai.provider.providers.openai.ResponseStreamErrorException
-import me.rerere.ai.util.HttpException
+import com.divinemaginmc.ai.provider.providers.openai.ResponseStreamErrorException
+import com.divinemaginmc.ai.util.HttpException
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test

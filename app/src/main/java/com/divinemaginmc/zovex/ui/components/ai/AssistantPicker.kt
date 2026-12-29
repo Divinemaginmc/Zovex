@@ -40,9 +40,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.Edit03
-import me.rerere.hugeicons.stroke.LookTop
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.Edit03
+import com.divinemaginmc.hugeicons.stroke.LookTop
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.Screen
 import com.divinemaginmc.zovex.data.datastore.Settings

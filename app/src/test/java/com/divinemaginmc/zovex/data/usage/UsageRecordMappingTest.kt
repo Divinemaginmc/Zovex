@@ -1,6 +1,6 @@
 package com.divinemaginmc.zovex.data.usage
 
-import me.rerere.ai.core.TokenUsage
+import com.divinemaginmc.ai.core.TokenUsage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

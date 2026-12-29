@@ -1,7 +1,7 @@
 package com.divinemaginmc.zovex.service
 
 import java.util.concurrent.ConcurrentHashMap
-import me.rerere.ai.ui.UIMessage
+import com.divinemaginmc.ai.ui.UIMessage
 import kotlin.uuid.Uuid
 
 /**

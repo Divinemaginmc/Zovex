@@ -64,7 +64,7 @@ vendor                submit → poll → (expiring) download URL
 
 ## What the retired `videogen` module sketched
 
-An earlier, unreferenced module (`me.rerere.videogen`, inherited from the upstream fork) held a
+An earlier, unreferenced module (`com.divinemaginmc.videogen`, inherited from the upstream fork) held a
 much wider capability model. It was deleted, but the design thinking was kept:
 
 **Kept (now reflected in this codebase):** the layer boundary above ("protocol only; the caller

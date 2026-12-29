@@ -1,6 +1,6 @@
 package com.divinemaginmc.zovex.data.event
 
-import me.rerere.ai.ui.UIMessage
+import com.divinemaginmc.ai.ui.UIMessage
 import kotlin.uuid.Uuid
 
 sealed class AppEvent {

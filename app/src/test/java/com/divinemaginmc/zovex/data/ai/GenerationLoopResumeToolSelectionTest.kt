@@ -1,7 +1,7 @@
 package com.divinemaginmc.zovex.data.ai
 
-import me.rerere.ai.ui.ToolApprovalState
-import me.rerere.ai.ui.UIMessagePart
+import com.divinemaginmc.ai.ui.ToolApprovalState
+import com.divinemaginmc.ai.ui.UIMessagePart
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

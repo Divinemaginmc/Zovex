@@ -25,9 +25,9 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
-import me.rerere.ai.core.InputSchema
-import me.rerere.ai.core.Tool
-import me.rerere.ai.ui.UIMessagePart
+import com.divinemaginmc.ai.core.InputSchema
+import com.divinemaginmc.ai.core.Tool
+import com.divinemaginmc.ai.ui.UIMessagePart
 import com.divinemaginmc.zovex.data.ai.tools.local.BiometricResultBuffer
 import com.divinemaginmc.zovex.data.ai.tools.local.CameraResultBuffer
 import com.divinemaginmc.zovex.data.ai.tools.local.InteractiveToolStreamer
@@ -415,7 +415,7 @@ class LocalTools(
     private val keyboardApiClient: com.divinemaginmc.zovex.data.keyboard.KeyboardApiClient,
     // P2-33 image generation tools — the same provider + gallery stack ImgGenVM uses;
     // these two tools are just a second caller of it.
-    private val providerManager: me.rerere.ai.provider.ProviderManager,
+    private val providerManager: com.divinemaginmc.ai.provider.ProviderManager,
     private val filesManager: com.divinemaginmc.zovex.data.files.FilesManager,
     private val genMediaRepository: com.divinemaginmc.zovex.data.repository.GenMediaRepository,
 ) {

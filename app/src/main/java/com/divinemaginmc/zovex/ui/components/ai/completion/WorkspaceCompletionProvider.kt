@@ -2,12 +2,12 @@ package com.divinemaginmc.zovex.ui.components.ai.completion
 
 import androidx.compose.ui.text.TextRange
 import kotlinx.coroutines.CancellationException
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.File02
-import me.rerere.hugeicons.stroke.Folder01
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.File02
+import com.divinemaginmc.hugeicons.stroke.Folder01
 import com.divinemaginmc.zovex.data.repository.WorkspaceRepository
-import me.rerere.workspace.WorkspaceFileEntry
-import me.rerere.workspace.WorkspaceStorageArea
+import com.divinemaginmc.workspace.WorkspaceFileEntry
+import com.divinemaginmc.workspace.WorkspaceStorageArea
 import kotlin.math.max
 
 class WorkspaceCompletionProvider(

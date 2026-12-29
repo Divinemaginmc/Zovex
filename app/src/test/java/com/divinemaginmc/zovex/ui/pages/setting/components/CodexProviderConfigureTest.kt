@@ -1,13 +1,13 @@
 package com.divinemaginmc.zovex.ui.pages.setting.components
 
 import kotlinx.serialization.json.JsonPrimitive
-import me.rerere.ai.provider.BuiltInTools
-import me.rerere.ai.provider.CustomBody
-import me.rerere.ai.provider.CustomHeader
-import me.rerere.ai.provider.Modality
-import me.rerere.ai.provider.Model
-import me.rerere.ai.provider.ModelAbility
-import me.rerere.ai.provider.ModelType
+import com.divinemaginmc.ai.provider.BuiltInTools
+import com.divinemaginmc.ai.provider.CustomBody
+import com.divinemaginmc.ai.provider.CustomHeader
+import com.divinemaginmc.ai.provider.Modality
+import com.divinemaginmc.ai.provider.Model
+import com.divinemaginmc.ai.provider.ModelAbility
+import com.divinemaginmc.ai.provider.ModelType
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import kotlin.uuid.Uuid

@@ -1,11 +1,11 @@
 package com.divinemaginmc.zovex.data.ai
 
-import me.rerere.ai.core.MessageRole
-import me.rerere.ai.provider.Model
-import me.rerere.ai.ui.StreamChunk
-import me.rerere.ai.ui.StreamChunkHandler
-import me.rerere.ai.ui.UIMessage
-import me.rerere.ai.ui.UIMessagePart
+import com.divinemaginmc.ai.core.MessageRole
+import com.divinemaginmc.ai.provider.Model
+import com.divinemaginmc.ai.ui.StreamChunk
+import com.divinemaginmc.ai.ui.StreamChunkHandler
+import com.divinemaginmc.ai.ui.UIMessage
+import com.divinemaginmc.ai.ui.UIMessagePart
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Test

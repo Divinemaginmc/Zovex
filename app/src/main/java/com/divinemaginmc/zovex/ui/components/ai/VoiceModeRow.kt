@@ -16,8 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.Voice
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.Voice
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.ui.pages.chat.VoicePhase
 import com.divinemaginmc.zovex.ui.pages.chat.VoiceSessionState

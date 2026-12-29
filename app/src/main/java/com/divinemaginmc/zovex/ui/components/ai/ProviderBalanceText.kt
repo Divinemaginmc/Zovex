@@ -15,10 +15,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
-import me.rerere.ai.provider.ProviderManager
-import me.rerere.ai.provider.ProviderSetting
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.MoneyBag02
+import com.divinemaginmc.ai.provider.ProviderManager
+import com.divinemaginmc.ai.provider.ProviderSetting
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.MoneyBag02
 import com.divinemaginmc.zovex.utils.SimpleCache
 import com.divinemaginmc.zovex.utils.toDp
 import org.koin.compose.koinInject

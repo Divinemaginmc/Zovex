@@ -11,10 +11,10 @@ import com.divinemaginmc.zovex.data.repository.FilesRepository
 import com.divinemaginmc.zovex.data.repository.GenMediaRepository
 import com.divinemaginmc.zovex.data.repository.MemoryRepository
 import com.divinemaginmc.zovex.data.repository.WorkspaceRepository
-import me.rerere.workspace.ProotShellRunner
-import me.rerere.workspace.RootfsInstaller
-import me.rerere.workspace.WorkspaceBindMount
-import me.rerere.workspace.WorkspaceManager
+import com.divinemaginmc.workspace.ProotShellRunner
+import com.divinemaginmc.workspace.RootfsInstaller
+import com.divinemaginmc.workspace.WorkspaceBindMount
+import com.divinemaginmc.workspace.WorkspaceManager
 import org.koin.dsl.module
 import java.io.File
 

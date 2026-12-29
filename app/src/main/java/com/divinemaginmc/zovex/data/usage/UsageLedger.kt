@@ -1,6 +1,6 @@
 package com.divinemaginmc.zovex.data.usage
 
-import me.rerere.ai.core.TokenUsage
+import com.divinemaginmc.ai.core.TokenUsage
 import java.util.UUID
 
 object UsageLedgerDefaults {

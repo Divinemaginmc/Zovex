@@ -1,9 +1,9 @@
 package com.divinemaginmc.zovex.ui.pages.setting
 
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.Image02
-import me.rerere.hugeicons.stroke.Clean
-import me.rerere.hugeicons.stroke.Delete01
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.Image02
+import com.divinemaginmc.hugeicons.stroke.Clean
+import com.divinemaginmc.hugeicons.stroke.Delete01
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box

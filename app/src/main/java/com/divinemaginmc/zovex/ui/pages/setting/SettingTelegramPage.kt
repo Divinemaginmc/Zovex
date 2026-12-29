@@ -44,11 +44,11 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.Play
-import me.rerere.hugeicons.stroke.Stop
-import me.rerere.hugeicons.stroke.View
-import me.rerere.hugeicons.stroke.ViewOff
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.Play
+import com.divinemaginmc.hugeicons.stroke.Stop
+import com.divinemaginmc.hugeicons.stroke.View
+import com.divinemaginmc.hugeicons.stroke.ViewOff
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.data.telegram.TelegramBotConfig
 import com.divinemaginmc.zovex.data.telegram.TelegramBotPreferences

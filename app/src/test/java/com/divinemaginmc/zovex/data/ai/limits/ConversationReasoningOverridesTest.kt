@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import kotlin.uuid.Uuid
-import me.rerere.ai.core.ReasoningLevel
+import com.divinemaginmc.ai.core.ReasoningLevel
 
 /**
  * Pins the per-conversation reasoning-level override holder: set/get/clear round-trips and

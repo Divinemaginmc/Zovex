@@ -11,9 +11,9 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
-import me.rerere.ai.core.InputSchema
-import me.rerere.ai.core.Tool
-import me.rerere.ai.ui.UIMessagePart
+import com.divinemaginmc.ai.core.InputSchema
+import com.divinemaginmc.ai.core.Tool
+import com.divinemaginmc.ai.ui.UIMessagePart
 import com.divinemaginmc.zovex.data.ai.tools.local.AgentWorkspace
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.JsonArray
@@ -24,7 +24,7 @@ import com.divinemaginmc.zovex.data.agentrun.AgentRunStatus
 import com.divinemaginmc.zovex.data.datastore.SettingsStore
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.Json
-import me.rerere.ai.provider.ModelPricing
+import com.divinemaginmc.ai.provider.ModelPricing
 
 /** Where an export lands unless the caller says otherwise; ~ is the agent workspace. */
 private const val EXPORT_DEFAULT_DIR = "~/exports"

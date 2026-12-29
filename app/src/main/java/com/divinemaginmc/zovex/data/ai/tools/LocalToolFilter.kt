@@ -1,6 +1,6 @@
 package com.divinemaginmc.zovex.data.ai.tools
 
-import me.rerere.ai.core.Tool
+import com.divinemaginmc.ai.core.Tool
 
 /**
  * P2-02 — the per-tool opt-out.

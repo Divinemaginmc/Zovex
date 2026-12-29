@@ -11,9 +11,9 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import me.rerere.ai.core.MessageRole
-import me.rerere.ai.core.ReasoningLevel
-import me.rerere.ai.ui.UIMessagePart
+import com.divinemaginmc.ai.core.MessageRole
+import com.divinemaginmc.ai.core.ReasoningLevel
+import com.divinemaginmc.ai.ui.UIMessagePart
 import com.divinemaginmc.zovex.AppScope
 import com.divinemaginmc.zovex.data.agentdef.AgentDefinitionRepository
 import com.divinemaginmc.zovex.data.agentdef.AgentDefinitionResolver

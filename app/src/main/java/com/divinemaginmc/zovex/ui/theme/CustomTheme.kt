@@ -6,7 +6,7 @@ import dynamiccolor.DynamicScheme
 import dynamiccolor.Variant
 import hct.Hct
 import kotlinx.serialization.Serializable
-import me.rerere.material3.toColorScheme
+import com.divinemaginmc.material3.toColorScheme
 import palettes.TonalPalette
 import kotlin.uuid.Uuid
 

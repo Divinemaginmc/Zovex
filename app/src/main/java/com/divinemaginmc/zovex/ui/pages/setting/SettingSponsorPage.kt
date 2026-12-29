@@ -34,9 +34,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.Earth
-import me.rerere.hugeicons.stroke.InLove
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.Earth
+import com.divinemaginmc.hugeicons.stroke.InLove
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.ui.components.nav.BackButton
 import com.divinemaginmc.zovex.ui.components.ui.CardGroup

@@ -79,7 +79,7 @@ object SubAgentDefaults {
 
     /**
      * Accepted values for `subagent_dispatch`'s `reasoning_level` — the lowercase serial names
-     * of `me.rerere.ai.core.ReasoningLevel`, listed here so [SubAgentRequestValidator] stays
+     * of `com.divinemaginmc.ai.core.ReasoningLevel`, listed here so [SubAgentRequestValidator] stays
      * free of the :ai module. The local test harness pins this list against the real enum, so
      * a new level added upstream fails loudly instead of silently being rejected here.
      */

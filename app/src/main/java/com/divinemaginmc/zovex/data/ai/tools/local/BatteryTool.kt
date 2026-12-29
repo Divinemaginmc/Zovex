@@ -6,9 +6,9 @@ import android.content.IntentFilter
 import android.os.BatteryManager
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import me.rerere.ai.core.InputSchema
-import me.rerere.ai.core.Tool
-import me.rerere.ai.ui.UIMessagePart
+import com.divinemaginmc.ai.core.InputSchema
+import com.divinemaginmc.ai.core.Tool
+import com.divinemaginmc.ai.ui.UIMessagePart
 
 fun batteryTool(context: Context): Tool = Tool(
     name = "get_battery_status",

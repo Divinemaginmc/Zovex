@@ -1,15 +1,15 @@
 package com.divinemaginmc.zovex.ui.pages.setting
 
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.Tick01
-import me.rerere.hugeicons.stroke.StopCircle
-import me.rerere.hugeicons.stroke.DragDropHorizontal
-import me.rerere.hugeicons.stroke.PencilEdit01
-import me.rerere.hugeicons.stroke.Add01
-import me.rerere.hugeicons.stroke.Mic01
-import me.rerere.hugeicons.stroke.Tools
-import me.rerere.hugeicons.stroke.Delete01
-import me.rerere.hugeicons.stroke.VolumeHigh
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.Tick01
+import com.divinemaginmc.hugeicons.stroke.StopCircle
+import com.divinemaginmc.hugeicons.stroke.DragDropHorizontal
+import com.divinemaginmc.hugeicons.stroke.PencilEdit01
+import com.divinemaginmc.hugeicons.stroke.Add01
+import com.divinemaginmc.hugeicons.stroke.Mic01
+import com.divinemaginmc.hugeicons.stroke.Tools
+import com.divinemaginmc.hugeicons.stroke.Delete01
+import com.divinemaginmc.hugeicons.stroke.VolumeHigh
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -62,7 +62,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.divinemaginmc.zovex.R
-import me.rerere.asr.ASRProviderSetting
+import com.divinemaginmc.asr.ASRProviderSetting
 import com.divinemaginmc.zovex.data.datastore.DEFAULT_SYSTEM_TTS_ID
 import com.divinemaginmc.zovex.data.datastore.Settings
 import com.divinemaginmc.zovex.ui.components.nav.BackButton
@@ -78,7 +78,7 @@ import com.divinemaginmc.zovex.ui.pages.setting.components.ASRProviderConfigure
 import com.divinemaginmc.zovex.ui.pages.setting.components.TTSProviderConfigure
 import com.divinemaginmc.zovex.ui.theme.CustomColors
 import com.divinemaginmc.zovex.utils.plus
-import me.rerere.tts.provider.TTSProviderSetting
+import com.divinemaginmc.tts.provider.TTSProviderSetting
 import org.koin.androidx.compose.koinViewModel
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState

@@ -14,8 +14,8 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import com.dokar.sonner.ToastType
-import me.rerere.ai.ui.UIMessagePart
-import me.rerere.common.android.appTempFolder
+import com.divinemaginmc.ai.ui.UIMessagePart
+import com.divinemaginmc.common.android.appTempFolder
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.data.datastore.Settings
 import com.divinemaginmc.zovex.data.files.FilesManager

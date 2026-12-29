@@ -40,14 +40,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.res.stringResource
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.Add01
-import me.rerere.hugeicons.stroke.ArrowTurnBackward
-import me.rerere.hugeicons.stroke.Folder01
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.Add01
+import com.divinemaginmc.hugeicons.stroke.ArrowTurnBackward
+import com.divinemaginmc.hugeicons.stroke.Folder01
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.data.repository.WorkspaceRepository
-import me.rerere.workspace.WorkspaceFileEntry
-import me.rerere.workspace.WorkspaceStorageArea
+import com.divinemaginmc.workspace.WorkspaceFileEntry
+import com.divinemaginmc.workspace.WorkspaceStorageArea
 import org.koin.compose.koinInject
 
 @Composable

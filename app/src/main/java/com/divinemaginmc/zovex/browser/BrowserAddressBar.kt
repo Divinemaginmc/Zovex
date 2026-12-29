@@ -36,13 +36,13 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.ArrowLeft01
-import me.rerere.hugeicons.stroke.Cancel01
-import me.rerere.hugeicons.stroke.CheckmarkCircle01
-import me.rerere.hugeicons.stroke.Lock
-import me.rerere.hugeicons.stroke.MoreVertical
-import me.rerere.hugeicons.stroke.Refresh01
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.ArrowLeft01
+import com.divinemaginmc.hugeicons.stroke.Cancel01
+import com.divinemaginmc.hugeicons.stroke.CheckmarkCircle01
+import com.divinemaginmc.hugeicons.stroke.Lock
+import com.divinemaginmc.hugeicons.stroke.MoreVertical
+import com.divinemaginmc.hugeicons.stroke.Refresh01
 import com.divinemaginmc.zovex.R
 
 /**

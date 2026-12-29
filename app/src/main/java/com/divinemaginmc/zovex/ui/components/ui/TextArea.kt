@@ -43,9 +43,9 @@ import com.dokar.sonner.ToastType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.FileImport
-import me.rerere.hugeicons.stroke.Fullscreen
+import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.FileImport
+import com.divinemaginmc.hugeicons.stroke.Fullscreen
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.ui.context.LocalToaster
 import com.divinemaginmc.zovex.ui.modifier.onClick

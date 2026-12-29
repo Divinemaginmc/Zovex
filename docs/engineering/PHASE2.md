@@ -796,7 +796,7 @@ P2-11 的采集装饰器 `UsageRecordingProvider` 是 `Provider<T> by delegate`�
 
 ### 新坑 / 手法
 
-- ★ **`merge` 是 `ai.core` 的顶层扩展函数，跨包必须显式 `import me.rerere.ai.core.merge`**（`TokenUsage?.merge`）—— 首轮 harness 编译因此失败（`unresolved reference 'merge'`），其余逻辑全对。教训：挪用别处的扩展函数，别忘连 import 一起搬。
+- ★ **`merge` 是 `ai.core` 的顶层扩展函数，跨包必须显式 `import com.divinemaginmc.ai.core.merge`**（`TokenUsage?.merge`）—— 首轮 harness 编译因此失败（`unresolved reference 'merge'`），其余逻辑全对。教训：挪用别处的扩展函数，别忘连 import 一起搬。
 - ★ 附带的**行为外溢**（可接受）：连接测试 `ProviderConnectionTester` 也经 `providerManager.getProviderByType` ⇒ 其流式那半现在也会记一行（purpose=UNKNOWN）。因**非流式那半本就已记**，属一致化、非回归；UNKNOWN 正是"未接线路径必须可见"的设计。
 
 **下一卡 = P2-12b**（回合视图：footer 升级 + 可展开逐次 + 估算 vs 真实标注；归属键＝时间窗）。
@@ -977,7 +977,7 @@ footer 只读 `message.usage`，而它由 `StreamChunkHandler` 的 `TokenUsage.m
 
 1. ★ **补丁器的 `already_marker` 遇到「删除类」编辑必炸**：把要删掉的原文当 already_marker，首跑就命中自己（P2-13 那条坑的镜像面）。删除类编辑改用 **anchor 计数**兜底（改完 anchor 归零 ⇒ 重放自然 ABORT）；只有「新增文本」才配 already_marker。
 2. ★ **「插在既有行之后」的编辑必须带 already_marker**：字符串这类锚点插入后锚点仍在的编辑，不带守卫会重放成两行。
-3. **harness 要编 `SubAgentRun.kt` 就得有 T-04 的 `SubAgentContextDigest`**：该文件拖入 `me.rerere.ai.ui`（Compose），与卡无关 ⇒ 用 5 行哨兵对象（同 `MAX_TURNS = 10`）保住纯逻辑可测，是全卡唯一 stub。
+3. **harness 要编 `SubAgentRun.kt` 就得有 T-04 的 `SubAgentContextDigest`**：该文件拖入 `com.divinemaginmc.ai.ui`（Compose），与卡无关 ⇒ 用 5 行哨兵对象（同 `MAX_TURNS = 10`）保住纯逻辑可测，是全卡唯一 stub。
 
 ---
 

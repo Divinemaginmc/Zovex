@@ -25,9 +25,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
-import me.rerere.common.android.LogLevel
-import me.rerere.common.android.Logging
-import me.rerere.common.android.appTempFolder
+import com.divinemaginmc.common.android.LogLevel
+import com.divinemaginmc.common.android.Logging
+import com.divinemaginmc.common.android.appTempFolder
 import com.whl.quickjs.android.QuickJSLoader
 import com.divinemaginmc.zovex.di.appModule
 import com.divinemaginmc.zovex.di.dataSourceModule
@@ -45,7 +45,7 @@ import com.divinemaginmc.zovex.service.WebServerService
 import com.divinemaginmc.zovex.utils.CrashHandler
 import com.divinemaginmc.zovex.utils.DatabaseUtil
 import com.divinemaginmc.zovex.data.repository.WorkspaceRepository
-import me.rerere.workspace.WorkspaceManager
+import com.divinemaginmc.workspace.WorkspaceManager
 import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
@@ -240,8 +240,8 @@ class ZovexApp : Application() {
                         // for native crashes. Match the JNI sidekick of each runtime.
                         (exit.description?.contains("liblitertlm", ignoreCase = true) == true)
                 } ?: return@runCatching
-                val prefs = get<me.rerere.locallm.LocalRuntimePreferences>()
-                val runtime = me.rerere.locallm.LocalRuntime.LiteRT
+                val prefs = get<com.divinemaginmc.locallm.LocalRuntimePreferences>()
+                val runtime = com.divinemaginmc.locallm.LocalRuntime.LiteRT
                 // Don't double-stamp if the user has already seen and dismissed an earlier
                 // crash banner — the prior dismiss cleared the recovery key, but if a NEW
                 // crash happened after, we want a fresh notice.
@@ -272,8 +272,8 @@ class ZovexApp : Application() {
     private fun invalidateLocalLlmDecisionsOnSdkUpgrade() {
         get<AppScope>().launch(Dispatchers.IO) {
             runCatching {
-                val prefs = get<me.rerere.locallm.LocalRuntimePreferences>()
-                val invalidated = prefs.maybeInvalidateOnSdkUpgrade(me.rerere.locallm.LocalRuntime.LiteRT)
+                val prefs = get<com.divinemaginmc.locallm.LocalRuntimePreferences>()
+                val invalidated = prefs.maybeInvalidateOnSdkUpgrade(com.divinemaginmc.locallm.LocalRuntime.LiteRT)
                 if (invalidated) {
                     Log.i(
                         TAG,
@@ -289,7 +289,7 @@ class ZovexApp : Application() {
                 // re-stamps the flag the moment it observes a fresh failure — so the wipe
                 // never strands the app in a crash loop, it just ensures we re-test on
                 // every launch.
-                val wipedVision = prefs.clearAllVisionUnavailable(me.rerere.locallm.LocalRuntime.LiteRT)
+                val wipedVision = prefs.clearAllVisionUnavailable(com.divinemaginmc.locallm.LocalRuntime.LiteRT)
                 if (wipedVision > 0) {
                     Log.i(
                         TAG,

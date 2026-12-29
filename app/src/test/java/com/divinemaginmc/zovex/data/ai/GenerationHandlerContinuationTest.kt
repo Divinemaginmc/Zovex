@@ -2,11 +2,11 @@ package com.divinemaginmc.zovex.data.ai
 
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
-import me.rerere.ai.core.MessageRole
-import me.rerere.ai.provider.providers.openai.ResponseStreamErrorException
-import me.rerere.ai.ui.UIMessage
-import me.rerere.ai.ui.UIMessagePart
-import me.rerere.ai.util.HttpException
+import com.divinemaginmc.ai.core.MessageRole
+import com.divinemaginmc.ai.provider.providers.openai.ResponseStreamErrorException
+import com.divinemaginmc.ai.ui.UIMessage
+import com.divinemaginmc.ai.ui.UIMessagePart
+import com.divinemaginmc.ai.util.HttpException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

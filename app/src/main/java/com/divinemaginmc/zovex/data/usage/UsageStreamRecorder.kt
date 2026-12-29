@@ -2,8 +2,8 @@ package com.divinemaginmc.zovex.data.usage
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
-import me.rerere.ai.core.TokenUsage
-import me.rerere.ai.core.merge
+import com.divinemaginmc.ai.core.TokenUsage
+import com.divinemaginmc.ai.core.merge
 import kotlin.coroutines.cancellation.CancellationException
 
 /**

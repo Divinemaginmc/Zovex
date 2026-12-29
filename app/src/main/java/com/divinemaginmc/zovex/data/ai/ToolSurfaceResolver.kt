@@ -1,8 +1,8 @@
 package com.divinemaginmc.zovex.data.ai
 
-import me.rerere.ai.core.Tool
-import me.rerere.ai.provider.Modality
-import me.rerere.ai.provider.Model
+import com.divinemaginmc.ai.core.Tool
+import com.divinemaginmc.ai.provider.Modality
+import com.divinemaginmc.ai.provider.Model
 import com.divinemaginmc.zovex.data.ai.tools.LocalTools
 import com.divinemaginmc.zovex.data.ai.tools.ToolInvocationContext
 import com.divinemaginmc.zovex.data.ai.tools.ToolInvocationContexts

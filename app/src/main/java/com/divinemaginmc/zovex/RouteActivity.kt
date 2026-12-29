@@ -103,7 +103,7 @@ import com.divinemaginmc.zovex.ui.pages.extensions.workspace.WorkspaceDetailPage
 import com.divinemaginmc.zovex.ui.pages.extensions.workspace.WorkspaceFileEditorPage
 import com.divinemaginmc.zovex.ui.pages.extensions.workspace.WorkspacePage
 import com.divinemaginmc.zovex.ui.pages.extensions.workspace.WorkspaceTerminalPage
-import me.rerere.workspace.WorkspaceStorageArea
+import com.divinemaginmc.workspace.WorkspaceStorageArea
 import com.divinemaginmc.zovex.ui.pages.favorite.FavoritePage
 import com.divinemaginmc.zovex.ui.pages.history.HistoryPage
 import com.divinemaginmc.zovex.ui.pages.imggen.ImageGenPage

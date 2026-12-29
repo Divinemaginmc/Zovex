@@ -1,9 +1,9 @@
 package com.divinemaginmc.zovex.ui.pages.setting.components
 
-import me.rerere.ai.provider.BalanceOption
-import me.rerere.ai.provider.CustomHeader
-import me.rerere.ai.provider.Model
-import me.rerere.ai.provider.ProviderSetting
+import com.divinemaginmc.ai.provider.BalanceOption
+import com.divinemaginmc.ai.provider.CustomHeader
+import com.divinemaginmc.ai.provider.Model
+import com.divinemaginmc.ai.provider.ProviderSetting
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
