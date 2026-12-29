@@ -49,10 +49,9 @@ fun SettingsSearchPage(vm: SettingVM = koinViewModel()) {
         focusRequester.requestFocus()
     }
 
-    val entries = remember(settings.developerMode, settings.displaySetting.settingsHubStyle) {
+    val entries = remember(settings.developerMode) {
         settingsSearchIndex(
             developerMode = settings.developerMode,
-            hubStyle = settings.displaySetting.settingsHubStyle,
         )
     }
     val filtered = remember(entries, query) {

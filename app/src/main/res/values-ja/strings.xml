@@ -302,7 +302,6 @@
   <string name="chat_page_menu_ai_translator">AI翻訳</string>
   <string name="chat_page_menu_image_generation">画像生成</string>
   <string name="chat_page_message_count">%d件のメッセージ</string>
-  <string name="chat_page_move_to_assistant">アシスタントに移動</string>
   <string name="chat_page_new_chat">新しいチャット</string>
   <string name="chat_page_new_message">新しいメッセージ</string>
   <string name="chat_page_nickname_placeholder">ニックネームを入力してください</string>
@@ -834,7 +833,6 @@
   <string name="setting_page_mcp_desc">MCPサーバーを設定</string>
   <string name="setting_page_message_display_settings">メッセージ表示</string>
   <string name="setting_page_model_and_services">モデルとサービス</string>
-  <string name="setting_page_no_share_app">共有アプリが見つかりません</string>
   <string name="setting_page_providers">プロバイダー</string>
   <string name="setting_page_providers_desc">AIプロバイダーを設定</string>
   <string name="setting_page_request_logs">リクエストログ</string>
@@ -854,9 +852,6 @@
   <string name="setting_page_search_test_query_hint">テストクエリを入力…</string>
   <string name="setting_page_search_test_run">テスト実行</string>
   <string name="setting_page_search_title">検索サービス</string>
-  <string name="setting_page_share">共有</string>
-  <string name="setting_page_share_desc">このアプリを友達と共有</string>
-  <string name="setting_page_share_text">Zovex Agent · Pure - オープンソースAndroid AIアシスタント\n\nプロジェクト: https://github.com/Divinemaginmc/Zovex/releases/latest</string>
   <string name="setting_page_theme_setting">テーマ</string>
   <string name="setting_page_theme_setting_desc">アプリの配色をカスタマイズ</string>
   <string name="setting_theme_page_preset_themes">プリセットテーマ</string>

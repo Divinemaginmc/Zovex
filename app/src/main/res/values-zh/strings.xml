@@ -340,7 +340,6 @@
   <string name="chat_page_menu_image_generation">图像生成</string>
   <string name="chat_page_menu_video_generation">视频生成</string>
   <string name="chat_page_message_count">%d 条消息</string>
-  <string name="chat_page_move_to_assistant">移至助手</string>
   <string name="chat_page_new_chat">新聊天</string>
   <string name="chat_page_new_message">新消息</string>
   <string name="chat_page_nickname_placeholder">请输入昵称</string>
@@ -998,10 +997,6 @@
   <string name="setting_page_group_models_reorg">模型与语音</string>
   <string name="setting_page_group_connections_reorg">网络与连接</string>
   <string name="setting_page_ui_style_section">界面风格</string>
-  <string name="setting_page_settings_hub_style_title">设置页布局</string>
-  <string name="setting_page_settings_hub_style_desc">新版：更清晰的命名，网络归入连接。原版：保留旧入口分组</string>
-  <string name="setting_page_settings_hub_style_classic">原版</string>
-  <string name="setting_page_settings_hub_style_reorganized">新版</string>
 
   <string name="setting_page_general_group_conversation">会话</string>
   <string name="setting_page_general_group_navigation">滚动与导航</string>
@@ -1014,10 +1009,17 @@
   <string name="setting_page_group_connections">连接与集成</string>
   <string name="setting_page_group_data">数据</string>
   <string name="setting_page_group_about">关于与诊断</string>
+  <string name="setting_page_cat_appearance_desc">主题、聊天显示、手势与应用提醒</string>
+  <string name="setting_page_cat_models_desc">默认模型、服务商、搜索与语音</string>
+  <string name="setting_page_cat_assistant_desc">Zovex 助手、工具、MCP、工作流与审批</string>
+  <string name="setting_page_cat_device_desc">屏幕自动化、悬浮球、权限、Shizuku 与 Termux</string>
+  <string name="setting_page_cat_connections_desc">网络、SSH、密钥、Web 服务器、Telegram 与浏览器</string>
+  <string name="setting_page_cat_data_desc">备份、恢复与应用文件</string>
+  <string name="setting_page_cat_about_desc">诊断、请求日志与应用信息</string>
   <string name="setting_page_about">关于</string>
   <string name="setting_page_about_desc">关于本APP</string>
   <string name="setting_page_assistant">助手</string>
-  <string name="setting_page_assistant_desc">设置个性化助手 (智能体)</string>
+<string name="setting_page_assistant_desc">Zovex 助手：提示词、记忆、工具与技能</string>
   <string name="setting_page_built_in_tools">内置工具</string>
   <string name="setting_provider_category_enabled">已启用</string>
   <string name="setting_provider_category_domestic">国模</string>
@@ -1069,7 +1071,6 @@
   <string name="setting_page_thinking_tools_settings">思考与工具</string>
   <string name="setting_page_font_display_settings">字体</string>
   <string name="setting_page_model_and_services">模型与服务</string>
-  <string name="setting_page_no_share_app">找不到分享应用</string>
   <string name="setting_page_providers">提供商</string>
   <string name="setting_page_providers_desc">配置AI提供商</string>
   <string name="setting_page_request_logs">请求日志</string>
@@ -1089,9 +1090,6 @@
   <string name="setting_page_search_test_query_hint">输入测试查询…</string>
   <string name="setting_page_search_test_run">运行测试</string>
   <string name="setting_page_search_title">搜索服务</string>
-  <string name="setting_page_share">分享</string>
-  <string name="setting_page_share_desc">分享本APP给朋友</string>
-  <string name="setting_page_share_text">Zovex Agent · Pure - 开源安卓AI助手\n\n项目地址: https://github.com/Divinemaginmc/Zovex/releases/latest</string>
   <string name="setting_page_theme_setting">自定义主题</string>
   <string name="setting_page_theme_setting_desc">自定义应用配色方案</string>
   <string name="setting_theme_page_preset_themes">预设主题</string>
@@ -2935,9 +2933,6 @@ HARDLINE 保护仍然生效：rm -rf /、mkfs、shutdown / reboot、向块设备
 
   <string name="chat_page_continuing">连接中断，正在续写回复（%1$d/%2$d）</string>
   <string name="chat_page_subagents_running">子 agent %1$d 个运行中 · %2$s</string>
-
-  <string name="setting_page_sponsor">赞助支持</string>
-  <string name="setting_page_sponsor_desc">赞助本项目</string>
   <string name="setting_sponsor_page_title">赞助支持</string>
   <string name="setting_sponsor_page_desc">本应用无广告、无付费墙。如果它对你有用，一点赞助就是它继续做下去的动力，谢谢！</string>
   <string name="setting_sponsor_qr_section">扫码赞助</string>

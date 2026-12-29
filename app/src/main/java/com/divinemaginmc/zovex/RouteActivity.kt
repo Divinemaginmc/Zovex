@@ -130,7 +130,8 @@ import com.divinemaginmc.zovex.ui.pages.setting.SettingSearchDetailPage
 import com.divinemaginmc.zovex.ui.pages.setting.SettingSearchPage
 import com.divinemaginmc.zovex.ui.pages.setting.SettingsSearchPage
 import com.divinemaginmc.zovex.ui.pages.setting.SettingSpeechPage
-import com.divinemaginmc.zovex.ui.pages.setting.SettingSponsorPage
+import com.divinemaginmc.zovex.ui.pages.setting.SettingCategoryPage
+import com.divinemaginmc.zovex.ui.pages.setting.SettingsHubSectionId
 import com.divinemaginmc.zovex.ui.pages.setting.SettingSubAgentsPage
 // P2-32 ssh hosts page
 import com.divinemaginmc.zovex.ui.pages.setting.SettingSshPage
@@ -529,8 +530,8 @@ class RouteActivity : ComponentActivity() {
                                 SettingAboutPage()
                             }
 
-                            entry<Screen.SettingSponsor> {
-                                SettingSponsorPage()
+                            entry<Screen.SettingCategory> { key ->
+                                SettingCategoryPage(SettingsHubSectionId.valueOf(key.sectionId))
                             }
 
                             entry<Screen.SettingSearch> {
@@ -837,7 +838,7 @@ sealed interface Screen : NavKey {
     data object SettingAbout : Screen
 
     @Serializable
-    data object SettingSponsor : Screen
+    data class SettingCategory(val sectionId: String) : Screen
 
     @Serializable
     data object SettingSearch : Screen

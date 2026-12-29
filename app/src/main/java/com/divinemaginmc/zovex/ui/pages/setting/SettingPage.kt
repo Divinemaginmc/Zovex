@@ -1,12 +1,8 @@
 package com.divinemaginmc.zovex.ui.pages.setting
 
-import android.content.ActivityNotFoundException
-import android.content.Intent
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -19,98 +15,54 @@ import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.divinemaginmc.hugeicons.HugeIcons
-import com.divinemaginmc.hugeicons.stroke.AiMagic
 import com.divinemaginmc.hugeicons.stroke.Alert01
-import com.divinemaginmc.hugeicons.stroke.Bookshelf01
-import com.divinemaginmc.hugeicons.stroke.Brain02
-import com.divinemaginmc.hugeicons.stroke.Clapping01
-import com.divinemaginmc.hugeicons.stroke.Clock02
-import com.divinemaginmc.hugeicons.stroke.ComputerTerminal01
+import com.divinemaginmc.hugeicons.stroke.ArrowRight01
+import com.divinemaginmc.hugeicons.stroke.AiMagic
 import com.divinemaginmc.hugeicons.stroke.Connect
-import com.divinemaginmc.hugeicons.stroke.Console
-import com.divinemaginmc.hugeicons.stroke.CursorPointer01
 import com.divinemaginmc.hugeicons.stroke.Database02
 import com.divinemaginmc.hugeicons.stroke.Developer
-import com.divinemaginmc.hugeicons.stroke.Earth
 import com.divinemaginmc.hugeicons.stroke.GlobalSearch
-import com.divinemaginmc.hugeicons.stroke.ImageUpload
-import com.divinemaginmc.hugeicons.stroke.InLove
-import com.divinemaginmc.hugeicons.stroke.Internet
-import com.divinemaginmc.hugeicons.stroke.Link01
-import com.divinemaginmc.hugeicons.stroke.Lock
 import com.divinemaginmc.hugeicons.stroke.LookTop
-import com.divinemaginmc.hugeicons.stroke.McpServer
-import com.divinemaginmc.hugeicons.stroke.Megaphone01
-import com.divinemaginmc.hugeicons.stroke.Message01
-import com.divinemaginmc.hugeicons.stroke.Notification01
-import com.divinemaginmc.hugeicons.stroke.Package
-import com.divinemaginmc.hugeicons.stroke.Robot01
-import com.divinemaginmc.hugeicons.stroke.ServerStack01
-import com.divinemaginmc.hugeicons.stroke.Share04
-import com.divinemaginmc.hugeicons.stroke.Shield01
 import com.divinemaginmc.hugeicons.stroke.SmartPhone01
 import com.divinemaginmc.hugeicons.stroke.Sun01
-import com.divinemaginmc.hugeicons.stroke.Telegram
-import com.divinemaginmc.hugeicons.stroke.Tick01
-import com.divinemaginmc.hugeicons.stroke.Tiktok
-import com.divinemaginmc.hugeicons.stroke.View
 import com.divinemaginmc.hugeicons.stroke.Wrench01
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.Screen
-import com.divinemaginmc.zovex.data.datastore.SettingsHubStyle
 import com.divinemaginmc.zovex.data.datastore.isNotConfigured
-import com.divinemaginmc.zovex.data.files.FilesManager
 import com.divinemaginmc.zovex.ui.components.nav.BackButton
 import com.divinemaginmc.zovex.ui.components.ui.CardGroup
-import com.divinemaginmc.zovex.ui.components.ui.icons.DiscordIcon
-import com.divinemaginmc.zovex.ui.components.ui.icons.TencentQQIcon
 import com.divinemaginmc.zovex.ui.context.LocalNavController
 import com.divinemaginmc.zovex.ui.context.Navigator
 import com.divinemaginmc.zovex.ui.theme.CustomColors
-import com.divinemaginmc.zovex.utils.joinQQGroup
-import com.divinemaginmc.zovex.utils.openUrl
 import com.divinemaginmc.zovex.utils.plus
-import com.divinemaginmc.zovex.utils.writeClipboardText
 import org.koin.androidx.compose.koinViewModel
-import org.koin.compose.koinInject
 
 /**
- * The settings hub.
- *
- * Rows and grouping come from [settingsHubSections] / [settingsHubItems]. [SettingsHubStyle]
- * only swaps labels and which section owns Network — destinations never fork. Icons and the
- * Share / About trailing actions stay here so Compose stays out of the catalog.
- *
- * Search index hub rows are derived from the same catalog (see [settingsHubSearchRows]).
+ * The settings home, ChatGPT-style: a short list of categories, each drilling into a
+ * [SettingCategoryPage] that holds the actual rows. Grouping and routes come from
+ * [settingsHubSections]; the search index derives from the same catalog.
  */
 @Composable
 fun SettingPage(vm: SettingVM = koinViewModel()) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val navController = LocalNavController.current
     val settings by vm.settings.collectAsStateWithLifecycle()
-    val filesManager: FilesManager = koinInject()
-    val context = LocalContext.current
 
     Scaffold(
         topBar = {
@@ -146,11 +98,7 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = CustomColors.topBarColors.containerColor
     ) { innerPadding ->
-        val hubStyle = settings.displaySetting.settingsHubStyle
-        val sections = remember(hubStyle) { settingsHubSections(hubStyle) }
-        val shareText = stringResource(R.string.setting_page_share_text)
-        val shareLabel = stringResource(R.string.setting_page_share)
-        val noShareApp = stringResource(R.string.setting_page_no_share_app)
+        val sections = remember { settingsHubSections() }
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -163,117 +111,26 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                 }
             }
 
-            sections.forEach { section ->
-                item(section.id.name) {
-                    // Files row needs live storage stats; compute only when that section is shown.
-                    val needsStorage = section.items.contains(SettingsHubItemId.FILES)
-                    val storageState by produceState(-1 to 0L, needsStorage) {
-                        if (needsStorage) {
-                            value = filesManager.countChatFiles()
-                        }
-                    }
-                    CardGroup(
-                        modifier = Modifier.padding(horizontal = 8.dp),
-                        title = { Text(stringResource(section.titleRes(hubStyle))) },
-                    ) {
-                        section.items.forEach { itemId ->
-                            val def = settingsHubItems.getValue(itemId)
-                            val copy = def.copyFor(hubStyle)
-                            val icon = hubItemIcon(itemId)
-                            when (itemId) {
-                                SettingsHubItemId.FILES -> {
-                                    item(
-                                        onClick = { navController.navigate(Screen.SettingFiles) },
-                                        leadingContent = { Icon(icon, null) },
-                                        supportingContent = {
-                                            if (storageState.first == -1) {
-                                                Text(stringResource(R.string.calculating))
-                                            } else {
-                                                Text(
-                                                    stringResource(
-                                                        R.string.setting_page_chat_storage_desc,
-                                                        storageState.first,
-                                                        storageState.second / 1024 / 1024.0
-                                                    )
-                                                )
-                                            }
-                                        },
-                                        headlineContent = { Text(stringResource(copy.titleRes)) },
-                                    )
-                                }
-                                SettingsHubItemId.ABOUT -> {
-                                    item(
-                                        onClick = { navController.navigate(Screen.SettingAbout) },
-                                        leadingContent = { Icon(icon, null) },
-                                        supportingContent = {
-                                            copy.descriptionRes?.let { Text(stringResource(it)) }
-                                        },
-                                        trailingContent = {
-                                            Row(
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                            ) {
-                                                var showQQGroupSheet by remember { mutableStateOf(false) }
-                                                IconButton(onClick = { showQQGroupSheet = true }) {
-                                                    Icon(
-                                                        imageVector = TencentQQIcon,
-                                                        contentDescription = stringResource(R.string.accessibility_qq),
-                                                        tint = MaterialTheme.colorScheme.secondary
-                                                    )
-                                                }
-                                                if (showQQGroupSheet) {
-                                                    QQGroupBottomSheet(onDismiss = { showQQGroupSheet = false })
-                                                }
-                                                IconButton(
-                                                    onClick = {
-                                                        context.openUrl("https://discord.gg/9weBqxe5c4")
-                                                    }
-                                                ) {
-                                                    Icon(
-                                                        imageVector = DiscordIcon,
-                                                        contentDescription = stringResource(R.string.accessibility_discord),
-                                                        tint = MaterialTheme.colorScheme.secondary
-                                                    )
-                                                }
-                                            }
-                                        },
-                                        headlineContent = { Text(stringResource(copy.titleRes)) },
-                                    )
-                                }
-                                SettingsHubItemId.SHARE -> {
-                                    item(
-                                        onClick = {
-                                            val intent = Intent(Intent.ACTION_SEND)
-                                            intent.type = "text/plain"
-                                            intent.putExtra(Intent.EXTRA_TEXT, shareText)
-                                            try {
-                                                context.startActivity(Intent.createChooser(intent, shareLabel))
-                                            } catch (e: ActivityNotFoundException) {
-                                                Toast.makeText(context, noShareApp, Toast.LENGTH_SHORT).show()
-                                            }
-                                        },
-                                        leadingContent = { Icon(icon, null) },
-                                        supportingContent = {
-                                            copy.descriptionRes?.let { Text(stringResource(it)) }
-                                        },
-                                        headlineContent = { Text(stringResource(copy.titleRes)) },
-                                    )
-                                }
-                                else -> {
-                                    val route = def.route
-                                    item(
-                                        onClick = {
-                                            if (route != null) navController.navigate(route)
-                                        },
-                                        leadingContent = { Icon(icon, null) },
-                                        supportingContent = {
-                                            copy.descriptionRes?.let { Text(stringResource(it)) }
-                                        },
-                                        headlineContent = { Text(stringResource(copy.titleRes)) },
-                                    )
-                                }
-                            }
-                        }
+            item("categories") {
+                CardGroup(
+                    modifier = Modifier.padding(horizontal = 8.dp),
+                ) {
+                    sections.forEach { section ->
+                        item(
+                            onClick = {
+                                navController.navigate(
+                                    Screen.SettingCategory(sectionId = section.id.name)
+                                )
+                            },
+                            leadingContent = { Icon(categoryIcon(section.id), null) },
+                            supportingContent = {
+                                Text(stringResource(categoryDescription(section.id)))
+                            },
+                            trailingContent = {
+                                Icon(HugeIcons.ArrowRight01, null)
+                            },
+                            headlineContent = { Text(stringResource(section.titleRes)) },
+                        )
                     }
                 }
             }
@@ -281,42 +138,24 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
     }
 }
 
+private fun categoryIcon(id: SettingsHubSectionId): ImageVector = when (id) {
+    SettingsHubSectionId.APPEARANCE -> HugeIcons.Sun01
+    SettingsHubSectionId.MODELS -> HugeIcons.AiMagic
+    SettingsHubSectionId.ASSISTANT -> HugeIcons.LookTop
+    SettingsHubSectionId.DEVICE -> HugeIcons.SmartPhone01
+    SettingsHubSectionId.CONNECTIONS -> HugeIcons.Connect
+    SettingsHubSectionId.DATA -> HugeIcons.Database02
+    SettingsHubSectionId.ABOUT -> HugeIcons.Wrench01
+}
 
-private fun hubItemIcon(id: SettingsHubItemId): ImageVector = when (id) {
-    SettingsHubItemId.THEME -> HugeIcons.Sun01
-    SettingsHubItemId.UI -> HugeIcons.View
-    SettingsHubItemId.GENERAL -> HugeIcons.CursorPointer01
-    SettingsHubItemId.NOTIF_PREFS -> HugeIcons.Notification01
-    SettingsHubItemId.MODELS -> HugeIcons.AiMagic
-    SettingsHubItemId.PROVIDERS -> HugeIcons.Brain02
-    SettingsHubItemId.SEARCH -> HugeIcons.GlobalSearch
-    SettingsHubItemId.SPEECH -> HugeIcons.Megaphone01
-    SettingsHubItemId.NETWORK -> HugeIcons.Internet
-    SettingsHubItemId.ASSISTANT -> HugeIcons.LookTop
-    SettingsHubItemId.EXTENSIONS -> HugeIcons.Package
-    SettingsHubItemId.SUB_AGENTS -> HugeIcons.Robot01
-    SettingsHubItemId.MCP -> HugeIcons.McpServer
-    SettingsHubItemId.WORKFLOWS -> HugeIcons.Connect
-    SettingsHubItemId.SCHEDULED -> HugeIcons.Clock02
-    SettingsHubItemId.TOOL_APPROVALS -> HugeIcons.Tick01
-    SettingsHubItemId.ACCESSIBILITY -> HugeIcons.SmartPhone01
-    SettingsHubItemId.FLOATING_BALL -> HugeIcons.Message01
-    SettingsHubItemId.NOTIF_ACCESS -> HugeIcons.Notification01
-    SettingsHubItemId.PERMISSIONS -> HugeIcons.Shield01
-    SettingsHubItemId.SHIZUKU -> HugeIcons.Console
-    SettingsHubItemId.TERMUX -> HugeIcons.ComputerTerminal01
-    SettingsHubItemId.SSH -> HugeIcons.Link01
-    SettingsHubItemId.SECRETS -> HugeIcons.Lock
-    SettingsHubItemId.WEB -> HugeIcons.ServerStack01
-    SettingsHubItemId.TELEGRAM -> HugeIcons.Telegram
-    SettingsHubItemId.BROWSER -> HugeIcons.Earth
-    SettingsHubItemId.BACKUP -> HugeIcons.Database02
-    SettingsHubItemId.FILES -> HugeIcons.ImageUpload
-    SettingsHubItemId.DOCTOR -> HugeIcons.Wrench01
-    SettingsHubItemId.LOGS -> HugeIcons.Bookshelf01
-    SettingsHubItemId.ABOUT -> HugeIcons.Clapping01
-    SettingsHubItemId.SPONSOR -> HugeIcons.InLove
-    SettingsHubItemId.SHARE -> HugeIcons.Share04
+private fun categoryDescription(id: SettingsHubSectionId): Int = when (id) {
+    SettingsHubSectionId.APPEARANCE -> R.string.setting_page_cat_appearance_desc
+    SettingsHubSectionId.MODELS -> R.string.setting_page_cat_models_desc
+    SettingsHubSectionId.ASSISTANT -> R.string.setting_page_cat_assistant_desc
+    SettingsHubSectionId.DEVICE -> R.string.setting_page_cat_device_desc
+    SettingsHubSectionId.CONNECTIONS -> R.string.setting_page_cat_connections_desc
+    SettingsHubSectionId.DATA -> R.string.setting_page_cat_data_desc
+    SettingsHubSectionId.ABOUT -> R.string.setting_page_cat_about_desc
 }
 
 @Composable
@@ -353,59 +192,6 @@ private fun ProviderConfigWarningCard(navController: Navigator) {
                 }
             ) {
                 Text(stringResource(R.string.setting_page_config))
-            }
-        }
-    }
-}
-
-private data class QQGroup(
-    val name: String,
-    val key: String? = null,
-    val number: String? = null,
-    val icon: ImageVector = TencentQQIcon,
-)
-
-private val QQ_GROUPS = listOf(
-    QQGroup("Zovex 一群", "4POE46u9e_zoy1TkNfWdCvueR9CKFJdk"),
-    QQGroup("Zovex 二群", "Qsm0whzbPsm1UyNpR683ulLyMZ2Pqrw0"),
-    QQGroup("Zovex 三群", "Qc9oP-9tXioZeQEvEvI2_owWtBAIx3lS"),
-    QQGroup("抖音一群", number = "569655479852", icon = HugeIcons.Tiktok),
-)
-
-@Composable
-private fun QQGroupBottomSheet(onDismiss: () -> Unit) {
-    val context = LocalContext.current
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            QQ_GROUPS.forEach { group ->
-                ListItem(
-                    onClick = {
-                        if (group.number != null) {
-                            context.writeClipboardText(group.number)
-                            Toast.makeText(context, "群号已复制", Toast.LENGTH_SHORT).show()
-                        } else {
-                            context.joinQQGroup(group.key)
-                        }
-                        onDismiss()
-                    },
-                    supportingContent = group.number?.let { number ->
-                        { Text(number) }
-                    },
-                    leadingContent = {
-                        Icon(
-                            imageVector = group.icon,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.secondary
-                        )
-                    },
-                ) {
-                    Text(group.name)
-                }
             }
         }
     }

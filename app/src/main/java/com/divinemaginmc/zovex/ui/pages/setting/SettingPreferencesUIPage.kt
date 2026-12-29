@@ -48,7 +48,6 @@ import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.data.datastore.ChatFontFamily
 import com.divinemaginmc.zovex.data.datastore.DisplaySetting
 import com.divinemaginmc.zovex.data.datastore.PopupMenuStyle
-import com.divinemaginmc.zovex.data.datastore.SettingsHubStyle
 import com.divinemaginmc.zovex.data.datastore.ToolCallStyle
 import com.divinemaginmc.zovex.data.files.FileFolders
 import com.divinemaginmc.zovex.data.files.FileUtils
@@ -174,32 +173,6 @@ fun SettingPreferencesUIPage(vm: SettingVM = koinViewModel()) {
                     modifier = Modifier.padding(horizontal = 8.dp),
                     title = { Text(stringResource(R.string.setting_page_ui_style_section)) },
                 ) {
-                    item(
-                        headlineContent = { Text(stringResource(R.string.setting_page_settings_hub_style_title)) },
-                        supportingContent = {
-                            Text(stringResource(R.string.setting_page_settings_hub_style_desc))
-                        },
-                        trailingContent = {
-                            Select(
-                                options = SettingsHubStyle.entries,
-                                selectedOption = displaySetting.settingsHubStyle,
-                                onOptionSelected = {
-                                    updateDisplaySetting(displaySetting.copy(settingsHubStyle = it))
-                                },
-                                optionToString = {
-                                    stringResource(
-                                        when (it) {
-                                            SettingsHubStyle.CLASSIC -> R.string.setting_page_settings_hub_style_classic
-                                            SettingsHubStyle.REORGANIZED -> R.string.setting_page_settings_hub_style_reorganized
-                                        }
-                                    )
-                                },
-                                containerColor = CustomColors.listItemColors.containerColor,
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                                modifier = Modifier.width(150.dp),
-                            )
-                        },
-                    )
                     item(
                         headlineContent = { Text(stringResource(R.string.setting_display_page_popup_menu_style_title)) },
                         supportingContent = {

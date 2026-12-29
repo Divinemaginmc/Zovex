@@ -370,7 +370,6 @@
   <string name="chat_page_menu_image_generation">Image Generation</string>
   <string name="chat_page_menu_video_generation">Video Generation</string>
   <string name="chat_page_message_count">%d messages</string>
-  <string name="chat_page_move_to_assistant">Move to Assistant</string>
   <string name="chat_page_new_chat">New Chat</string>
   <string name="chat_page_new_message">New message</string>
   <string name="chat_page_nickname_placeholder">Please enter nickname</string>
@@ -1039,10 +1038,6 @@
   <string name="setting_page_group_models_reorg">Models &amp; speech</string>
   <string name="setting_page_group_connections_reorg">Network &amp; connections</string>
   <string name="setting_page_ui_style_section">UI style</string>
-  <string name="setting_page_settings_hub_style_title">Settings layout</string>
-  <string name="setting_page_settings_hub_style_desc">Reorganized uses clearer names and puts network under connections. Classic keeps the previous hub layout</string>
-  <string name="setting_page_settings_hub_style_classic">Classic</string>
-  <string name="setting_page_settings_hub_style_reorganized">Reorganized</string>
 
   <string name="setting_page_general_group_conversation">Conversation</string>
   <string name="setting_page_general_group_navigation">Scrolling &amp; navigation</string>
@@ -1055,10 +1050,17 @@
   <string name="setting_page_group_connections">Connections</string>
   <string name="setting_page_group_data">Data</string>
   <string name="setting_page_group_about">About &amp; diagnostics</string>
+  <string name="setting_page_cat_appearance_desc">Theme, chat display, gestures and app alerts</string>
+  <string name="setting_page_cat_models_desc">Default models, providers, search and speech</string>
+  <string name="setting_page_cat_assistant_desc">Zovex, its tools, MCP, workflows and approvals</string>
+  <string name="setting_page_cat_device_desc">Screen automation, floating ball, permissions, Shizuku and Termux</string>
+  <string name="setting_page_cat_connections_desc">Network, SSH, secrets, web server, Telegram and browser</string>
+  <string name="setting_page_cat_data_desc">Backup, restore and app files</string>
+  <string name="setting_page_cat_about_desc">Doctor, request logs and about this app</string>
   <string name="setting_page_about">About</string>
   <string name="setting_page_about_desc">About this app</string>
   <string name="setting_page_assistant">Assistant</string>
-  <string name="setting_page_assistant_desc">Set up personalized assistants (agents)</string>
+<string name="setting_page_assistant_desc">Zovex — prompt, memory, tools and skills</string>
   <string name="setting_page_built_in_tools">Built-in Tools</string>
   <string name="setting_provider_category_enabled">Enabled</string>
   <string name="setting_provider_category_domestic">Chinese models</string>
@@ -1135,7 +1137,6 @@
   <string name="setting_page_thinking_tools_settings">Thinking &amp; tools</string>
   <string name="setting_page_font_display_settings">Fonts</string>
   <string name="setting_page_model_and_services">Models &amp; Services</string>
-  <string name="setting_page_no_share_app">No sharing app found</string>
   <string name="setting_page_providers">Providers</string>
   <string name="setting_page_providers_desc">Configure AI providers</string>
   <string name="setting_page_request_logs">Request Logs</string>
@@ -1157,9 +1158,6 @@
   <string name="setting_page_search_title">Search Service</string>
   <string name="setting_page_search_web_fetch_tools_title">Web fetch and extract</string>
   <string name="setting_page_search_web_fetch_tools_desc">Let the assistant fetch and read web page content directly. On by default; turn off to rely only on your configured search provider.</string>
-  <string name="setting_page_share">Share</string>
-  <string name="setting_page_share_desc">Share this app with friends</string>
-  <string name="setting_page_share_text">Zovex Agent · Pure - Open Source Android AI Assistant\n\nProject: https://github.com/Divinemaginmc/Zovex/releases/latest</string>
   <string name="setting_page_theme_setting">Appearance</string>
   <string name="setting_appearance_title">Appearance</string>
   <string name="setting_appearance_selected">In use</string>
@@ -3256,9 +3254,6 @@ HARDLINE protections still apply: rm -rf /, mkfs, shutdown / reboot, dd to block
 
   <string name="chat_page_continuing">Connection lost — continuing the reply (%1$d/%2$d)</string>
   <string name="chat_page_subagents_running">%1$d sub-agent(s) running · %2$s</string>
-
-  <string name="setting_page_sponsor">Sponsor</string>
-  <string name="setting_page_sponsor_desc">Support the project</string>
   <string name="setting_sponsor_page_title">Sponsor</string>
   <string name="setting_sponsor_page_desc">This app has no ads and no paid tier. If it is useful to you, a small donation keeps it going — thank you!</string>
   <string name="setting_sponsor_qr_section">Scan to donate</string>

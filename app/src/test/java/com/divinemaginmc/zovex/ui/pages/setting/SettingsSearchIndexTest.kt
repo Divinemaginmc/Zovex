@@ -60,19 +60,9 @@ class SettingsSearchIndexTest {
 
     @Test
     fun `every row belongs to a known hub group`() {
-        val classicGroups = setOf(
-            R.string.setting_page_group_appearance,
-            R.string.setting_page_group_models,
-            R.string.setting_page_group_assistant,
-            R.string.setting_page_group_device,
-            R.string.setting_page_group_connections,
-            R.string.setting_page_group_data,
-            R.string.setting_page_group_about,
-            R.string.settings,
-        )
-        val reorganizedGroups = setOf(
+        val knownGroups = setOf(
             R.string.setting_page_group_appearance_reorg,
-            R.string.setting_page_group_models_reorg,
+            R.string.setting_page_group_models,
             R.string.setting_page_group_assistant,
             R.string.setting_page_group_device,
             R.string.setting_page_group_connections_reorg,
@@ -80,13 +70,9 @@ class SettingsSearchIndexTest {
             R.string.setting_page_group_about,
             R.string.settings,
         )
-        settingsSearchIndex(developerMode = true, hubStyle = com.divinemaginmc.zovex.data.datastore.SettingsHubStyle.CLASSIC)
+        settingsSearchIndex(developerMode = true)
             .forEach { entry ->
-                assertTrue("unexpected classic group for ${entry.route}", classicGroups.contains(entry.groupRes))
-            }
-        settingsSearchIndex(developerMode = true, hubStyle = com.divinemaginmc.zovex.data.datastore.SettingsHubStyle.REORGANIZED)
-            .forEach { entry ->
-                assertTrue("unexpected reorganized group for ${entry.route}", reorganizedGroups.contains(entry.groupRes))
+                assertTrue("unexpected group for ${entry.route}", knownGroups.contains(entry.groupRes))
             }
     }
 
@@ -108,46 +94,31 @@ class SettingsSearchIndexTest {
 
     @Test
     fun `nested ui rows point at the ui preferences page`() {
-        val classicNested = settingsSearchIndex(
+        val nested = settingsSearchIndex(
             developerMode = false,
-            hubStyle = com.divinemaginmc.zovex.data.datastore.SettingsHubStyle.CLASSIC,
         ).filter { it.route == Screen.SettingPreferencesUI && it.parentTitleRes != null }
-        assertTrue(classicNested.size > 10)
-        assertTrue(classicNested.any { it.titleRes == R.string.setting_display_page_popup_menu_style_title })
-        assertTrue(classicNested.any { it.titleRes == R.string.setting_page_settings_hub_style_title })
-        classicNested.forEach { entry ->
-            assertEquals(R.string.setting_page_preferences_ui, entry.parentTitleRes)
-        }
-
-        val reorgNested = settingsSearchIndex(
-            developerMode = false,
-            hubStyle = com.divinemaginmc.zovex.data.datastore.SettingsHubStyle.REORGANIZED,
-        ).filter { it.route == Screen.SettingPreferencesUI && it.parentTitleRes != null }
-        reorgNested.forEach { entry ->
+        assertTrue(nested.size > 10)
+        assertTrue(nested.any { it.titleRes == R.string.setting_display_page_popup_menu_style_title })
+        nested.forEach { entry ->
             assertEquals(R.string.setting_page_hub_chat_display, entry.parentTitleRes)
         }
     }
 
     @Test
-    fun `classic and reorganized hubs share the same routes`() {
-        fun hubRoutes(style: com.divinemaginmc.zovex.data.datastore.SettingsHubStyle) =
-            settingsSearchIndex(developerMode = false, hubStyle = style)
-                .filter { it.parentTitleRes == null }
-                .map { it.route }
-                .toSet()
-        assertEquals(
-            hubRoutes(com.divinemaginmc.zovex.data.datastore.SettingsHubStyle.CLASSIC),
-            hubRoutes(com.divinemaginmc.zovex.data.datastore.SettingsHubStyle.REORGANIZED),
-        )
+    fun `network lives under the connections group`() {
+        val entry = settingsSearchIndex(developerMode = false)
+            .single { it.route == Screen.SettingPreferencesNetwork && it.parentTitleRes == null }
+        assertEquals(R.string.setting_page_group_connections_reorg, entry.groupRes)
     }
 
     @Test
-    fun `reorganized moves network under connections group`() {
-        val entry = settingsSearchIndex(
-            developerMode = false,
-            hubStyle = com.divinemaginmc.zovex.data.datastore.SettingsHubStyle.REORGANIZED,
-        ).single { it.route == Screen.SettingPreferencesNetwork && it.parentTitleRes == null }
-        assertEquals(R.string.setting_page_group_connections_reorg, entry.groupRes)
+    fun `hub rows mirror the catalog exactly`() {
+        val fromIndex = settingsSearchIndex(developerMode = false)
+            .filter { it.parentTitleRes == null }
+            .map { it.route }
+        val fromCatalog = settingsHubSearchRows().map { it.first.route!! }
+        assertEquals(fromCatalog.size, fromIndex.size)
+        assertEquals(fromCatalog.toSet(), fromIndex.toSet())
     }
 
     @Test

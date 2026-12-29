@@ -92,14 +92,12 @@ import com.divinemaginmc.zovex.Screen
 import com.divinemaginmc.zovex.data.datastore.Settings
 import com.divinemaginmc.zovex.data.datastore.getCurrentAssistant
 import com.divinemaginmc.zovex.ui.theme.LocalDarkMode
-import com.divinemaginmc.zovex.data.model.Assistant
 import com.divinemaginmc.zovex.data.model.Conversation
 import com.divinemaginmc.zovex.data.model.Folder
 import com.divinemaginmc.zovex.data.repository.ConversationRepository
 import com.divinemaginmc.zovex.ui.components.ai.AssistantPicker
 import com.divinemaginmc.zovex.ui.components.ui.BackupReminderCard
 import com.divinemaginmc.zovex.ui.components.ui.Tooltip
-import com.divinemaginmc.zovex.ui.components.ui.AssistantAvatar
 import com.divinemaginmc.zovex.ui.components.ui.UIAvatar
 import com.divinemaginmc.zovex.ui.components.ui.UpdateCard
 import com.divinemaginmc.zovex.ui.components.ui.GlassPlateSpec
@@ -179,7 +177,6 @@ fun ChatDrawerContent(
     }
 
     // 移动对话状态
-    var showMoveToAssistantSheet by remember { mutableStateOf(false) }
     var conversationToMove by remember { mutableStateOf<Conversation?>(null) }
     val bottomSheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
 
@@ -488,11 +485,6 @@ fun ChatDrawerContent(
                 onPin = {
                     vm.updatePinnedStatus(it)
                 },
-                onMoveToAssistant = {
-                    conversationToMove = it
-                    batchMove = false
-                    showMoveToAssistantSheet = true
-                },
                 onMoveToFolder = {
                     conversationToMoveFolder = it
                     batchMove = false
@@ -540,33 +532,11 @@ fun ChatDrawerContent(
                                 showCreateFolderDialog = true
                             }
                         },
-                        onMoveToAssistant = {
-                            if (selectedIds.isNotEmpty()) {
-                                batchMove = true
-                                conversationToMove = null
-                                showMoveToAssistantSheet = true
-                            }
-                        },
                     )
                 } else {
-                    // 助手选择器
+                    // 助手行 —— 只有一个 Zovex；点它或点头像进入助手详情
                     AssistantPicker(
                         settings = settings,
-                        onUpdateSettings = {
-                            val updateJob = vm.updateSettings(it)
-                            scope.launch {
-                                updateJob.join()
-                                val id = if (context.readBooleanPreference("create_new_conversation_on_start", true)) {
-                                    Uuid.random()
-                                } else {
-                                    repo.getConversationsOfAssistant(it.assistantId)
-                                        .first()
-                                        .firstOrNull()
-                                        ?.id ?: Uuid.random()
-                                }
-                                navigateToChatPage(navigator = navController, chatId = id)
-                            }
-                        },
                         modifier = Modifier
                             .fillMaxWidth()
                             .then(
@@ -1110,81 +1080,6 @@ fun ChatDrawerContent(
         )
     }
 
-    // 移动到助手 Bottom Sheet（单条或批量）
-    if (showMoveToAssistantSheet) {
-        val currentAssistantId = if (batchMove) {
-            // 批量时来源可能跨助手，用当前打开的会话做高亮参考
-            current.assistantId
-        } else {
-            conversationToMove?.assistantId
-        }
-        ModalBottomSheet(
-            onDismissRequest = {
-                showMoveToAssistantSheet = false
-                conversationToMove = null
-                batchMove = false
-            },
-            sheetState = bottomSheetState
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 400.dp)
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.chat_page_move_to_assistant),
-                    style = MaterialTheme.typography.titleLarge,
-                )
-                if (batchMove) {
-                    Text(
-                        text = stringResource(R.string.chat_page_selected_count, selectedIds.size),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-
-                LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    items(settings.assistants, key = { it.id }) { assistant ->
-                        AssistantItem(
-                            assistant = assistant,
-                            isCurrentAssistant = assistant.id == currentAssistantId,
-                            onClick = {
-                                if (batchMove) {
-                                    val ids = selectedIds.toList()
-                                    if (ids.isNotEmpty()) {
-                                        val movedCurrent = current.id in ids
-                                        scope.launch {
-                                            drawerVm.moveConversationsToAssistant(ids, assistant.id).join()
-                                            // 当前会话被移走时切到目标助手，和单条移动一致
-                                            if (movedCurrent) drawerVm.switchAssistant(assistant.id)
-                                            bottomSheetState.hide()
-                                            showMoveToAssistantSheet = false
-                                            conversationToMove = null
-                                            exitSelection()
-                                            conversations.refresh()
-                                        }
-                                    }
-                                } else {
-                                    conversationToMove?.let { conversation ->
-                                        vm.moveConversationToAssistant(conversation, assistant.id)
-                                        scope.launch {
-                                            bottomSheetState.hide()
-                                            showMoveToAssistantSheet = false
-                                            conversationToMove = null
-                                        }
-                                    }
-                                }
-                            }
-                        )
-                    }
-                }
-            }
-        }
-    }
 }
 
 @Composable
@@ -1194,7 +1089,6 @@ private fun SelectionActionBar(
     onDelete: () -> Unit,
     onMove: () -> Unit,
     onCreateAndMove: () -> Unit,
-    onMoveToAssistant: () -> Unit,
     capsule: Boolean = false,
 ) {
     val canAct = count > 0
@@ -1275,21 +1169,6 @@ private fun SelectionActionBar(
                 Spacer(Modifier.width(3.dp))
                 Text(
                     text = stringResource(R.string.chat_page_create_folder),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.labelMedium,
-                )
-            }
-            TextButton(
-                onClick = onMoveToAssistant,
-                enabled = canAct,
-                modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
-            ) {
-                Icon(HugeIcons.LookTop, null, modifier = Modifier.size(14.dp))
-                Spacer(Modifier.width(3.dp))
-                Text(
-                    text = stringResource(R.string.chat_page_move_to_assistant),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.labelMedium,
@@ -1549,57 +1428,6 @@ private fun FolderChip(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-        }
-    }
-}
-
-@Composable
-private fun AssistantItem(
-    assistant: Assistant,
-    isCurrentAssistant: Boolean,
-    onClick: () -> Unit
-) {
-    Surface(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        color = if (isCurrentAssistant) {
-            MaterialTheme.colorScheme.surfaceVariant
-        } else {
-            MaterialTheme.colorScheme.surface
-        },
-        tonalElevation = if (isCurrentAssistant) 2.dp else 0.dp
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            AssistantAvatar(
-                assistant = assistant,
-                name = assistant.name,
-                onUpdate = {},
-                modifier = Modifier.size(40.dp),
-            )
-            Column(
-                modifier = Modifier.weight(1f)
-            ) {
-                Text(
-                    text = assistant.name.ifBlank { stringResource(R.string.assistant_page_default_assistant) },
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                if (isCurrentAssistant) {
-                    Text(
-                        text = stringResource(R.string.assistant_page_current_assistant),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
         }
     }
 }

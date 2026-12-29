@@ -1,6 +1,5 @@
 package com.divinemaginmc.zovex.ui.pages.assistant
 
-import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.SharingStarted
@@ -9,18 +8,17 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import com.divinemaginmc.zovex.data.datastore.Settings
 import com.divinemaginmc.zovex.data.datastore.SettingsStore
-import com.divinemaginmc.zovex.data.files.FilesManager
 import com.divinemaginmc.zovex.data.model.Assistant
-import com.divinemaginmc.zovex.data.model.Avatar
-import com.divinemaginmc.zovex.data.repository.ConversationRepository
 import com.divinemaginmc.zovex.data.repository.MemoryRepository
-import kotlin.uuid.Uuid
 
+/**
+ * ViewModel behind the single-assistant page. The store pins the assistant list to
+ * exactly one entry (see PreferencesStore), so there is no add / clone / delete /
+ * reorder surface here any more — only reading settings and per-assistant memory.
+ */
 class AssistantVM(
     private val settingsStore: SettingsStore,
     private val memoryRepository: MemoryRepository,
-    private val conversationRepo: ConversationRepository,
-    private val filesManager: FilesManager,
 ) : ViewModel() {
     val settings: StateFlow<Settings> = settingsStore.settingsFlow
         .stateIn(viewModelScope, SharingStarted.Eagerly, Settings.dummy())
@@ -28,83 +26,6 @@ class AssistantVM(
     fun updateSettings(settings: Settings) {
         viewModelScope.launch {
             settingsStore.update(settings)
-        }
-    }
-
-    // Dragging reorders a local snapshot (see AssistantPage). This writes that
-    // order onto the latest settings, so a gesture cannot clobber a concurrent edit.
-    fun reorderAssistants(orderedIds: List<Uuid>) {
-        viewModelScope.launch {
-            settingsStore.update { current ->
-                current.copy(
-                    assistants = AssistantReorder.merge(current.assistants, orderedIds) { it.id },
-                )
-            }
-        }
-    }
-
-    fun reorderAssistantTags(orderedIds: List<Uuid>) {
-        viewModelScope.launch {
-            settingsStore.update { current ->
-                current.copy(
-                    assistantTags = AssistantReorder.merge(current.assistantTags, orderedIds) { it.id },
-                )
-            }
-        }
-    }
-
-    fun addAssistant(assistant: Assistant) {
-        viewModelScope.launch {
-            val settings = settings.value
-            settingsStore.update(
-                settings.copy(
-                    assistants = settings.assistants.plus(assistant)
-                )
-            )
-        }
-    }
-
-    fun removeAssistant(assistant: Assistant) {
-        viewModelScope.launch {
-            cleanupAssistantFiles(assistant)
-
-            val settings = settings.value
-            settingsStore.update(
-                settings.copy(
-                    assistants = settings.assistants.filter { it.id != assistant.id }
-                )
-            )
-            memoryRepository.deleteMemoriesOfAssistant(assistant.id.toString())
-            conversationRepo.deleteConversationOfAssistant(assistant.id)
-        }
-    }
-
-    private fun cleanupAssistantFiles(assistant: Assistant) {
-        val uris = buildList {
-            (assistant.avatar as? Avatar.Image)?.let { add(it.url.toUri()) }
-            assistant.background?.let { add(it.toUri()) }
-            assistant.darkBackground?.let { add(it.toUri()) }
-            assistant.lightBackground?.let { add(it.toUri()) }
-        }
-
-        if (uris.isNotEmpty()) {
-            filesManager.deleteChatFiles(uris)
-        }
-    }
-
-    fun copyAssistant(assistant: Assistant) {
-        viewModelScope.launch {
-            val settings = settings.value
-            val copiedAssistant = assistant.copy(
-                id = kotlin.uuid.Uuid.random(),
-                name = "${assistant.name} (Clone)",
-                avatar = if(assistant.avatar is Avatar.Image) Avatar.Dummy else assistant.avatar,
-            )
-            settingsStore.update(
-                settings.copy(
-                    assistants = settings.assistants.plus(copiedAssistant)
-                )
-            )
         }
     }
 

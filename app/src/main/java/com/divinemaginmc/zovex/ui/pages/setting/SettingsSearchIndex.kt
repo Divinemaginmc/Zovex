@@ -53,8 +53,6 @@ fun SettingsSearchEntry.matchesSearchQuery(query: String, text: (Int) -> String)
  */
 fun settingsSearchIndex(
     developerMode: Boolean,
-    hubStyle: com.divinemaginmc.zovex.data.datastore.SettingsHubStyle =
-        com.divinemaginmc.zovex.data.datastore.SettingsHubStyle.REORGANIZED,
 ): List<SettingsSearchEntry> {
     val entries = mutableListOf<SettingsSearchEntry>()
 
@@ -95,19 +93,9 @@ fun settingsSearchIndex(
     }
 
     // ── Hub rows from catalog (classic / reorganized labels + grouping) ──
-    for ((def, copy, groupRes) in settingsHubSearchRows(hubStyle)) {
+    for ((def, copy, groupRes) in settingsHubSearchRows()) {
         val route = def.route ?: continue
         val alts = buildList {
-            // Always searchable by both classic and reorganized titles when they differ.
-            val other = def.copyFor(
-                when (hubStyle) {
-                    com.divinemaginmc.zovex.data.datastore.SettingsHubStyle.CLASSIC ->
-                        com.divinemaginmc.zovex.data.datastore.SettingsHubStyle.REORGANIZED
-                    com.divinemaginmc.zovex.data.datastore.SettingsHubStyle.REORGANIZED ->
-                        com.divinemaginmc.zovex.data.datastore.SettingsHubStyle.CLASSIC
-                }
-            )
-            if (other.titleRes != copy.titleRes) add(other.titleRes)
             if (route == Screen.SettingPreferencesTheme) add(R.string.setting_page_color_mode)
             if (route == Screen.SettingSpeech) add(R.string.speech_page_title)
         }
@@ -121,20 +109,11 @@ fun settingsSearchIndex(
     }
 
     // Nested: UI / display
-    val appearance = when (hubStyle) {
-        com.divinemaginmc.zovex.data.datastore.SettingsHubStyle.CLASSIC -> R.string.setting_page_group_appearance
-        com.divinemaginmc.zovex.data.datastore.SettingsHubStyle.REORGANIZED -> R.string.setting_page_group_appearance_reorg
-    }
-    val models = when (hubStyle) {
-        com.divinemaginmc.zovex.data.datastore.SettingsHubStyle.CLASSIC -> R.string.setting_page_group_models
-        com.divinemaginmc.zovex.data.datastore.SettingsHubStyle.REORGANIZED -> R.string.setting_page_group_models_reorg
-    }
+    val appearance = R.string.setting_page_group_appearance_reorg
+    val models = R.string.setting_page_group_models
     val device = R.string.setting_page_group_device
 
-    val uiParent = when (hubStyle) {
-        com.divinemaginmc.zovex.data.datastore.SettingsHubStyle.CLASSIC -> R.string.setting_page_preferences_ui
-        com.divinemaginmc.zovex.data.datastore.SettingsHubStyle.REORGANIZED -> R.string.setting_page_hub_chat_display
-    }
+    val uiParent = R.string.setting_page_hub_chat_display
     val uiRoute = Screen.SettingPreferencesUI
     nested(uiParent, uiRoute, appearance, R.string.setting_display_page_clean_layout_title, R.string.setting_display_page_clean_layout_desc)
     nested(uiParent, uiRoute, appearance, R.string.setting_display_page_clean_layout_glass_title, R.string.setting_display_page_clean_layout_glass_desc)
@@ -156,7 +135,6 @@ fun settingsSearchIndex(
     nested(uiParent, uiRoute, appearance, R.string.setting_display_page_thinking_steps_visible_title, R.string.setting_display_page_thinking_steps_visible_desc)
     nested(uiParent, uiRoute, appearance, R.string.setting_display_page_tool_call_style_title, R.string.setting_display_page_tool_call_style_desc, R.string.setting_display_page_tool_call_style_capsule, R.string.setting_display_page_tool_call_style_classic)
     nested(uiParent, uiRoute, appearance, R.string.setting_display_page_popup_menu_style_title, R.string.setting_display_page_popup_menu_style_desc, R.string.setting_display_page_popup_menu_style_classic, R.string.setting_display_page_popup_menu_style_expressive)
-    nested(uiParent, uiRoute, appearance, R.string.setting_page_settings_hub_style_title, R.string.setting_page_settings_hub_style_desc, R.string.setting_page_settings_hub_style_classic, R.string.setting_page_settings_hub_style_reorganized)
     nested(uiParent, uiRoute, appearance, R.string.setting_display_page_chat_font_family_title)
     nested(uiParent, uiRoute, appearance, R.string.setting_display_page_custom_font_title)
     nested(uiParent, uiRoute, appearance, R.string.setting_display_page_ui_font_family_title, R.string.setting_display_page_ui_font_family_desc)
@@ -168,10 +146,7 @@ fun settingsSearchIndex(
     nested(uiParent, uiRoute, appearance, R.string.setting_display_page_show_line_numbers_title, R.string.setting_display_page_show_line_numbers_desc)
 
     // Nested: General interaction
-    val genParent = when (hubStyle) {
-        com.divinemaginmc.zovex.data.datastore.SettingsHubStyle.CLASSIC -> R.string.setting_page_preferences_general
-        com.divinemaginmc.zovex.data.datastore.SettingsHubStyle.REORGANIZED -> R.string.setting_page_hub_chat_actions
-    }
+    val genParent = R.string.setting_page_hub_chat_actions
     val genRoute = Screen.SettingPreferencesGeneral
     nested(genParent, genRoute, appearance, R.string.setting_display_page_create_new_conversation_on_start_title, R.string.setting_display_page_create_new_conversation_on_start_desc)
     nested(genParent, genRoute, appearance, R.string.setting_display_page_send_on_enter_title, R.string.setting_display_page_send_on_enter_desc)
@@ -235,10 +210,7 @@ fun settingsSearchIndex(
     nested(accessibilityParent, Screen.SettingAccessibility, device, R.string.setting_page_accessibility_repair, R.string.setting_page_accessibility_repair_desc)
 
     // Nested: Notification prefs
-    val notifParent = when (hubStyle) {
-        com.divinemaginmc.zovex.data.datastore.SettingsHubStyle.CLASSIC -> R.string.setting_page_preferences_notification
-        com.divinemaginmc.zovex.data.datastore.SettingsHubStyle.REORGANIZED -> R.string.setting_page_hub_app_alerts
-    }
+    val notifParent = R.string.setting_page_hub_app_alerts
     nested(notifParent, Screen.SettingPreferencesNotification, appearance, R.string.setting_display_page_notification_message_generated, R.string.setting_display_page_notification_message_generated_desc)
     nested(notifParent, Screen.SettingPreferencesNotification, appearance, R.string.setting_display_page_live_update_notification, R.string.setting_display_page_live_update_notification_desc)
 

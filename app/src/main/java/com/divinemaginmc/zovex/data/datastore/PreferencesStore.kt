@@ -637,11 +637,17 @@ class SettingsStore(
             // from a one-row list, and honouring it would leave the app with no provider at all.
             // The persisted key stays so older settings JSON still decodes.
             var providers = pinnedProviders(it.providers).toMutableList()
-            var assistants = it.assistants.ifEmpty { DEFAULT_ASSISTANTS }.toMutableList()
-            DEFAULT_ASSISTANTS.forEach { defaultAssistant ->
-                if (assistants.none { it.id == defaultAssistant.id }) {
-                    assistants.add(defaultAssistant.copy())
-                }
+            // Personal build — exactly one assistant. Whatever an older install stored
+            // (the second bundled default, clones, imports) is dropped on every load; the
+            // survivor keeps its id and its own edits (model, prompt, tools) so existing
+            // conversations and memory stay attached, and is always named Zovex. The
+            // current-assistant pointer is re-pointed at it in the copy below.
+            var assistants = run {
+                val stored = it.assistants
+                val kept = stored.firstOrNull { a -> a.id == DEFAULT_ASSISTANT_ID }
+                    ?: stored.firstOrNull()
+                    ?: DEFAULT_ASSISTANTS.first()
+                mutableListOf(kept.copy(name = SINGLE_ASSISTANT_NAME))
             }
             // One-shot upgrade for existing installs that pre-date the agent-core auto-load:
             // if a default-IDed assistant has an empty enabledSkills, treat it as fresh and
@@ -675,6 +681,7 @@ class SettingsStore(
             it.copy(
                 providers = providers,
                 assistants = assistants,
+                assistantId = assistants.first().id,
                 autoEnabledDefaultSkills = newAutoEnabled,
                 ttsProviders = ttsProviders,
             )
@@ -1183,8 +1190,6 @@ data class DisplaySetting(
     val toolCallStyle: ToolCallStyle = ToolCallStyle.CLASSIC,
     // 弹出菜单样式。默认表现力（圆角分组 + spring）；可切回经典平面菜单。
     val popupMenuStyle: PopupMenuStyle = PopupMenuStyle.EXPRESSIVE,
-    // 设置首页信息架构。默认新版分组/文案；可切回原版入口布局。与菜单样式正交。
-    val settingsHubStyle: SettingsHubStyle = SettingsHubStyle.REORGANIZED,
     // 把夹在工具/思考轮次之间的过程旁白并进思考链，避免拆成多张「再显示 N 步」和正文穿插。
     // 默认开；关掉则恢复旧的旁白当正文、步骤组被切开的布局。
     val foldProcessNarration: Boolean = true,
@@ -1392,6 +1397,9 @@ private fun Model.findModelProviderFromList(providers: List<ProviderSetting>): P
 
 internal val DEFAULT_ASSISTANT_ID = Uuid.parse("0950e2dc-9bd5-4801-afa3-aa887aa36b4e")
 
+/** The one and only assistant this build ships. There is no assistant switching. */
+internal const val SINGLE_ASSISTANT_NAME = "Zovex"
+
 /**
  * Bundled skills shipped enabled-by-default on top of agent-core. The behavioral
  * `autonomous-agent` skill is auto_load (injected every turn). It is seeded to disk by
@@ -1408,17 +1416,7 @@ internal val DEFAULT_AUTO_ENABLED_SKILLS = setOf("autonomous-agent")
 internal val DEFAULT_ASSISTANTS = listOf(
     Assistant(
         id = DEFAULT_ASSISTANT_ID,
-        name = "",
-        systemPrompt = "",
-        // The agent-core skill bundle (SOUL/HEARTBEAT/TOOLS) ships with the app and is what
-        // teaches every model "you are running on Zovex, here are the tools, here is how
-        // to avoid loops". Auto-enabling it on default assistants means new users get an
-        // agent-aware model out of the box without having to discover the skill toggle.
-        enabledSkills = setOf("agent-core") + DEFAULT_AUTO_ENABLED_SKILLS,
-    ),
-    Assistant(
-        id = Uuid.parse("3d47790c-c415-4b90-9388-751128adb0a0"),
-        name = "",
+        name = SINGLE_ASSISTANT_NAME,
         systemPrompt = """
             You are a helpful assistant, called {{char}}, based on model {{model_name}}.
 
@@ -1434,6 +1432,10 @@ internal val DEFAULT_ASSISTANTS = listOf(
             - If the user does not specify a language, reply in the user's primary language.
             - Remember to use Markdown syntax for formatting, and use latex for mathematical expressions.
         """.trimIndent(),
+        // The agent-core skill bundle (SOUL/HEARTBEAT/TOOLS) ships with the app and is what
+        // teaches the model "you are running on Zovex, here are the tools, here is how
+        // to avoid loops". Auto-enabling it means the one assistant is agent-aware out of
+        // the box without the skill toggle ever having to be discovered.
         enabledSkills = setOf("agent-core") + DEFAULT_AUTO_ENABLED_SKILLS,
     ),
 )
@@ -1452,8 +1454,6 @@ private val DEFAULT_TTS_PROVIDERS = listOf(
         voice = "alloy",
     )
 )
-
-internal val DEFAULT_ASSISTANTS_IDS = DEFAULT_ASSISTANTS.map { it.id }
 
 val DEFAULT_MODE_INJECTIONS = listOf(
     PromptInjection.ModeInjection(
