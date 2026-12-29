@@ -48,15 +48,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
+          set +e
           {
             echo "### Build failure on \`${GITHUB_REF_NAME}\` @ \`${GITHUB_SHA::7}\`"
             echo
-            echo '<details><summary>log tail (last 150 lines)</summary>'
-            echo
             echo '```'
-            tail -n 150 build-debug.log build-performance.log 2>/dev/null | tail -n 150
+            for f in build-debug.log build-performance.log; do
+              if [ -f "$f" ]; then
+                echo "--- $f (last 150 lines) ---"
+                tail -n 150 "$f"
+              fi
+            done
             echo '```'
-            echo '</details>'
           } > /tmp/body.md
           gh api repos/${{ github.repository }}/commits/${{ github.sha }}/comments -F body=@/tmp/body.md || true
 
