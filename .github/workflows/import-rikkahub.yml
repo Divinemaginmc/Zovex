@@ -1,0 +1,55 @@
+name: Import RikkaHub Agent Pure
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr_numbers:
+        description: 'Space-separated PRs to merge (e.g., 156 157 158) or leave blank'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  import-repo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Clone wuyhong715/rikkahub-agent-pure
+        env:
+          PRS: ${{ github.event.inputs.pr_numbers }}
+        run: |
+          HOST="github.com"
+          OWNER="wuyhong715"
+          REPO="rikkahub-agent-pure"
+          SRC_URL="https://${HOST}/${OWNER}/${REPO}.git"
+
+          git clone --depth 1 "$SRC_URL" temp_clone
+          cd temp_clone
+
+          if [ -n "$PRS" ]; then
+            git config user.name "temp-merger"
+            git config user.email "temp@example.com"
+            for pr in $PRS; do
+              git fetch origin "pull/${pr}/head:pr-${pr}"
+              git merge "pr-${pr}" --no-edit
+            done
+          fi
+
+          cd ..
+          rm -rf temp_clone/.git
+          rm -rf temp_clone/.github/workflows
+          cp -rn temp_clone/. .
+          rm -rf temp_clone
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@github.com"
+          git add .
+          git commit -m "Import wuyhong715/rikkahub-agent-pure"
+          git push
