@@ -16,8 +16,8 @@ class WebDavClientTest {
 
     @Test
     fun `strips parent-directory traversal segments from displayname`() {
-        val sanitized = sanitizeWebDavDisplayName("backup_../../../../data/data/evil/databases/rikka_hub.db.zip")
-        assertEquals("rikka_hub.db.zip", sanitized)
+        val sanitized = sanitizeWebDavDisplayName("backup_../../../../data/data/evil/databases/zovex.db.zip")
+        assertEquals("zovex.db.zip", sanitized)
         assertTrue(!sanitized.contains("/"))
         assertTrue(!sanitized.contains(".."))
     }

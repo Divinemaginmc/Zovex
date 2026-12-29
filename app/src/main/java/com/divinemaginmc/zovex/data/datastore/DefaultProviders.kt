@@ -86,7 +86,7 @@ val DEFAULT_PROVIDERS = listOf(
         enabled = false,
         builtIn = true,
         description = {
-            Text(stringResource(R.string.rikkahub_provider_description))
+            Text(stringResource(R.string.zovex_provider_description))
         },
         models = listOf(
             Model(

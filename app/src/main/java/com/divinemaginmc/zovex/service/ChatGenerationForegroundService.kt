@@ -106,7 +106,7 @@ class ChatGenerationForegroundService : Service() {
 
     private fun acquireWakeLock() {
         val lock = wakeLock ?: getSystemService(PowerManager::class.java)
-            ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "rikkahub:chat_generation")
+            ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "zovex:chat_generation")
             ?.also {
                 it.setReferenceCounted(false)
                 wakeLock = it

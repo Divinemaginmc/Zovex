@@ -80,8 +80,8 @@ class ImportedDatabaseReconcilerTest {
     @Test
     fun `expected version matches the version declared in AppDatabase`() {
         val candidates = listOf(
-            File("src/main/java/me/rerere/rikkahub/data/db/AppDatabase.kt"),
-            File("app/src/main/java/me/rerere/rikkahub/data/db/AppDatabase.kt"),
+            File("src/main/java/me/rerere/zovex/data/db/AppDatabase.kt"),
+            File("app/src/main/java/me/rerere/zovex/data/db/AppDatabase.kt"),
         )
         val file = candidates.firstOrNull { it.isFile }
         if (file == null) {

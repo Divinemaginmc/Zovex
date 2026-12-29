@@ -224,7 +224,7 @@ object PermissionInventory {
             context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
         ) ?: "").split(":").any { it.equals(component, ignoreCase = true) }
         return Row(
-            id = "rikkahub.SERVICE_ACCESSIBILITY",
+            id = "zovex.SERVICE_ACCESSIBILITY",
             label = context.getString(R.string.perm_label_accessibility),
             description = context.getString(R.string.perm_desc_accessibility),
             status = if (enabled) Status.GRANTED else Status.DENIED,
@@ -242,7 +242,7 @@ object PermissionInventory {
             context.contentResolver, "enabled_notification_listeners"
         ) ?: "").split(":").any { it.equals(component, ignoreCase = true) }
         return Row(
-            id = "rikkahub.SERVICE_NOTIFICATION_LISTENER",
+            id = "zovex.SERVICE_NOTIFICATION_LISTENER",
             label = context.getString(R.string.perm_label_notification_listener),
             description = context.getString(R.string.perm_desc_notification_listener),
             status = if (enabled) Status.GRANTED else Status.DENIED,

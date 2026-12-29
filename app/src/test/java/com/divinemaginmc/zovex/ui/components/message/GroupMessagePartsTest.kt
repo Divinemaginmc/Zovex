@@ -161,7 +161,7 @@ class GroupMessagePartsTest {
         val card = UIMessagePart.Text(
             text = "",
             metadata = buildJsonObject {
-                putJsonObject("rikkahub.webview") { put("url", "https://example.com") }
+                putJsonObject("zovex.webview") { put("url", "https://example.com") }
             },
         )
         val result = listOf(tool("call-1"), card, tool("call-2")).groupMessageParts()
@@ -224,7 +224,7 @@ class GroupMessagePartsTest {
         val card = UIMessagePart.Text(
             text = "open",
             metadata = buildJsonObject {
-                putJsonObject("rikkahub.webview") { put("url", "https://example.com") }
+                putJsonObject("zovex.webview") { put("url", "https://example.com") }
             },
         )
         val result = listOf(tool("a"), card, tool("b"), text("done"))

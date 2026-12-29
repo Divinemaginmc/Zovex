@@ -142,7 +142,7 @@ class VirtualDisplayToolsTest {
     @Test
     fun `valid package names are accepted`() {
         assertTrue(isValidPackageName("com.android.settings"))
-        assertTrue(isValidPackageName("excp.rikkahub.debug"))
+        assertTrue(isValidPackageName("excp.zovex.debug"))
         assertTrue(isValidPackageName("a"))
     }
 

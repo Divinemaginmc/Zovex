@@ -111,7 +111,7 @@ class AutoCompactionMessageGroupTest {
         )
         assertEquals(
             true,
-            texts[1].metadata?.get("rikkahub.interjection")?.jsonPrimitive?.booleanOrNull,
+            texts[1].metadata?.get("zovex.interjection")?.jsonPrimitive?.booleanOrNull,
         )
     }
 

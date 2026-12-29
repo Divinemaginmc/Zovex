@@ -73,7 +73,7 @@
 -keep class com.google.ai.edge.litertlm.** { *; }
 -keep class com.google.ai.edge.litert.** { *; }
 
-# requery sqlite-android (forked as com.github.rikkahub:sqlite-android, used for the
+# requery sqlite-android (forked as com.github.zovex:sqlite-android, used for the
 # FTS-enabled SQLite that backs message search). Same shape as JSch + LiteRT-LM:
 # the native SQLite shim does GetMethodID lookups by name on
 # io.requery.android.database.*. JitPack-built AARs can ship inconsistent

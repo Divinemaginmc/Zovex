@@ -1,5 +1,5 @@
 {
-  "name": "rikkahub",
+  "name": "zovex",
   "version": 2,
   "active": true,
   "tags": ["chat", "llm"],

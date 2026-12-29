@@ -1297,7 +1297,7 @@ data class WebDavConfig(
     val url: String = "",
     val username: String = "",
     val password: String = "",
-    val path: String = "rikkahub_backups",
+    val path: String = "zovex_backups",
     // Backed-up slices. New installs default to everything; a pre-granular `["DATABASE","FILES"]`
     // still decodes because BackupItem keeps the legacy FILES value, and is expanded on the next
     // write by BackupItem.normalize.

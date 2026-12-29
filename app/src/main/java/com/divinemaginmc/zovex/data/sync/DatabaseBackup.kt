@@ -8,9 +8,9 @@ import com.divinemaginmc.zovex.data.db.SQLiteConfiguration
 import java.io.File
 
 internal object DatabaseBackup {
-    const val ARCHIVE_DATABASE = "rikka_hub.db"
-    const val WAL = "rikka_hub-wal"
-    const val SHM = "rikka_hub-shm"
+    const val ARCHIVE_DATABASE = "zovex.db"
+    const val WAL = "zovex-wal"
+    const val SHM = "zovex-shm"
 
     /** VACUUM INTO includes committed WAL contents in a consistent, standalone snapshot. */
     fun createSnapshot(database: SupportSQLiteDatabase, destination: File) {

@@ -17,7 +17,7 @@ class AppPlaybookTest {
         assertEquals("app-com.tencent.mm.md", AppPlaybookRules.fileNameFor("com.tencent.mm"))
         assertEquals("app-com.android.settings.md", AppPlaybookRules.fileNameFor("com.android.settings"))
         // Underscored / digit-containing package names are legal too.
-        assertEquals("app-excp.rikkahub.debug.md", AppPlaybookRules.fileNameFor("excp.rikkahub.debug"))
+        assertEquals("app-excp.zovex.debug.md", AppPlaybookRules.fileNameFor("excp.zovex.debug"))
         // Surrounding whitespace is trimmed, not part of the name.
         assertEquals("app-com.termux.md", AppPlaybookRules.fileNameFor("  com.termux  "))
     }
@@ -26,7 +26,7 @@ class AppPlaybookTest {
     fun the_name_is_always_writable_through_cold_memory_rules() {
         // A name the playbook writes must survive the very rules memory_write enforces, or the
         // agent would be told to write a document it can never persist.
-        for (pkg in listOf("com.tencent.mm", "com.android.settings", "excp.rikkahub.debug")) {
+        for (pkg in listOf("com.tencent.mm", "com.android.settings", "excp.zovex.debug")) {
             val name = AppPlaybookRules.fileNameFor(pkg)!!
             assertTrue(name, ColdMemoryRules.isValidWriteName(name))
         }

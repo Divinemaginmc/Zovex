@@ -1,4 +1,4 @@
-// app/src/main/java/me/rerere/rikkahub/data/db/migrations/Migration_20_21.kt
+// app/src/main/java/me/rerere/zovex/data/db/migrations/Migration_20_21.kt
 package com.divinemaginmc.zovex.data.db.migrations
 
 import androidx.room.migration.AutoMigrationSpec

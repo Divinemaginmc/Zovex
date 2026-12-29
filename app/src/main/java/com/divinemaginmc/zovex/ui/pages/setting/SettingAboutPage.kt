@@ -157,21 +157,21 @@ fun SettingAboutPage() {
                         modifier = Modifier.padding(horizontal = 8.dp),
                     ) {
                         item(
-                            onClick = { context.openUrl("https://github.com/wuyhong715/rikkahub-agent-pure/releases/latest") },
+                            onClick = { context.openUrl("https://github.com/wuyhong715/zovex-agent-pure/releases/latest") },
                             leadingContent = { Icon(HugeIcons.Earth, null) },
-                            supportingContent = { Text("github.com/wuyhong715/rikkahub-agent-pure/releases/latest") },
+                            supportingContent = { Text("github.com/wuyhong715/zovex-agent-pure/releases/latest") },
                             headlineContent = { Text(stringResource(R.string.about_page_website)) },
                         )
                         item(
-                            onClick = { context.openUrl("https://github.com/wuyhong715/rikkahub-agent-pure") },
+                            onClick = { context.openUrl("https://github.com/wuyhong715/zovex-agent-pure") },
                             leadingContent = { Icon(HugeIcons.Github, null) },
-                            supportingContent = { Text("github.com/wuyhong715/rikkahub-agent-pure") },
+                            supportingContent = { Text("github.com/wuyhong715/zovex-agent-pure") },
                             headlineContent = { Text(stringResource(R.string.about_page_github)) },
                         )
                         item(
-                            onClick = { context.openUrl("https://github.com/wuyhong715/rikkahub-agent-pure/blob/master/LICENSE") },
+                            onClick = { context.openUrl("https://github.com/wuyhong715/zovex-agent-pure/blob/master/LICENSE") },
                             leadingContent = { Icon(HugeIcons.File02, null) },
-                            supportingContent = { Text("github.com/wuyhong715/rikkahub-agent-pure/blob/master/LICENSE") },
+                            supportingContent = { Text("github.com/wuyhong715/zovex-agent-pure/blob/master/LICENSE") },
                             headlineContent = { Text(stringResource(R.string.about_page_license)) },
                         )
                     }

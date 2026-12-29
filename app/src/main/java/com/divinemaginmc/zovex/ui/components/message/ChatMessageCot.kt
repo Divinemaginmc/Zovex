@@ -50,7 +50,7 @@ sealed interface MessagePartBlock {
  *
  * @param foldProcessNarration 为 true 时，若某段非空 Text 后面还跟有思考/工具 part，
  * 则把它收成 [ThinkingStep.NarrationStep] 留在当前思考链里，而不是 flush 成正文。
- * 最后一轮思考/工具之后的 Text（真正回答）仍是 ContentBlock。带 `rikkahub.webview`
+ * 最后一轮思考/工具之后的 Text（真正回答）仍是 ContentBlock。带 `zovex.webview`
  * 的 Text 始终当正文卡片，不并进思考链。
  */
 fun List<UIMessagePart>.groupMessageParts(
@@ -102,10 +102,10 @@ fun List<UIMessagePart>.groupMessageParts(
                 val foldAsNarration = foldProcessNarration &&
                     part is UIMessagePart.Text &&
                     index < lastThinkingIndex &&
-                    part.metadata?.containsKey("rikkahub.webview") != true &&
+                    part.metadata?.containsKey("zovex.webview") != true &&
                     // 插话卡片（合并渲染时用户插话转成的标记 Text）必须保持独立块，
                     // 否则会被折进后半的思考链里，卡片就没了。
-                    part.metadata?.containsKey("rikkahub.interjection") != true
+                    part.metadata?.containsKey("zovex.interjection") != true
 
                 if (foldAsNarration) {
                     currentThinkingSteps.add(

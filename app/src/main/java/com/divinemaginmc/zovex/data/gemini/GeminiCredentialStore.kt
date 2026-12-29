@@ -64,7 +64,7 @@ internal class GeminiCredentialStore(
     private companion object {
         const val FILE_NAME = "gemini_accounts.enc"
         const val KEYSTORE = "AndroidKeyStore"
-        const val KEY_ALIAS = "rikkahub_gemini_accounts"
+        const val KEY_ALIAS = "zovex_gemini_accounts"
         const val TRANSFORMATION = "AES/GCM/NoPadding"
         const val IV_SIZE = 12
         const val TAG_LENGTH = 128

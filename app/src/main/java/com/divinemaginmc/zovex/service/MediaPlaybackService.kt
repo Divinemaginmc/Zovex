@@ -38,7 +38,7 @@ private const val TAG = "MediaPlaybackSvc"
 class MediaPlaybackService : Service() {
 
     companion object {
-        const val CHANNEL_ID = "rikkahub_media_playback"
+        const val CHANNEL_ID = "zovex_media_playback"
         const val NOTIFICATION_ID = 7001
 
         const val ACTION_PLAY = "com.divinemaginmc.zovex.media.ACTION_PLAY"

@@ -490,7 +490,7 @@ private fun MessagePartsBlock(
             is MessagePartBlock.ContentBlock -> key(block.index) {
                 when (val part = block.part) {
                     is UIMessagePart.Text -> {
-                        // A Text part may carry a `rikkahub.webview` metadata block
+                        // A Text part may carry a `zovex.webview` metadata block
                         // emitted by a JS skill. When present we render a tap-to-open
                         // card that routes into BrowserActivity instead of the standard
                         // markdown ("browser as the viewer"). The card returns true on
@@ -499,7 +499,7 @@ private fun MessagePartsBlock(
                         val renderedAsWebviewCard =
                             role != MessageRole.USER && SkillWebviewCardOrNull(part)
                         // 插话卡片：合并渲染（AutoCompactionMessageGroup）把用户插话转成
-                        // 带 `rikkahub.interjection` 标记的 Text part，这里画成内嵌卡片，
+                        // 带 `zovex.interjection` 标记的 Text part，这里画成内嵌卡片，
                         // 让前后两段 assistant 在视觉上是同一条连续消息。
                         val renderedAsInterjection =
                             !renderedAsWebviewCard && role != MessageRole.USER && InterjectionCard(part)
@@ -896,7 +896,7 @@ private fun UserMessageBubble(
 
 /**
  * 插话卡片：合并渲染（[com.divinemaginmc.zovex.ui.pages.chat.groupAutomaticCompactionMessages] 把
- * 插话三明治并成一组）时，用户插话被转成带 `rikkahub.interjection` 标记的 Text part。
+ * 插话三明治并成一组）时，用户插话被转成带 `zovex.interjection` 标记的 Text part。
  * 这里把它画成内嵌在 assistant 消息里的小卡片——前后两段在视觉上是同一条连续消息，
  * 插话本身以缩进引用的形式可见。没有标记时返回 false，调用方回落到标准 markdown 渲染。
  */
@@ -905,7 +905,7 @@ internal fun InterjectionCard(
     part: UIMessagePart.Text,
     modifier: Modifier = Modifier,
 ): Boolean {
-    if (part.metadata?.get("rikkahub.interjection")?.jsonPrimitive?.booleanOrNull != true) return false
+    if (part.metadata?.get("zovex.interjection")?.jsonPrimitive?.booleanOrNull != true) return false
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),

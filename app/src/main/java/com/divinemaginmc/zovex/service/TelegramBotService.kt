@@ -326,7 +326,7 @@ class TelegramBotService : Service() {
             val wakeLock = if (shouldHoldPollWakeLock(pm?.isInteractive)) {
                 pm?.newWakeLock(
                     android.os.PowerManager.PARTIAL_WAKE_LOCK,
-                    "rikkahub:telegram_long_poll",
+                    "zovex:telegram_long_poll",
                 )?.also { it.setReferenceCounted(false) }
             } else null
             try {
@@ -538,7 +538,7 @@ class TelegramBotService : Service() {
     private fun postTokenInvalidNotification(errorCode: Int, description: String) {
         try {
             val nm = applicationContext.getSystemService(android.app.NotificationManager::class.java)
-            val channelId = "rikkahub_telegram_token_invalid"
+            val channelId = "zovex_telegram_token_invalid"
             if (nm.getNotificationChannel(channelId) == null) {
                 nm.createNotificationChannel(
                     android.app.NotificationChannel(
@@ -1328,7 +1328,7 @@ class TelegramBotService : Service() {
     private suspend fun trySendReplyAsDocument(chatId: Long, text: String, replyTo: Long?): Boolean {
         var file: java.io.File? = null
         return try {
-            file = java.io.File.createTempFile("rikkahub_reply_", ".md", cacheDir).apply { writeText(text) }
+            file = java.io.File.createTempFile("zovex_reply_", ".md", cacheDir).apply { writeText(text) }
             val preview = text.take(500).let { if (text.length > 500) "$it…" else it }
             sendWithFloodRetry(
                 chatId,
@@ -1953,7 +1953,7 @@ class TelegramBotService : Service() {
 
     companion object {
         const val TAG = "TelegramBotService"
-        const val CHANNEL_ID = "rikkahub_telegram_bot"
+        const val CHANNEL_ID = "zovex_telegram_bot"
         const val NOTIF_ID = 0xA1B2
 
         // Telegram's HARD per-message limit is 4096. We chunk at 3500 (was 4000) because

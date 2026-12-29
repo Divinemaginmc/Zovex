@@ -45,7 +45,7 @@ class DatabaseBackupTest {
 
     @Test fun legacyWalIsMergedWithoutShmAndWithoutChangingOriginalArchiveFiles() {
         val source = File(directory, "source")
-        val staged = File(directory, "rikka_hub")
+        val staged = File(directory, "zovex")
         createWalDatabase(source).use {
             source.copyTo(staged)
             File(source.path + "-wal").copyTo(File(staged.path + "-wal"))

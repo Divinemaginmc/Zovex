@@ -35,7 +35,7 @@ class SshCommandWrappingTest {
     @Test
     fun `wrapDetachedCommand redirects all streams, backgrounds, and echoes the pid`() {
         assertEquals(
-            "nohup sh -c 'echo hi' >/dev/null 2>&1 </dev/null & echo \"rikkahub_bg_pid=\$!\"",
+            "nohup sh -c 'echo hi' >/dev/null 2>&1 </dev/null & echo \"zovex_bg_pid=\$!\"",
             wrapDetachedCommand("echo hi"),
         )
     }
@@ -50,7 +50,7 @@ class SshCommandWrappingTest {
     @Test
     fun `wrapDetachedCommand escapes a command that itself contains single quotes`() {
         assertEquals(
-            "nohup sh -c 'echo '\\''a'\\''' >/dev/null 2>&1 </dev/null & echo \"rikkahub_bg_pid=\$!\"",
+            "nohup sh -c 'echo '\\''a'\\''' >/dev/null 2>&1 </dev/null & echo \"zovex_bg_pid=\$!\"",
             wrapDetachedCommand("echo 'a'"),
         )
     }

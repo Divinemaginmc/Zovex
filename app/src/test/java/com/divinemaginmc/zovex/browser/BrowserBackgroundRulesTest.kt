@@ -33,8 +33,8 @@ class BrowserBackgroundRulesTest {
     }
 
     @Test fun `launch command includes display and extras`() {
-        val cmd = buildBrowserLaunchCommand("excp.rikkahub.debug", 7, "https://x.com/q?a=1", "conv-1")
-        assertTrue(cmd.startsWith("am start -n excp.rikkahub.debug/com.divinemaginmc.zovex.browser.BrowserActivity "))
+        val cmd = buildBrowserLaunchCommand("excp.zovex.debug", 7, "https://x.com/q?a=1", "conv-1")
+        assertTrue(cmd.startsWith("am start -n excp.zovex.debug/com.divinemaginmc.zovex.browser.BrowserActivity "))
         assertTrue(cmd.contains(" --display 7 "))
         assertTrue(cmd.contains(" -f 268435456"))
         assertTrue(cmd.contains("--es com.divinemaginmc.zovex.browser.EXTRA_INITIAL_URL 'https://x.com/q?a=1'"))
@@ -49,7 +49,7 @@ class BrowserBackgroundRulesTest {
     }
 
     @Test fun `launch command shell-quotes urls with single quotes`() {
-        val cmd = buildBrowserLaunchCommand("excp.rikkahub.debug", 1, "https://x.com/it's", null)
+        val cmd = buildBrowserLaunchCommand("excp.zovex.debug", 1, "https://x.com/it's", null)
         assertTrue(cmd.contains(" 'https://x.com/it'\\''s'"))
     }
 

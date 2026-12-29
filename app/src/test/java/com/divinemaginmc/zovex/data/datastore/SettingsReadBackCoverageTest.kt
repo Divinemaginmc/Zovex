@@ -17,7 +17,7 @@ import org.junit.Test
  */
 class SettingsReadBackCoverageTest {
 
-    private val source = File("src/main/java/me/rerere/rikkahub/data/datastore/PreferencesStore.kt").readText()
+    private val source = File("src/main/java/me/rerere/zovex/data/datastore/PreferencesStore.kt").readText()
 
     private val writes = Regex("""preferences\[([A-Z0-9_]+)]\s*=(?!=)""")
     private val reads = Regex("""preferences\[([A-Z0-9_]+)](?!\s*=(?!=))""")

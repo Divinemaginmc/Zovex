@@ -1,5 +1,5 @@
 plugins {
-    id("rikkahub.android.library")
+    id("zovex.android.library")
 }
 
 android {

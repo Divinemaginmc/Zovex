@@ -129,7 +129,7 @@ class FloatingBallService : Service(), KoinComponent {
 
         // Same SharedPreferences file/key the UI uses (see ui/hooks/ColorMode.kt). The ball watches
         // it so a light/dark switch re-tints the ball without restarting the service.
-        private const val PREFS_NAME = "rikkahub.preferences"
+        private const val PREFS_NAME = "zovex.preferences"
         private const val COLOR_MODE_KEY = "colorMode"
         private const val AMOLED_DARK_KEY = "amoledDark"
 

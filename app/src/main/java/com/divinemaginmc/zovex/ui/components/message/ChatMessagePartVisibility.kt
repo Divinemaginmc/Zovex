@@ -10,7 +10,7 @@ import me.rerere.ai.ui.UIMessagePart
  * 连续的工具步骤切成好几组，每组只剩两三步，折叠头也就没了。
  *
  * 只在界面上把它当透明，数据里保留：Gemini 的 thought signature 之类的 metadata 可能挂在
- * 空 Text 上，后续请求还要带回去。带 `rikkahub.webview` 的 Text 渲染成卡片，不算空白。
+ * 空 Text 上，后续请求还要带回去。带 `zovex.webview` 的 Text 渲染成卡片，不算空白。
  */
 internal fun UIMessagePart.Text.isVisuallyBlank(): Boolean =
-    text.isBlank() && metadata?.containsKey("rikkahub.webview") != true
+    text.isBlank() && metadata?.containsKey("zovex.webview") != true
