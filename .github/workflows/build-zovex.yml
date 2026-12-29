@@ -30,9 +30,22 @@ jobs:
       - name: Build Debug APK
         run: ./gradlew assembleDebug
 
-      - name: Publish Zovex APK to Releases
+      # Performance APKs: AGP 9.3 `optimization { enable = true }` turns on R8
+      # code shrinking + optimized resource shrinking + the optimize defaults,
+      # with keep rules from src/main/keepRules/*.keep. Both variants build
+      # unsigned on CI (no keystore here); re-sign on the VPS with p2.keystore:
+      #   pure   -> applicationId com.divinemaginmc.zovex.debug (upgrades the
+      #             installed debug package in place after re-signing)
+      #   release-> applicationId com.divinemaginmc.zovex (production identity)
+      - name: Build Performance APKs (release + pure, R8 + resource shrinking)
+        run: ./gradlew assembleRelease assemblePure
+
+      - name: Publish Zovex APKs to Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           name: Zovex Build #${{ github.run_number }}
-          files: app/build/outputs/apk/debug/*.apk
+          files: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/apk/release/*.apk
+            app/build/outputs/apk/pure/*.apk

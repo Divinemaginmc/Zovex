@@ -54,44 +54,50 @@ android {
         }
     }
 
+    // Release signing comes from local.properties, which only exists on the VPS
+    // (p2.keystore never leaves it). On CI there is no keystore: leave the
+    // signing config unattached so assembleRelease produces a clean
+    // *-unsigned.apk instead of failing at packaging time. The VPS re-signs
+    // CI artifacts with p2.keystore — the same key as the installed builds.
+    val releaseSigningReady = rootProject.file("local.properties").let { lp ->
+        if (!lp.exists()) {
+            logger.warn("Signing config: local.properties not found, release build will be unsigned")
+            false
+        } else {
+            val p = Properties().apply { FileInputStream(lp).use { load(it) } }
+            val missing = buildList {
+                if (p.getProperty("storeFile") == null) add("storeFile")
+                if (p.getProperty("storePassword") == null) add("storePassword")
+                if (p.getProperty("keyAlias") == null) add("keyAlias")
+                if (p.getProperty("keyPassword") == null) add("keyPassword")
+            }
+            if (missing.isNotEmpty()) {
+                logger.warn("Signing config: local.properties is missing $missing, release build will be unsigned")
+                false
+            } else {
+                true
+            }
+        }
+    }
+
     signingConfigs {
         create("release") {
-            val localProperties = Properties()
-            val localPropertiesFile = rootProject.file("local.properties")
-
-            if (localPropertiesFile.exists()) {
-                localProperties.load(FileInputStream(localPropertiesFile))
-
-                val storeFilePath = localProperties.getProperty("storeFile")
-                val storePasswordValue = localProperties.getProperty("storePassword")
-                val keyAliasValue = localProperties.getProperty("keyAlias")
-                val keyPasswordValue = localProperties.getProperty("keyPassword")
-
-                if (storeFilePath != null && storePasswordValue != null &&
-                    keyAliasValue != null && keyPasswordValue != null
-                ) {
-                    storeFile = file(storeFilePath)
-                    storePassword = storePasswordValue
-                    keyAlias = keyAliasValue
-                    keyPassword = keyPasswordValue
-                } else {
-                    val missing = buildList {
-                        if (storeFilePath == null) add("storeFile")
-                        if (storePasswordValue == null) add("storePassword")
-                        if (keyAliasValue == null) add("keyAlias")
-                        if (keyPasswordValue == null) add("keyPassword")
-                    }
-                    logger.warn("Signing config: local.properties is missing $missing, release build will be unsigned")
-                }
-            } else {
-                logger.warn("Signing config: local.properties not found, release build will be unsigned")
+            if (!releaseSigningReady) return@create
+            val localProperties = Properties().apply {
+                FileInputStream(rootProject.file("local.properties")).use { load(it) }
             }
+            storeFile = file(localProperties.getProperty("storeFile"))
+            storePassword = localProperties.getProperty("storePassword")
+            keyAlias = localProperties.getProperty("keyAlias")
+            keyPassword = localProperties.getProperty("keyPassword")
         }
     }
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release")
+            if (releaseSigningReady) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             optimization {
                 enable = true
             }
