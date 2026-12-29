@@ -1,0 +1,55 @@
+package com.divinemaginmc.zovex.ui.theme
+
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.ui.graphics.Color
+
+val ZovexDarkColorScheme = darkColorScheme(
+    primary = Color(0xFF00E5FF),              // Electric Cyan (Zovex Icon Left Rim)
+    onPrimary = Color(0xFF002026),
+    primaryContainer = Color(0xFF003842),
+    onPrimaryContainer = Color(0xFFA6F3FF),
+    secondary = Color(0xFF9D4EDD),            // Neon Violet (Zovex Icon Right Rim)
+    onSecondary = Color(0xFF1F0038),
+    secondaryContainer = Color(0xFF2D1447),
+    onSecondaryContainer = Color(0xFFEBD4FF),
+    tertiary = Color(0xFF38BDF8),             // Ice Blue Accent
+    onTertiary = Color(0xFF001E2E),
+    tertiaryContainer = Color(0xFF0A2E46),
+    onTertiaryContainer = Color(0xFFBAE6FD),
+    background = Color(0xFF090B10),           // Deep Carbon Obsidian
+    onBackground = Color(0xFFF1F5F9),
+    surface = Color(0xFF090B10),
+    onSurface = Color(0xFFF1F5F9),
+    surfaceVariant = Color(0xFF161B26),
+    onSurfaceVariant = Color(0xFF94A3B8),
+    surfaceContainerLowest = Color(0xFF05070A),
+    surfaceContainerLow = Color(0xFF0E121A),
+    surfaceContainer = Color(0xFF131824),     // Elevated Cards & Chat Bubbles
+    surfaceContainerHigh = Color(0xFF1A2130), // Input Bar & Dialogs
+    surfaceContainerHighest = Color(0xFF222B3E),
+    surfaceBright = Color(0xFF1E2638),
+    outline = Color(0xFF2D3A52),
+    outlineVariant = Color(0xFF1E2638),
+    error = Color(0xFFFF5252),
+    onError = Color(0xFF2B0004),
+)
+
+val ZovexLightColorScheme = lightColorScheme(
+    primary = Color(0xFF008394),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFCCF7FF),
+    onPrimaryContainer = Color(0xFF001F24),
+    secondary = Color(0xFF7B2CBF),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFF3E5FF),
+    onSecondaryContainer = Color(0xFF240046),
+    background = Color(0xFFF8FAFC),
+    onBackground = Color(0xFF0F172A),
+    surface = Color(0xFFF8FAFC),
+    onSurface = Color(0xFF0F172A),
+    surfaceContainer = Color(0xFFEEF2F6),
+    surfaceContainerHigh = Color(0xFFE2E8F0),
+    surfaceBright = Color(0xFFFFFFFF),
+    outline = Color(0xFF94A3B8),
+)

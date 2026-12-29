@@ -56,6 +56,9 @@ fun RikkahubTheme(
     val amoledDarkMode by rememberAmoledDarkMode()
 
     val colorScheme = when {
+        settings.themeId == "default" || settings.themeId.isBlank() -> {
+            if (darkTheme) ZovexDarkColorScheme else ZovexLightColorScheme
+        }
         settings.dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
@@ -78,7 +81,6 @@ fun RikkahubTheme(
     }
     val extendColors = if (darkTheme) ExtendDarkColors else ExtendLightColors
 
-    // 更新状态栏图标颜色
     val view = LocalView.current
     if (!view.isInEditMode) {
         DisposableEffect(view, darkTheme) {
@@ -91,14 +93,12 @@ fun RikkahubTheme(
                 isAppearanceLightNavigationBars = !darkTheme
             }
             onDispose {
-                // 嵌套主题（如终端的深色主题）退出时恢复原有系统栏图标颜色。
                 controller.isAppearanceLightStatusBars = previousLightStatusBars
                 controller.isAppearanceLightNavigationBars = previousLightNavigationBars
             }
         }
     }
 
-    // Both off by default: the typography is unchanged and the font scale multiplier is 1.0.
     val typography = rememberAppTypography(settings.displaySetting)
     val (appDensity, baseFontScale) = rememberAppDensity(settings.displaySetting)
 
