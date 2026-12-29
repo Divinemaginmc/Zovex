@@ -71,12 +71,14 @@ object FontScale {
     }
 
     /**
-     * Whether the UI font replaces the app typography font: only when a non-default font is
-     * chosen (a custom font also needs an imported file). DEFAULT keeps the stock typography.
+     * Whether the UI font replaces the app typography font. Always true: even DEFAULT now
+     * resolves to the bundled geometric sans ([DefaultSansFamily]) because the device's stock
+     * font renders as a handwritten face on some ROMs. A custom font additionally needs an
+     * imported file.
      */
     fun shouldApplyUiFont(family: ChatFontFamily, customFontPath: String): Boolean =
         when (family) {
-            ChatFontFamily.DEFAULT -> false
+            ChatFontFamily.DEFAULT -> true
             ChatFontFamily.CUSTOM -> customFontPath.isNotBlank()
             ChatFontFamily.SERIF, ChatFontFamily.MONOSPACE -> true
         }

@@ -37,6 +37,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.divinemaginmc.zovex.BuildConfig
@@ -123,6 +124,9 @@ fun SettingAboutPage() {
                         Text(
                             text = "Zovex",
                             style = MaterialTheme.typography.displaySmall,
+                            // The only handwritten face left in the app: the Zovex title keeps its
+                            // signature look while body text and stats use the clean sans.
+                            fontFamily = FontFamily.Cursive,
                         )
                     }
                 }

@@ -71,8 +71,7 @@ import com.divinemaginmc.ai.provider.Model
 import com.divinemaginmc.ai.provider.ProviderSetting
 import com.divinemaginmc.ai.ui.UIMessagePart
 import com.divinemaginmc.hugeicons.HugeIcons
-import com.divinemaginmc.hugeicons.stroke.Cancel01
-import com.divinemaginmc.hugeicons.stroke.LeftToRightListBullet
+import com.divinemaginmc.hugeicons.stroke.AiBrain02
 import com.divinemaginmc.hugeicons.stroke.Menu03
 import com.divinemaginmc.hugeicons.stroke.MessageAdd01
 import com.divinemaginmc.zovex.R
@@ -391,6 +390,7 @@ private fun ChatPageContent(
     var previewMode by rememberSaveable { mutableStateOf(false) }
     val assistant = setting.getCurrentAssistant()
     var showFilesSheet by remember { mutableStateOf(false) }
+    var isFullScreen by remember { mutableStateOf(false) }
     val attachmentPickerActions = rememberChatAttachmentPickerActions(
         inputState = inputState,
         setting = setting,
@@ -551,17 +551,16 @@ private fun ChatPageContent(
                             )
                         )
                     },
-                    enableSearch = enableWebSearch,
                     conversationChatModelId = conversation.chatModelId,
                     onUpdateChatModel = onUpdateChatModel,
                     onUpdateModelReasoningLevel = { model, level ->
                         vm.setModelReasoningLevel(model, level)
                     },
-                    onUpdateSearchMode = onUpdateSearchMode,
-                    onUpdateSearchService = onUpdateSearchService,
                     onMoreClick = {
                         showFilesSheet = true
                     },
+                    isFullScreen = isFullScreen,
+                    onFullscreenChange = { isFullScreen = it },
                 )
             },
             containerColor = Color.Transparent,
@@ -761,9 +760,12 @@ private fun ChatPageContent(
                                 turnFooters = turnFooters,
                                 drawerState = drawerState,
                                 bigScreen = bigScreen,
-                                previewMode = previewMode,
-                                onClickMenu = { previewMode = !previewMode },
                                 onNewChat = { navigateToChatPage(navController) },
+                                onOpenMemory = {
+                                    navController.navigate(
+                                        Screen.AssistantMemory(setting.getCurrentAssistant().id.toString()),
+                                    )
+                                },
                             )
                         }
                     } else TopBar(
@@ -772,12 +774,13 @@ private fun ChatPageContent(
                         turnFooters = turnFooters,
                         bigScreen = bigScreen,
                         drawerState = drawerState,
-                            previewMode = previewMode,
                         onNewChat = {
                             navigateToChatPage(navController)
                         },
-                        onClickMenu = {
-                            previewMode = !previewMode
+                        onOpenMemory = {
+                            navController.navigate(
+                                Screen.AssistantMemory(setting.getCurrentAssistant().id.toString()),
+                            )
                         },
                     )
                 }
@@ -793,6 +796,10 @@ private fun ChatPageContent(
                 vm = vm,
                 attachmentPickerActions = attachmentPickerActions,
                 onStartVoiceMode = onStartVoiceMode,
+                onOpenFullscreen = { isFullScreen = true },
+                enableSearch = enableWebSearch,
+                onUpdateSearchMode = onUpdateSearchMode,
+                onUpdateSearchService = onUpdateSearchService,
                 onDismiss = { showFilesSheet = false },
             )
         }
@@ -808,6 +815,10 @@ private fun ChatFilesPickerSheet(
     vm: ChatVM,
     attachmentPickerActions: ChatAttachmentPickerActions,
     onStartVoiceMode: () -> Unit,
+    onOpenFullscreen: () -> Unit,
+    enableSearch: Boolean,
+    onUpdateSearchMode: (SearchMode) -> Unit,
+    onUpdateSearchService: (Int) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val voiceState by vm.voiceSession.state.collectAsStateWithLifecycle()
@@ -876,6 +887,10 @@ private fun ChatFilesPickerSheet(
                     onStartVoiceMode()
                 }
             } else null,
+            enableSearch = enableWebSearch,
+            onUpdateSearchMode = onUpdateSearchMode,
+            onUpdateSearchService = onUpdateSearchService,
+            onOpenFullscreen = onOpenFullscreen,
         )
     }
 }
@@ -887,9 +902,8 @@ private fun TopBar(
     turnFooters: Map<String, TurnFooter>,
     drawerState: DrawerState,
     bigScreen: Boolean,
-    previewMode: Boolean,
-    onClickMenu: () -> Unit,
     onNewChat: () -> Unit,
+    onOpenMemory: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val toaster = LocalToaster.current
@@ -898,6 +912,7 @@ private fun TopBar(
     val drawerVm: ChatDrawerVM = koinViewModel(viewModelStoreOwner = activity)
 
     TopAppBar(
+        modifier = Modifier.padding(horizontal = 16.dp),
         colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
         navigationIcon = {
             if (!bigScreen) {
@@ -991,18 +1006,18 @@ private fun TopBar(
         actions = {
             GlassTopBarButton(
                 onClick = {
-                    onClickMenu()
-                },
-            ) {
-                Icon(if (previewMode) HugeIcons.Cancel01 else HugeIcons.LeftToRightListBullet, stringResource(R.string.accessibility_chat_options))
-            }
-
-            GlassTopBarButton(
-                onClick = {
                     onNewChat()
                 },
             ) {
                 Icon(HugeIcons.MessageAdd01, stringResource(R.string.chat_page_new_message))
+            }
+
+            GlassTopBarButton(
+                onClick = {
+                    onOpenMemory()
+                },
+            ) {
+                Icon(HugeIcons.AiBrain02, stringResource(R.string.chat_page_memory))
             }
         },
     )

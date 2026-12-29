@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Deferred
 import com.divinemaginmc.ai.provider.Modality
 import com.divinemaginmc.ai.provider.ProviderSetting
+import com.divinemaginmc.asr.ASRStatus
 import com.divinemaginmc.hugeicons.HugeIcons
 import com.divinemaginmc.hugeicons.stroke.Voice
 import com.divinemaginmc.hugeicons.stroke.Camera01
@@ -83,6 +84,7 @@ import com.divinemaginmc.zovex.ui.components.ui.permission.PermissionCamera
 import com.divinemaginmc.zovex.ui.components.ui.permission.PermissionManager
 import com.divinemaginmc.zovex.ui.components.ui.permission.rememberPermissionState
 import com.divinemaginmc.zovex.ui.context.LocalNavController
+import com.divinemaginmc.zovex.ui.context.LocalASRState
 import com.divinemaginmc.zovex.ui.context.LocalSettings
 import com.divinemaginmc.zovex.ui.hooks.ChatInputState
 import com.divinemaginmc.workspace.WorkspaceShellStatus
@@ -109,6 +111,10 @@ internal fun FilesPicker(
     onPickAudio: () -> Unit,
     onPickFile: () -> Unit,
     onStartVoiceMode: (() -> Unit)? = null,
+    enableSearch: Boolean = false,
+    onUpdateSearchMode: (SearchMode) -> Unit = {},
+    onUpdateSearchService: (Int) -> Unit = {},
+    onOpenFullscreen: () -> Unit = {},
 ) {
     val settings = LocalSettings.current
     val currentModel = settings.resolveChatModel(conversation.chatModelId, conversation.assistantId)
@@ -155,6 +161,38 @@ internal fun FilesPicker(
                     onClick = start,
                 )
             }
+
+            // Web search / scan — moved out of the composer bar into the "+" drawer so the bar
+            // keeps four icons.
+            SearchPickerButton(
+                enableSearch = enableSearch,
+                settings = settings,
+                model = currentModel,
+                onUpdateSearchMode = onUpdateSearchMode,
+                onUpdateSearchService = onUpdateSearchService,
+            )
+
+            // Fullscreen editor — also folded into "+".
+            BigIconTextButton(
+                icon = { Icon(HugeIcons.Fullscreen, contentDescription = null) },
+                text = { Text(stringResource(R.string.text_area_fullscreen_edit)) },
+                onClick = {
+                    onOpenFullscreen()
+                    onDismiss()
+                },
+            )
+
+            // Dictation (speech-to-text) — the mic left the composer bar for "+".
+            val asr = LocalASRState.current
+            val asrState by asr.state.collectAsState()
+            val onAsrClick = rememberAsrStart(state)
+            AsrButton(
+                state = asrState,
+                onClick = {
+                    onAsrClick()
+                    if (asrState.status != ASRStatus.Listening) onDismiss()
+                },
+            )
         }
 
         HorizontalDivider(

@@ -372,6 +372,7 @@
   <string name="chat_page_message_count">%d messages</string>
   <string name="chat_page_new_chat">New Chat</string>
   <string name="chat_page_new_message">New message</string>
+  <string name="chat_page_memory">Thread memory</string>
   <string name="chat_page_nickname_placeholder">Please enter nickname</string>
   <string name="chat_page_no_conversations">No conversations</string>
   <string name="chat_page_regenerate_title">Regenerate title</string>
@@ -412,6 +413,8 @@
   <string name="drawer_video">Video</string>
   <string name="drawer_translator">Translator</string>
   <string name="drawer_new_chat">New chat</string>
+  <string name="drawer_group_creation">Creation</string>
+  <string name="drawer_group_tools">Tools</string>
   <string name="projects_page_title">Projects</string>
   <string name="projects_new">New project</string>
   <string name="projects_empty_title">Start your first project</string>

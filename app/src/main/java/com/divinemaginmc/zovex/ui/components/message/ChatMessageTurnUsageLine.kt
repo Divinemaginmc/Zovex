@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.zovex.ui.theme.JetbrainsMono
 import com.divinemaginmc.hugeicons.stroke.ArrowDown01
 import com.divinemaginmc.hugeicons.stroke.ArrowUp01
 import com.divinemaginmc.hugeicons.stroke.Clock02
@@ -69,7 +70,10 @@ internal fun TurnUsageLine(
             if (usage == null) {
                 Text(text = stringResource(R.string.chat_message_turn_pending))
             } else {
-                Text(text = stringResource(R.string.chat_message_turn_calls, usage.callCount))
+                Text(
+                    text = stringResource(R.string.chat_message_turn_calls, usage.callCount),
+                    fontFamily = JetbrainsMono,
+                )
                 StatsItem(
                     icon = {
                         Icon(
@@ -78,7 +82,12 @@ internal fun TurnUsageLine(
                             modifier = Modifier.size(12.dp),
                         )
                     },
-                    content = { Text(text = "${usage.inputTokens.tokensText()} tokens") },
+                    content = {
+                        Text(
+                            text = "${usage.inputTokens.tokensText()} tokens",
+                            fontFamily = JetbrainsMono,
+                        )
+                    },
                 )
                 // The split is only meaningful when at least one call reported cache fields; a
                 // provider that stays silent must not be rendered as a 0% hit rate.
@@ -86,7 +95,10 @@ internal fun TurnUsageLine(
                     val hit = usage.cacheHitTokens.coerceAtMost(usage.cachePromptTokens)
                     val miss = usage.cachePromptTokens - hit
                     val rate = hit * 100 / usage.cachePromptTokens
-                    Text(text = "(${hit.tokensText()} hit / ${miss.tokensText()} miss / $rate%)")
+                    Text(
+                        text = "(${hit.tokensText()} hit / ${miss.tokensText()} miss / $rate%)",
+                        fontFamily = JetbrainsMono,
+                    )
                 }
                 StatsItem(
                     icon = {
@@ -96,7 +108,12 @@ internal fun TurnUsageLine(
                             modifier = Modifier.size(12.dp),
                         )
                     },
-                    content = { Text(text = "${usage.outputTokens.tokensText()} tokens") },
+                    content = {
+                        Text(
+                            text = "${usage.outputTokens.tokensText()} tokens",
+                            fontFamily = JetbrainsMono,
+                        )
+                    },
                 )
                 usage.tokensPerSecond?.let { rate ->
                     StatsItem(
@@ -107,7 +124,12 @@ internal fun TurnUsageLine(
                                 modifier = Modifier.size(12.dp),
                             )
                         },
-                        content = { Text(text = "${rate.roundToInt()} tok/s") },
+                        content = {
+                            Text(
+                                text = "${rate.roundToInt()} tok/s",
+                                fontFamily = JetbrainsMono,
+                            )
+                        },
                     )
                 }
                 turnCostText(usage.providerCostUsd, usage.costMicros)?.let { cost ->
@@ -119,7 +141,12 @@ internal fun TurnUsageLine(
                                 modifier = Modifier.size(12.dp),
                             )
                         },
-                        content = { Text(text = cost) },
+                        content = {
+                            Text(
+                                text = cost,
+                                fontFamily = JetbrainsMono,
+                            )
+                        },
                     )
                 }
             }
@@ -201,7 +228,12 @@ private fun TurnElapsedItem(footer: TurnFooter) {
                 modifier = Modifier.size(12.dp),
             )
         },
-        content = { Text(text = formatElapsed(elapsedMs)) },
+        content = {
+            Text(
+                text = formatElapsed(elapsedMs),
+                fontFamily = JetbrainsMono,
+            )
+        },
     )
 }
 
@@ -240,16 +272,27 @@ private fun UsageCallRow(call: UsageCallView) {
             text = stringResource(usagePurposeLabel(call.purpose)),
             modifier = Modifier.padding(end = 2.dp),
         )
-        Text(text = "${call.inputTokens.formatNumber()}→${call.outputTokens.formatNumber()}")
+        Text(
+            text = "${call.inputTokens.formatNumber()}→${call.outputTokens.formatNumber()}",
+            fontFamily = JetbrainsMono,
+        )
         if (call.cachedTokensReported && call.cachedTokens > 0) {
-            Text(text = "(${call.cachedTokens.formatNumber()} hit)")
+            Text(
+                text = "(${call.cachedTokens.formatNumber()} hit)",
+                fontFamily = JetbrainsMono,
+            )
         }
         // No per-call cost: the collapsed summary above already carries the turn total. With it,
         // this row was the widest thing on a 384dp screen and its trailing `tok/s` wrapped onto a
         // second line; dropping it (plus the arrow spacing and the `ms` suffix) keeps one line.
         call.latencyMs?.let { ms ->
-            Text(text = formatElapsed(ms))
-            if (ms > 0) Text(text = "${(call.outputTokens * 1000.0 / ms).roundToInt()} tok/s")
+            Text(text = formatElapsed(ms), fontFamily = JetbrainsMono)
+            if (ms > 0) {
+                Text(
+                    text = "${(call.outputTokens * 1000.0 / ms).roundToInt()} tok/s",
+                    fontFamily = JetbrainsMono,
+                )
+            }
         }
     }
 }

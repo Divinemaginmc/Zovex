@@ -61,6 +61,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -257,6 +258,9 @@ fun ChatDrawerContent(
                     text = "Zovex",
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
+                    // The only handwritten face left in the app: the Zovex title keeps its
+                    // signature look while body text, stats and messages use the clean sans.
+                    fontFamily = FontFamily.Cursive,
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = { navController.navigate(Screen.MessageSearch) }) {
@@ -273,6 +277,7 @@ fun ChatDrawerContent(
                 }
             }
 
+            DrawerGroupLabel(stringResource(R.string.drawer_group_creation))
             DrawerRow(
                 icon = HugeIcons.Folder01,
                 label = stringResource(R.string.drawer_projects),
@@ -288,6 +293,8 @@ fun ChatDrawerContent(
                 label = stringResource(R.string.drawer_workflows),
                 onClick = { navController.navigate(Screen.SettingWorkflows) },
             )
+            DrawerDivider()
+            DrawerGroupLabel(stringResource(R.string.drawer_group_tools))
             DrawerRow(
                 icon = HugeIcons.Bookshelf01,
                 label = stringResource(R.string.drawer_library),
@@ -312,9 +319,15 @@ fun ChatDrawerContent(
     }
 
     // Top function zone: floats fixed at the drawer's top; the conversation list scrolls beneath it and fades.
+    // Opaque surface: the chat page's "New Chat" title + hamburger sit directly behind the drawer's
+    // top-left and bleed through the translucent glass — a solid panel clears that bleed while the
+    // conversation-list area below keeps its frost.
     val drawerTopArea: @Composable () -> Unit = {
         Column(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.surface)
+                .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             drawerChrome()
@@ -953,7 +966,7 @@ private fun DrawerRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 10.dp, vertical = 10.dp),
+                .padding(horizontal = 10.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -966,6 +979,29 @@ private fun DrawerRow(
             )
         }
     }
+}
+
+/** Section caption above a group of drawer rows (Creation / Tools). */
+@Composable
+private fun DrawerGroupLabel(label: String) {
+    Text(
+        text = label,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 4.dp, top = 6.dp, bottom = 2.dp),
+    )
+}
+
+/** 1dp hairline separating the Creation and Tools groups. */
+@Composable
+private fun DrawerDivider() {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp)
+            .height(1.dp)
+            .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.08f)),
+    )
 }
 
 

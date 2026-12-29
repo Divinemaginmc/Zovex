@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -188,6 +189,9 @@ private fun HelloPage() {
             text = stringResource(R.string.welcome_wordmark),
             fontSize = 40.sp,
             fontWeight = FontWeight.Medium,
+            // The only handwritten face left in the app: the Zovex title keeps its
+            // signature look while body text and stats use the clean sans.
+            fontFamily = FontFamily.Cursive,
             letterSpacing = 10.sp,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,

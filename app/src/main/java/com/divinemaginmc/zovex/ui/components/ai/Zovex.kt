@@ -105,7 +105,7 @@ import com.divinemaginmc.hugeicons.stroke.Add01
 import com.divinemaginmc.hugeicons.stroke.Brain02
 import com.divinemaginmc.hugeicons.stroke.ArrowUp02
 import com.divinemaginmc.hugeicons.stroke.Cancel01
-import com.divinemaginmc.hugeicons.stroke.Fullscreen
+
 import com.divinemaginmc.hugeicons.stroke.Zap
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.data.datastore.Settings
@@ -203,7 +203,7 @@ private fun ZovexSendButton(
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
-            .size(38.dp)
+            .size(40.dp)
             .testTag("chat_send_button")
             .clip(CircleShape)
             .combinedClickable(
@@ -240,18 +240,48 @@ private fun ZovexSendButton(
     }
 }
 
+/**
+ * The speech-to-text start/stop handler, shared by the composer's "+" sheet and anywhere else a
+ * dictation trigger lives. Reads the composition-local [LocalASRState], asks for the audio
+ * permission on first use, and appends the transcript to [state]'s draft.
+ */
+@Composable
+internal fun rememberAsrStart(state: ChatInputState): () -> Unit {
+    val asr = LocalASRState.current
+    val asrState by asr.state.collectAsState()
+    val asrPermission = rememberPermissionState(PermissionRecordAudio)
+    PermissionManager(permissionState = asrPermission)
+    var asrBaseText by remember { mutableStateOf("") }
+    return remember(asr, state) {
+        () -> when (asrState.status) {
+            ASRStatus.Listening -> asr.stop()
+            ASRStatus.Idle, ASRStatus.Error -> {
+                if (!asrPermission.allRequiredPermissionsGranted) {
+                    asrPermission.requestPermissions()
+                } else {
+                    asrBaseText = state.textContent.text.toString()
+                    asr.start { transcript ->
+                        val spacer =
+                            if (asrBaseText.isBlank() || transcript.isBlank()) "" else " "
+                        state.setMessageText(asrBaseText + spacer + transcript)
+                    }
+                }
+            }
+
+            ASRStatus.Connecting, ASRStatus.Stopping -> {}
+        }
+    }
+}
+
 @Composable
 fun ZovexChatBar(
     state: ChatInputState,
     loading: Boolean,
     settings: Settings,
     onUpdateAssistant: (Assistant) -> Unit,
-    enableSearch: Boolean,
     conversationChatModelId: Uuid? = null,
     onUpdateChatModel: (Model) -> Unit,
     onUpdateModelReasoningLevel: (Model, ReasoningLevel) -> Unit,
-    onUpdateSearchMode: (SearchMode) -> Unit,
-    onUpdateSearchService: (Int) -> Unit,
     onMoreClick: () -> Unit,
     onCancelClick: () -> Unit,
     onSendClick: () -> Unit,
@@ -270,6 +300,8 @@ fun ZovexChatBar(
     onCameraClick: (() -> Unit)? = null,
     voiceState: VoiceSessionState = VoiceSessionState(),
     onStopVoiceMode: () -> Unit = {},
+    isFullScreen: Boolean = false,
+    onFullscreenChange: (Boolean) -> Unit = {},
 ) {
     val toaster = LocalToaster.current
     val assistant = settings.getCurrentAssistant()
@@ -281,7 +313,6 @@ fun ZovexChatBar(
     // A single horizontal bar: it stays a pill while it only carries a one-line draft, and relaxes
     // into the regular input box the moment it is focused or grows (attachments, multi-line text).
     var isFocused by remember { mutableStateOf(false) }
-    var isFullScreen by remember { mutableStateOf(false) }
 
     fun sendMessage() {
         focusManager.clearFocus(force = true)
@@ -308,9 +339,6 @@ fun ZovexChatBar(
     LaunchedEffect(Unit) {
         soundEffectPlayer.preload(R.raw.asr_start, R.raw.asr_stop)
     }
-    val asrPermission = rememberPermissionState(PermissionRecordAudio)
-    PermissionManager(permissionState = asrPermission)
-    var asrBaseText by remember { mutableStateOf("") }
     LaunchedEffect(asrState.status) {
         when (asrState.status) {
             ASRStatus.Listening -> {
@@ -331,26 +359,8 @@ fun ZovexChatBar(
             toaster.show(message = message, type = ToastType.Error)
         }
     }
-
-    val onAsrClick: () -> Unit = {
-        when (asrState.status) {
-            ASRStatus.Listening -> asr.stop()
-            ASRStatus.Idle, ASRStatus.Error -> {
-                if (!asrPermission.allRequiredPermissionsGranted) {
-                    asrPermission.requestPermissions()
-                } else {
-                    asrBaseText = state.textContent.text.toString()
-                    asr.start { transcript ->
-                        val spacer =
-                            if (asrBaseText.isBlank() || transcript.isBlank()) "" else " "
-                        state.setMessageText(asrBaseText + spacer + transcript)
-                    }
-                }
-            }
-
-            ASRStatus.Connecting, ASRStatus.Stopping -> {}
-        }
-    }
+    // The dictation trigger lives in the "+" sheet (see [rememberAsrStart]); the bar keeps only
+    // the ASR feedback effects above.
 
     // Collapsed = a one-line pill. It opens into a taller multi-line box as soon as it is focused,
     // carries attachments, or holds a multi-line draft.
@@ -450,10 +460,12 @@ fun ZovexChatBar(
                         // moved field is re-created, which drops the focus that had just arrived - the
                         // bar flashed open and shut the moment it was tapped.
                         val moreButton: @Composable () -> Unit = {
-                            // Attachments / tools / workspace panel (the bar's "drawer").
+                            // Attachments / tools / workspace panel (the bar's "drawer"). Search,
+                            // fullscreen and dictation live inside it, keeping the bar to four icons:
+                            // "+", the model chip, camera and send.
                             ActionIconButton(
                                 onClick = onMoreClick,
-                                size = 38.dp,
+                                size = 40.dp,
                                 background = ZovexButtonFill,
                             ) {
                                 Icon(
@@ -461,15 +473,6 @@ fun ZovexChatBar(
                                     contentDescription = stringResource(R.string.more_options)
                                 )
                             }
-                        }
-                        val searchButton: @Composable () -> Unit = {
-                            SearchPickerButton(
-                                enableSearch = enableSearch,
-                                settings = settings,
-                                model = effectiveChatModel,
-                                onUpdateSearchMode = onUpdateSearchMode,
-                                onUpdateSearchService = onUpdateSearchService,
-                            )
                         }
                         // Everything inside the card is drawn on obsidian, so the glyphs and any
                         // idle-state control are inked here instead of inheriting the theme's
@@ -488,7 +491,7 @@ fun ZovexChatBar(
                                         moreButton()
 
                                         // Model, with thinking depth on the same entry, only while the bar
-                                        // is open. The idle pill stays one line of "+ / hint / mic / camera",
+                                        // is open. The idle pill stays one line of "+ / hint / camera / send",
                                         // and a model name is exactly what used to wrap that line into two.
                                         if (expanded) {
                                             ModelReasoningChip(
@@ -499,7 +502,6 @@ fun ZovexChatBar(
                                                 onUpdateChatModel = onUpdateChatModel,
                                                 onUpdateModelReasoningLevel = onUpdateModelReasoningLevel,
                                             )
-                                            searchButton()
                                         }
                                     }
                                 },
@@ -521,21 +523,14 @@ fun ZovexChatBar(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                                     ) {
-                                        // Full screen only once the bar is open. The collapsed pill has no
-                                        // room, and a double-tap on the field would steal word selection.
-                                        if (naturallyExpanded) {
-                                            ActionIconButton(onClick = { isFullScreen = true }) {
-                                                Icon(
-                                                    imageVector = HugeIcons.Fullscreen,
-                                                    contentDescription = stringResource(R.string.text_area_fullscreen_edit),
-                                                )
-                                            }
-                                        }
-
-                                        // Camera sits in the pill's trailing group, not buried one tap
-                                        // deeper in the attachment sheet.
+                                        // Camera sits in the pill's trailing group. Fullscreen and
+                                        // dictation moved into the "+" drawer, so the bar shows four
+                                        // icons: "+", model chip, camera, send.
                                         val camera: @Composable () -> Unit = {
-                                            ActionIconButton(onClick = onCameraClick ?: onMoreClick) {
+                                            ActionIconButton(
+                                                onClick = onCameraClick ?: onMoreClick,
+                                                size = 40.dp,
+                                            ) {
                                                 Icon(
                                                     imageVector = HugeIcons.Camera01,
                                                     contentDescription = stringResource(R.string.photo),
@@ -543,22 +538,12 @@ fun ZovexChatBar(
                                             }
                                         }
 
-                                        // Microphone first, then the shutter, then send: the right-hand
-                                        // group of the design, identical in both arrangements.
-                                        val showAsr =
-                                            !voiceState.isActive && (asrState.isAvailable || asrState.isRecording)
-                                        if (showAsr) {
-                                            // The microphone stays put while recording: the live transcript
-                                            // would otherwise flip the slot to "send" and strand the take.
-                                            AsrButton(state = asrState, onClick = onAsrClick)
-                                        }
-
                                         camera()
 
-                                        // The arrow is always there, muted until the draft has a
-                                        // character. In the one-line pill it only appears once there is
-                                        // something to send, so the resting bar is + / hint / mic / camera.
-                                        if (expanded || loading || !state.isEmpty() || !showAsr) {
+                                        // The arrow is always there once the bar is open, muted until the
+                                        // draft has a character. In the one-line pill it only appears
+                                        // once there is something to send.
+                                        if (expanded || loading || !state.isEmpty()) {
                                             ZovexSendButton(
                                                 loading = loading,
                                                 empty = state.isEmpty(),
@@ -594,7 +579,7 @@ fun ZovexChatBar(
 
     if (isFullScreen) {
         FullScreenEditor(state = state) {
-            isFullScreen = false
+            onFullscreenChange(false)
         }
     }
 }
@@ -635,10 +620,11 @@ private fun ModelReasoningChip(
         ?: stringResource(R.string.model_list_select_model)
 
     // height() is the outer constraint, so Material's 48dp minimum touch target cannot grow the pill.
+    // 16dp corners sit concentric inside the 24dp card radius, not a circle.
     Surface(
         onClick = { modelListState.open() },
         modifier = Modifier.height(30.dp),
-        shape = CircleShape,
+        shape = RoundedCornerShape(16.dp),
         color = Color.Transparent,
         tonalElevation = 0.dp,
     ) {
@@ -782,7 +768,7 @@ private fun ChatInputBar(
 @Composable
 private fun ActionIconButton(
     onClick: () -> Unit,
-    size: Dp = 34.dp,
+    size: Dp = 40.dp,
     background: Color = Color.Transparent,
     content: @Composable () -> Unit,
 ) {

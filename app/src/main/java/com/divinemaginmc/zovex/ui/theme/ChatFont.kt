@@ -13,6 +13,14 @@ import com.divinemaginmc.zovex.data.datastore.ChatFontFamily
 import com.divinemaginmc.zovex.data.datastore.DisplaySetting
 import java.io.File
 
+/**
+ * The app's default geometric sans. The system [FontFamily.Default] varies by device and
+ * renders as a handwritten/cursive face on some ROMs; the bundled Google Sans Flex keeps body
+ * text, stats and message bubbles on one clean, consistent sans across every device. The
+ * display weights stay available for the Zovex wordmark branding.
+ */
+val DefaultSansFamily: FontFamily = GoogleSansFlex.Body.Normal.Medium
+
 val LocalChatFontFamily = staticCompositionLocalOf<FontFamily?> { null }
 
 @Composable
@@ -46,10 +54,10 @@ fun DisplaySetting.resolveUiFontFamily(context: Context): FontFamily =
 
 private fun resolveFontFamily(context: Context, family: ChatFontFamily, customFontPath: String): FontFamily =
     when (family) {
-        ChatFontFamily.DEFAULT -> FontFamily.Default
+        ChatFontFamily.DEFAULT -> DefaultSansFamily
         ChatFontFamily.SERIF -> FontFamily.Serif
         ChatFontFamily.MONOSPACE -> FontFamily.Monospace
-        ChatFontFamily.CUSTOM -> loadCustomFontFamily(context, customFontPath) ?: FontFamily.Default
+        ChatFontFamily.CUSTOM -> loadCustomFontFamily(context, customFontPath) ?: DefaultSansFamily
     }
 
 private fun loadCustomFontFamily(context: Context, relativePath: String): FontFamily? {

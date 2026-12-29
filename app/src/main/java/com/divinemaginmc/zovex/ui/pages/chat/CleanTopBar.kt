@@ -3,6 +3,7 @@ package com.divinemaginmc.zovex.ui.pages.chat
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,8 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.dokar.sonner.ToastType
 import kotlinx.coroutines.launch
 import com.divinemaginmc.hugeicons.HugeIcons
-import com.divinemaginmc.hugeicons.stroke.Cancel01
-import com.divinemaginmc.hugeicons.stroke.LeftToRightListBullet
+import com.divinemaginmc.hugeicons.stroke.AiBrain02
 import com.divinemaginmc.hugeicons.stroke.Menu03
 import com.divinemaginmc.hugeicons.stroke.MessageAdd01
 import com.divinemaginmc.zovex.R
@@ -59,8 +59,8 @@ import org.koin.androidx.compose.koinViewModel
  * (same token aggregation as the regular bar, see [conversationUsedTokens]). Only the
  * model name may ellipsize; the token count is its own text and always shows,
  * compacted per locale ([cleanTopBarTokenText]). Taps do the same as the regular bar: the title
- * renames, the buttons open the drawer, toggle the preview list and start a new chat. The
- * buttons are a size smaller than the regular bar's ([CLEAN_TOP_BAR_BUTTON_DP] touch,
+ * renames, the drawer opens, and the two action buttons start a new chat or open the thread
+ * memory. The buttons are a size smaller than the regular bar's ([CLEAN_TOP_BAR_BUTTON_DP] touch,
  * [CLEAN_TOP_BAR_ICON_DP] icon), leaving the title more room.
  */
 @Composable
@@ -70,9 +70,8 @@ internal fun CleanTopBar(
     turnFooters: Map<String, TurnFooter>,
     drawerState: DrawerState,
     bigScreen: Boolean,
-    previewMode: Boolean,
-    onClickMenu: () -> Unit,
     onNewChat: () -> Unit,
+    onOpenMemory: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val toaster = LocalToaster.current
@@ -82,6 +81,7 @@ internal fun CleanTopBar(
     val editTitleWarning = stringResource(R.string.chat_page_edit_title_warning)
 
     TopAppBar(
+        modifier = Modifier.padding(horizontal = 16.dp),
         // Shorter than the 64dp default so the panel takes less of the photo. The status-bar inset
         // is applied by the bar itself and is not part of this height, so a punch-hole stays clear.
         expandedHeight = settings.displaySetting.cleanLayoutTopHeight.dp,
@@ -150,19 +150,21 @@ internal fun CleanTopBar(
         },
         actions = {
             CleanTopBarButtonSize {
-                IconButton(onClick = onClickMenu, modifier = Modifier.size(CLEAN_TOP_BAR_BUTTON_DP.dp)) {
-                    Icon(
-                        if (previewMode) HugeIcons.Cancel01 else HugeIcons.LeftToRightListBullet,
-                        stringResource(R.string.accessibility_chat_options),
-                        modifier = Modifier.size(CLEAN_TOP_BAR_ICON_DP.dp),
-                    )
-                }
-                IconButton(onClick = onNewChat, modifier = Modifier.size(CLEAN_TOP_BAR_BUTTON_DP.dp)) {
-                    Icon(
-                        HugeIcons.MessageAdd01,
-                        stringResource(R.string.chat_page_new_message),
-                        modifier = Modifier.size(CLEAN_TOP_BAR_ICON_DP.dp),
-                    )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    IconButton(onClick = onNewChat, modifier = Modifier.size(CLEAN_TOP_BAR_BUTTON_DP.dp)) {
+                        Icon(
+                            HugeIcons.MessageAdd01,
+                            stringResource(R.string.chat_page_new_message),
+                            modifier = Modifier.size(CLEAN_TOP_BAR_ICON_DP.dp),
+                        )
+                    }
+                    IconButton(onClick = onOpenMemory, modifier = Modifier.size(CLEAN_TOP_BAR_BUTTON_DP.dp)) {
+                        Icon(
+                            HugeIcons.AiBrain02,
+                            stringResource(R.string.chat_page_memory),
+                            modifier = Modifier.size(CLEAN_TOP_BAR_ICON_DP.dp),
+                        )
+                    }
                 }
             }
         },
