@@ -887,7 +887,7 @@ private fun ChatFilesPickerSheet(
                     onStartVoiceMode()
                 }
             } else null,
-            enableSearch = enableWebSearch,
+            enableSearch = enableSearch,
             onUpdateSearchMode = onUpdateSearchMode,
             onUpdateSearchService = onUpdateSearchService,
             onOpenFullscreen = onOpenFullscreen,

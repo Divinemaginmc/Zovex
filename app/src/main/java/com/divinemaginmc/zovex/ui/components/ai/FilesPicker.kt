@@ -55,6 +55,7 @@ import com.divinemaginmc.ai.provider.Modality
 import com.divinemaginmc.ai.provider.ProviderSetting
 import com.divinemaginmc.asr.ASRStatus
 import com.divinemaginmc.hugeicons.HugeIcons
+import com.divinemaginmc.hugeicons.stroke.Fullscreen
 import com.divinemaginmc.hugeicons.stroke.Voice
 import com.divinemaginmc.hugeicons.stroke.Camera01
 import com.divinemaginmc.hugeicons.stroke.Codesandbox

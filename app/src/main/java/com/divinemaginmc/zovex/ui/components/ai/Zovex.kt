@@ -252,8 +252,8 @@ internal fun rememberAsrStart(state: ChatInputState): () -> Unit {
     val asrPermission = rememberPermissionState(PermissionRecordAudio)
     PermissionManager(permissionState = asrPermission)
     var asrBaseText by remember { mutableStateOf("") }
-    return remember(asr, state) {
-        () -> when (asrState.status) {
+    return {
+        when (asrState.status) {
             ASRStatus.Listening -> asr.stop()
             ASRStatus.Idle, ASRStatus.Error -> {
                 if (!asrPermission.allRequiredPermissionsGranted) {
