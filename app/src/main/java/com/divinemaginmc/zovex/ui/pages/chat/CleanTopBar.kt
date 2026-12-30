@@ -1,6 +1,9 @@
 package com.divinemaginmc.zovex.ui.pages.chat
 
 import androidx.activity.ComponentActivity
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -87,17 +90,25 @@ internal fun CleanTopBar(
         expandedHeight = settings.displaySetting.cleanLayoutTopHeight.dp,
         colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
         navigationIcon = {
+            // Same as the regular bar: the drawer toggle fades out while the drawer is open and
+            // returns when it closes.
             if (!bigScreen) {
-                CleanTopBarButtonSize {
-                    IconButton(
-                        onClick = { scope.launch { drawerState.open() } },
-                        modifier = Modifier.size(CLEAN_TOP_BAR_BUTTON_DP.dp),
-                    ) {
-                        Icon(
-                            HugeIcons.Menu03,
-                            stringResource(R.string.menu),
-                            modifier = Modifier.size(CLEAN_TOP_BAR_ICON_DP.dp),
-                        )
+                AnimatedVisibility(
+                    visible = !drawerState.isOpen,
+                    enter = fadeIn(),
+                    exit = fadeOut(),
+                ) {
+                    CleanTopBarButtonSize {
+                        IconButton(
+                            onClick = { scope.launch { drawerState.open() } },
+                            modifier = Modifier.size(CLEAN_TOP_BAR_BUTTON_DP.dp),
+                        ) {
+                            Icon(
+                                HugeIcons.Menu03,
+                                stringResource(R.string.menu),
+                                modifier = Modifier.size(CLEAN_TOP_BAR_ICON_DP.dp),
+                            )
+                        }
                     }
                 }
             }
@@ -149,21 +160,27 @@ internal fun CleanTopBar(
             }
         },
         actions = {
-            CleanTopBarButtonSize {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    IconButton(onClick = onNewChat, modifier = Modifier.size(CLEAN_TOP_BAR_BUTTON_DP.dp)) {
-                        Icon(
-                            HugeIcons.MessageAdd01,
-                            stringResource(R.string.chat_page_new_message),
-                            modifier = Modifier.size(CLEAN_TOP_BAR_ICON_DP.dp),
-                        )
-                    }
-                    IconButton(onClick = onOpenMemory, modifier = Modifier.size(CLEAN_TOP_BAR_BUTTON_DP.dp)) {
-                        Icon(
-                            HugeIcons.AiBrain02,
-                            stringResource(R.string.chat_page_memory),
-                            modifier = Modifier.size(CLEAN_TOP_BAR_ICON_DP.dp),
-                        )
+            AnimatedVisibility(
+                visible = !drawerState.isOpen,
+                enter = fadeIn(),
+                exit = fadeOut(),
+            ) {
+                CleanTopBarButtonSize {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        IconButton(onClick = onNewChat, modifier = Modifier.size(CLEAN_TOP_BAR_BUTTON_DP.dp)) {
+                            Icon(
+                                HugeIcons.MessageAdd01,
+                                stringResource(R.string.chat_page_new_message),
+                                modifier = Modifier.size(CLEAN_TOP_BAR_ICON_DP.dp),
+                            )
+                        }
+                        IconButton(onClick = onOpenMemory, modifier = Modifier.size(CLEAN_TOP_BAR_BUTTON_DP.dp)) {
+                            Icon(
+                                HugeIcons.AiBrain02,
+                                stringResource(R.string.chat_page_memory),
+                                modifier = Modifier.size(CLEAN_TOP_BAR_ICON_DP.dp),
+                            )
+                        }
                     }
                 }
             }

@@ -49,8 +49,10 @@ object CustomColors {
     )
 
     val topBarColors: TopAppBarColors = TopAppBarColors(
-        containerColor = ZovexDarkColorScheme.surfaceContainerHigh,
-        scrolledContainerColor = ZovexDarkColorScheme.surfaceContainerHighest,
+        // Pure OLED black top bar: no tonal elevation tint, so the header and the scrolling list
+        // share one seamless #000000 canvas instead of a lighter navy strip.
+        containerColor = Color(0xFF000000),
+        scrolledContainerColor = Color(0xFF000000),
         navigationIconContentColor = ZovexDarkColorScheme.onSurface,
         titleContentColor = ZovexDarkColorScheme.onSurface,
         actionIconContentColor = ZovexDarkColorScheme.onSurface,

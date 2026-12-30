@@ -73,9 +73,15 @@ fun ZovexTheme(
 
     val colorSchemeConverted = remember(darkTheme, amoledDarkMode, colorScheme) {
         if (darkTheme && amoledDarkMode) {
+            // Force every ground surface to pure OLED black and drop the surface tint so Material 3
+            // never layers a slate-grey/navy tonal elevation overlay on Scaffold, TopAppBar, sheets
+            // or dialogs. Cards stay elevated via surfaceContainer (#0C0F16).
             colorScheme.copy(
                 background = AMOLED_DARK_BACKGROUND,
                 surface = AMOLED_DARK_BACKGROUND,
+                surfaceContainerLowest = AMOLED_DARK_BACKGROUND,
+                surfaceContainerLow = AMOLED_DARK_BACKGROUND,
+                surfaceTint = Color.Transparent,
             )
         } else {
             colorScheme
@@ -91,8 +97,10 @@ fun ZovexTheme(
             val previousLightStatusBars = controller.isAppearanceLightStatusBars
             val previousLightNavigationBars = controller.isAppearanceLightNavigationBars
             controller.apply {
-                isAppearanceLightStatusBars = !darkTheme
-                isAppearanceLightNavigationBars = !darkTheme
+                // Pure-black ground in dark mode: status/nav icons must be light (white) to stay
+                // visible; dark icons vanish into #000000. Light mode keeps dark icons.
+                isAppearanceLightStatusBars = darkTheme
+                isAppearanceLightNavigationBars = darkTheme
             }
             onDispose {
                 controller.isAppearanceLightStatusBars = previousLightStatusBars

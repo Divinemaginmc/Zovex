@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Deferred
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.ui.components.ui.OutlinedNumberInput
-import com.divinemaginmc.zovex.ui.components.ui.RabbitLoadingIndicator
+import com.divinemaginmc.zovex.ui.components.ui.ZovexLoadingIndicator
 
 @Composable
 fun CompressContextDialog(
@@ -76,7 +76,7 @@ fun CompressContextDialog(
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        RabbitLoadingIndicator(
+                        ZovexLoadingIndicator(
                             modifier = Modifier.size(32.dp)
                         )
                         Spacer(modifier = Modifier.width(12.dp))

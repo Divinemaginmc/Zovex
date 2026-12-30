@@ -17,20 +17,24 @@ val ZovexDarkColorScheme = darkColorScheme(
     onTertiary = Color(0xFF001E2E),
     tertiaryContainer = Color(0xFF0A2E46),
     onTertiaryContainer = Color(0xFFBAE6FD),
-    background = Color(0xFF090B10),           // Deep Carbon Obsidian (all screen/drawer grounds)
+    // Pure OLED black ground everywhere: page, surface and the lowest containers are #000000 so
+    // no slate-grey/navy bleeds through. Cards and inputs sit one step above at #0C0F16, with
+    // #1A202C hairlines. surfaceTint is transparent so Material 3 never layers a tint overlay.
+    background = Color(0xFF000000),           // Pure OLED black (all screen/drawer grounds)
     onBackground = Color(0xFFF1F5F9),
-    surface = Color(0xFF090B10),
+    surface = Color(0xFF000000),
     onSurface = Color(0xFFF1F5F9),
-    surfaceVariant = Color(0xFF161B26),
+    surfaceTint = Color.Transparent,
+    surfaceVariant = Color(0xFF0C0F16),
     onSurfaceVariant = Color(0xFF94A3B8),
-    surfaceContainerLowest = Color(0xFF05070A),
-    surfaceContainerLow = Color(0xFF0E121A),
-    surfaceContainer = Color(0xFF121620),     // Elevated Cards, Chat Bubbles, Composer Pills
-    surfaceContainerHigh = Color(0xFF161B26), // Input Bar, Dialogs, Top Bars (one step above cards)
-    surfaceContainerHighest = Color(0xFF1A2130),
-    surfaceBright = Color(0xFF1F2636),
-    outline = Color(0xFF1F2636),              // 1.dp hairline border across cards/modals
-    outlineVariant = Color(0xFF1F2636),
+    surfaceContainerLowest = Color(0xFF000000),
+    surfaceContainerLow = Color(0xFF000000),
+    surfaceContainer = Color(0xFF0C0F16),     // Elevated Cards, Chat Bubbles, Composer Pills
+    surfaceContainerHigh = Color(0xFF0C0F16), // Input Bar, Dialogs, Top Bars (one step above cards)
+    surfaceContainerHighest = Color(0xFF141821),
+    surfaceBright = Color(0xFF1A202C),
+    outline = Color(0xFF1A202C),              // 1.dp hairline border across cards/modals
+    outlineVariant = Color(0xFF1A202C),
     error = Color(0xFFFF5252),
     onError = Color(0xFF2B0004),
 )

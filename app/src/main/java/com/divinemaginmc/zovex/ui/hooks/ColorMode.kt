@@ -34,7 +34,9 @@ fun rememberCurrentColorMode(): ColorMode {
 
 @Composable
 fun rememberAmoledDarkMode(): MutableState<Boolean> {
-    return rememberSharedPreferenceBoolean("amoledDark", false)
+    // Pure OLED black (#000000 ground) on by default so Material 3 never adds a slate-grey tonal
+    // elevation overlay to Scaffold/TopAppBar/sheets/dialogs.
+    return rememberSharedPreferenceBoolean("amoledDark", true)
 }
 
 private fun String?.toColorMode(): ColorMode {

@@ -1,8 +1,10 @@
 package com.divinemaginmc.zovex.ui.components.ui
 
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -132,6 +134,7 @@ private fun CardGroupListItem(
                     bottomEnd = bottomCorner,
                 )
             )
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant)
             .then(
                 if (item.onClick != null) {
                     Modifier.clickable(

@@ -141,17 +141,17 @@ import kotlin.uuid.Uuid
 
 // ── Zovex obsidian + electric palette ───────────────────────────────────────────────────────────
 // The composer is the one surface the user stares at all day, so it keeps fixed brand colours
-// instead of following the theme: obsidian card with a subtle hairline border, and the electric
-// cyan accent on the primary actions (send, live-voice orb). Surfaces match the app-wide obsidian
-// palette so the composer pill, cards and modals all read as one elevated dark surface
-// (#121620 / border #1F2636).
-private val ZovexObsidian = Color(0xFF121620)
-private val ZovexObsidianDeep = Color(0xFF090B10)
+// instead of following the theme: a pure-black ground with an elevated #0C0F16 pill and a subtle
+// #1A202C hairline border, and the electric cyan accent on the primary actions (send, live-voice
+// orb). Surfaces match the app-wide OLED-black palette so the composer pill, cards and modals all
+// read as one elevated dark surface on #000000.
+private val ZovexObsidian = Color(0xFF0C0F16)
+private val ZovexObsidianDeep = Color(0xFF000000)
 private val ZovexElectricCyan = Color(0xFF00E5FF)
-private val ZovexRim = Color(0xFF1F2636)
+private val ZovexRim = Color(0xFF1A202C)
 private val ZovexInk = Color(0xFFE2E8F0)
 private val ZovexMuted = Color(0xFF94A3B8)
-private val ZovexButtonFill = Color(0xFF161B26)
+private val ZovexButtonFill = Color(0xFF0C0F16)
 
 /**
  * The detached circular "live voice" button that sits to the right of the pill while the bar is

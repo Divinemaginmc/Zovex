@@ -4,6 +4,9 @@ import android.net.Uri
 import android.os.Build
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -947,13 +950,21 @@ private fun TopBar(
         modifier = Modifier.padding(horizontal = 16.dp),
         colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
         navigationIcon = {
+            // The drawer toggle (and the new-chat / memory toggles below) fade out while the drawer
+            // is open and return when it closes, so the open drawer has a clean top edge.
             if (!bigScreen) {
-                GlassTopBarButton(
-                    onClick = {
-                        scope.launch { drawerState.open() }
-                    },
+                AnimatedVisibility(
+                    visible = !drawerState.isOpen,
+                    enter = fadeIn(),
+                    exit = fadeOut(),
                 ) {
-                    Icon(HugeIcons.Menu03, stringResource(R.string.menu))
+                    GlassTopBarButton(
+                        onClick = {
+                            scope.launch { drawerState.open() }
+                        },
+                    ) {
+                        Icon(HugeIcons.Menu03, stringResource(R.string.menu))
+                    }
                 }
             }
         },
@@ -1044,22 +1055,28 @@ private fun TopBar(
         },
         actions = {
             // The two action buttons get a uniform 8.dp gap so they never touch, matching the
-            // spacing the clean bar uses.
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                GlassTopBarButton(
-                    onClick = {
-                        onNewChat()
-                    },
-                ) {
-                    Icon(HugeIcons.MessageAdd01, stringResource(R.string.chat_page_new_message))
-                }
+            // spacing the clean bar uses. They fade out while the drawer is open and return on close.
+            AnimatedVisibility(
+                visible = !drawerState.isOpen,
+                enter = fadeIn(),
+                exit = fadeOut(),
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    GlassTopBarButton(
+                        onClick = {
+                            onNewChat()
+                        },
+                    ) {
+                        Icon(HugeIcons.MessageAdd01, stringResource(R.string.chat_page_new_message))
+                    }
 
-                GlassTopBarButton(
-                    onClick = {
-                        onOpenMemory()
-                    },
-                ) {
-                    Icon(HugeIcons.AiBrain02, stringResource(R.string.chat_page_memory))
+                    GlassTopBarButton(
+                        onClick = {
+                            onOpenMemory()
+                        },
+                    ) {
+                        Icon(HugeIcons.AiBrain02, stringResource(R.string.chat_page_memory))
+                    }
                 }
             }
         },

@@ -38,9 +38,9 @@ import com.divinemaginmc.hugeicons.stroke.AiMagic
 import com.divinemaginmc.hugeicons.stroke.Connect
 import com.divinemaginmc.hugeicons.stroke.Database02
 import com.divinemaginmc.hugeicons.stroke.Developer
-import com.divinemaginmc.hugeicons.stroke.GlobalSearch
 import com.divinemaginmc.hugeicons.stroke.LookTop
 import com.divinemaginmc.hugeicons.stroke.SmartPhone01
+import com.divinemaginmc.hugeicons.stroke.Search01
 import com.divinemaginmc.hugeicons.stroke.Sun01
 import com.divinemaginmc.hugeicons.stroke.Wrench01
 import com.divinemaginmc.zovex.R
@@ -86,7 +86,9 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                             containerColor = CustomColors.listItemColors.containerColor,
                         ),
                     ) {
-                        Icon(HugeIcons.GlobalSearch, stringResource(R.string.accessibility_search))
+                        // Clean single magnifier glyph; GlobalSearch layered a globe behind it and
+                        // rendered as two overlapping icons in the disc.
+                        Icon(HugeIcons.Search01, stringResource(R.string.accessibility_search))
                     }
                     if (settings.developerMode) {
                         FilledTonalIconButton(

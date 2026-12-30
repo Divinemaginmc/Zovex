@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-<style name="Theme.Zovex" parent="Theme.Material3.DayNight.NoActionBar" />
+<style name="Theme.Zovex" parent="Theme.Material3.DayNight.NoActionBar">
+    <!-- Pure OLED black window background so transitions/splash never flash a slate-grey frame
+         before the Compose content (also #000000) draws. -->
+    <item name="android:windowBackground">@android:color/black</item>
+</style>
 
 <style name="Theme.Zovex.ToolHost" parent="Theme.Zovex">
     <item name="android:windowBackground">@android:color/transparent</item>

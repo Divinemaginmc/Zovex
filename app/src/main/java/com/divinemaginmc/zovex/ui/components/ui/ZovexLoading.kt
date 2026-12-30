@@ -1,8 +1,6 @@
 package com.divinemaginmc.zovex.ui.components.ui
 
-import android.graphics.drawable.AnimatedVectorDrawable
 import android.widget.ImageView
-import androidx.appcompat.content.res.AppCompatResources
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,7 +14,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.divinemaginmc.zovex.R
@@ -42,7 +39,7 @@ private const val THINKING_PLATE_FLAT_ALPHA = 0.60f
 
 /** Icon-sized indicator for square slots (e.g. the compress dialog), in the chosen style. */
 @Composable
-fun RabbitLoadingIndicator(modifier: Modifier = Modifier) {
+fun ZovexLoadingIndicator(modifier: Modifier = Modifier) {
     when (LocalSettings.current.displaySetting.effectiveLoadingIndicatorStyle) {
         LoadingIndicatorStyle.SPARKLE -> SparkleLoadingIndicator(modifier = modifier)
         LoadingIndicatorStyle.SHIMMER -> ShimmerBar(modifier = modifier)
@@ -105,7 +102,7 @@ fun ChatLoadingIndicator(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            RabbitLoadingIndicator(
+            ZovexLoadingIndicator(
                 modifier = Modifier.size(28.dp)
             )
             AnimatedVisibility(
@@ -123,22 +120,19 @@ fun ChatLoadingIndicator(
 
 @Composable
 private fun AppIconLoadingIndicator(modifier: Modifier) {
-    val primaryColor = MaterialTheme.colorScheme.primary.toArgb()
+    // The zevex logo (a static PNG with its own cyan/violet colours) is the app-icon mark. It is
+    // shown at its true colours — no tint — so the brand keeps its two-tone look.
     AndroidView(
         modifier = modifier,
         factory = { context ->
             ImageView(context).apply {
-                val drawable = AppCompatResources.getDrawable(context, R.drawable.rabbit) as? AnimatedVectorDrawable
-                setImageDrawable(drawable)
-                drawable?.setTint(primaryColor)
-                drawable?.start()
+                setImageResource(R.drawable.zovex_logo)
             }
         },
         update = { imageView ->
-            (imageView.drawable as? AnimatedVectorDrawable)?.apply {
-                setTint(primaryColor)
-                start()
+            if (imageView.drawable == null) {
+                imageView.setImageResource(R.drawable.zovex_logo)
             }
-        }
+        },
     )
 }
