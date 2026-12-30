@@ -2,6 +2,7 @@ package com.divinemaginmc.zovex.ui.pages.chat
 
 import com.divinemaginmc.hugeicons.HugeIcons
 import com.divinemaginmc.hugeicons.stroke.Folder01
+import com.divinemaginmc.hugeicons.stroke.MessageAdd01
 import com.divinemaginmc.hugeicons.stroke.Pin
 import com.divinemaginmc.hugeicons.stroke.PinOff
 import com.divinemaginmc.hugeicons.stroke.Delete01

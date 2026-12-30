@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -123,7 +122,6 @@ private fun CardGroupListItem(
 
     ListItem(
         headlineContent = item.headlineContent,
-        contentPadding = PaddingValues(vertical = 10.dp, horizontal = 14.dp),
         modifier = item.modifier
             .fillMaxWidth()
             .clip(
