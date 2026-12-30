@@ -8,7 +8,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
@@ -38,7 +37,7 @@ fun ZovexLogoCanvas(
 
         fun pt(nx: Float, ny: Float) = Offset(nx * w, ny * h)
 
-        fun buildPolygon(vararg points: Offset): Path = Path().apply {
+        fun buildPolygon(points: List<Offset>): Path = Path().apply {
             if (points.isNotEmpty()) {
                 moveTo(points[0].x, points[0].y)
                 for (i in 1 until points.size) {
@@ -69,16 +68,18 @@ fun ZovexLogoCanvas(
 
         // Outer Z Contour Path
         val outerZPath = buildPolygon(
-            pt(0.18f, 0.17f), // Top-left outer
-            pt(0.80f, 0.17f), // Top-right outer
-            pt(0.80f, 0.27f), // Top-right blunt tip
-            pt(0.43f, 0.68f), // Inner bottom elbow
-            pt(0.73f, 0.68f), // Bottom-right inner bevel start
-            pt(0.82f, 0.83f), // Bottom-right outer
-            pt(0.20f, 0.83f), // Bottom-left outer
-            pt(0.20f, 0.72f), // Bottom-left blunt tip
-            pt(0.56f, 0.31f), // Inner top elbow
-            pt(0.27f, 0.31f)  // Top-left inner bevel end
+            listOf(
+                pt(0.18f, 0.17f), // Top-left outer
+                pt(0.80f, 0.17f), // Top-right outer
+                pt(0.80f, 0.27f), // Top-right blunt tip
+                pt(0.43f, 0.68f), // Inner bottom elbow
+                pt(0.73f, 0.68f), // Bottom-right inner bevel start
+                pt(0.82f, 0.83f), // Bottom-right outer
+                pt(0.20f, 0.83f), // Bottom-left outer
+                pt(0.20f, 0.72f), // Bottom-left blunt tip
+                pt(0.56f, 0.31f), // Inner top elbow
+                pt(0.27f, 0.31f)  // Top-left inner bevel end
+            )
         )
 
         // 1. Ambient Outer Neon Bloom
@@ -123,29 +124,35 @@ fun ZovexLogoCanvas(
         // Upper lit facet
         drawPath(
             path = buildPolygon(
-                pt(0.19f, 0.18f),
-                pt(0.79f, 0.18f),
-                pt(0.72f, 0.24f),
-                pt(0.29f, 0.24f)
+                listOf(
+                    pt(0.19f, 0.18f),
+                    pt(0.79f, 0.18f),
+                    pt(0.72f, 0.24f),
+                    pt(0.29f, 0.24f)
+                )
             ),
             brush = litMetal
         )
         // Lower shadow facet
         drawPath(
             path = buildPolygon(
-                pt(0.29f, 0.24f),
-                pt(0.72f, 0.24f),
-                pt(0.68f, 0.30f),
-                pt(0.28f, 0.30f)
+                listOf(
+                    pt(0.29f, 0.24f),
+                    pt(0.72f, 0.24f),
+                    pt(0.68f, 0.30f),
+                    pt(0.28f, 0.30f)
+                )
             ),
             brush = darkMetal
         )
         // Top-left chiseled cheek
         drawPath(
             path = buildPolygon(
-                pt(0.19f, 0.18f),
-                pt(0.29f, 0.24f),
-                pt(0.28f, 0.30f)
+                listOf(
+                    pt(0.19f, 0.18f),
+                    pt(0.29f, 0.24f),
+                    pt(0.28f, 0.30f)
+                )
             ),
             brush = midMetal
         )
@@ -154,20 +161,24 @@ fun ZovexLogoCanvas(
         // Upper-left diagonal plate
         drawPath(
             path = buildPolygon(
-                pt(0.68f, 0.25f),
-                pt(0.79f, 0.26f),
-                pt(0.41f, 0.67f),
-                pt(0.32f, 0.61f)
+                listOf(
+                    pt(0.68f, 0.25f),
+                    pt(0.79f, 0.26f),
+                    pt(0.41f, 0.67f),
+                    pt(0.32f, 0.61f)
+                )
             ),
             brush = litMetal
         )
         // Lower-right diagonal plate
         drawPath(
             path = buildPolygon(
-                pt(0.68f, 0.32f),
-                pt(0.77f, 0.28f),
-                pt(0.42f, 0.68f),
-                pt(0.22f, 0.72f)
+                listOf(
+                    pt(0.68f, 0.32f),
+                    pt(0.77f, 0.28f),
+                    pt(0.42f, 0.68f),
+                    pt(0.22f, 0.72f)
+                )
             ),
             brush = darkMetal
         )
@@ -176,29 +187,35 @@ fun ZovexLogoCanvas(
         // Upper lit facet
         drawPath(
             path = buildPolygon(
-                pt(0.31f, 0.69f),
-                pt(0.72f, 0.69f),
-                pt(0.70f, 0.76f),
-                pt(0.28f, 0.76f)
+                listOf(
+                    pt(0.31f, 0.69f),
+                    pt(0.72f, 0.69f),
+                    pt(0.70f, 0.76f),
+                    pt(0.28f, 0.76f)
+                )
             ),
             brush = midMetal
         )
         // Lower shadow facet
         drawPath(
             path = buildPolygon(
-                pt(0.28f, 0.76f),
-                pt(0.70f, 0.76f),
-                pt(0.80f, 0.82f),
-                pt(0.21f, 0.82f)
+                listOf(
+                    pt(0.28f, 0.76f),
+                    pt(0.70f, 0.76f),
+                    pt(0.80f, 0.82f),
+                    pt(0.21f, 0.82f)
+                )
             ),
             brush = darkMetal
         )
         // Bottom-right chiseled cheek
         drawPath(
             path = buildPolygon(
-                pt(0.72f, 0.69f),
-                pt(0.80f, 0.82f),
-                pt(0.70f, 0.76f)
+                listOf(
+                    pt(0.72f, 0.69f),
+                    pt(0.80f, 0.82f),
+                    pt(0.70f, 0.76f)
+                )
             ),
             brush = litMetal
         )
