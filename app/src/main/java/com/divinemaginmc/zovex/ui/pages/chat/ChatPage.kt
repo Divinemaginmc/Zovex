@@ -300,6 +300,9 @@ fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null) {
         else -> {
             ModalNavigationDrawer(
                 drawerState = drawerState,
+                // Dim the exposed main-screen strip beside the drawer so it does not bleed through
+                // at full brightness when the drawer slides open.
+                scrimColor = Color.Black.copy(alpha = 0.72f),
                 drawerContent = {
                     ChatDrawerContent(
                         navController = navController,
@@ -1178,8 +1181,8 @@ private fun ChatEmptyState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
-        // Brand mark: the cursive wordmark (the only handwritten face left) above the greeting,
-        // so the empty canvas carries the app's identity instead of reading as dead space.
+        // Brand mark: clean bold sans wordmark above the greeting, so the empty canvas carries
+        // the app's identity without the former handwritten face.
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -1188,7 +1191,8 @@ private fun ChatEmptyState(
                 text = "Zovex",
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.Cursive,
+                fontFamily = FontFamily.SansSerif,
+                letterSpacing = 0.5.sp,
                 color = MaterialTheme.colorScheme.primary,
             )
             Text(
@@ -1198,28 +1202,37 @@ private fun ChatEmptyState(
             )
         }
 
-        // Starter prompts as glass pills; tapping one seeds the composer, matching the suggestion
-        // chips the message list uses.
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        // Starter prompts as a 2x2 grid of glass pills; tapping one seeds the composer, matching
+        // the suggestion chips the message list uses. A grid (instead of a single row) keeps every
+        // label — "Summarize text", "Plan my day", etc. — fully visible without ellipsizing.
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.fillMaxWidth(),
         ) {
-            prompts.forEach { prompt ->
-                Surface(
-                    onClick = { inputState.setMessageText(prompt) },
-                    shape = RoundedCornerShape(percent = 50),
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    modifier = Modifier.weight(1f),
+            prompts.chunked(2).forEach { row ->
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text(
-                        text = prompt,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                    )
+                    row.forEach { prompt ->
+                        Surface(
+                            onClick = { inputState.setMessageText(prompt) },
+                            shape = RoundedCornerShape(percent = 50),
+                            color = MaterialTheme.colorScheme.surfaceContainer,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text(
+                                text = prompt,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                            )
+                        }
+                    }
                 }
             }
         }

@@ -3,7 +3,6 @@ package com.divinemaginmc.zovex.ui.pages.chat
 import android.os.Build
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -68,6 +67,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.collectLatest
@@ -90,21 +90,18 @@ import com.divinemaginmc.hugeicons.stroke.Search01
 import com.divinemaginmc.hugeicons.stroke.Video01
 import com.divinemaginmc.hugeicons.stroke.Settings03
 import com.divinemaginmc.hugeicons.stroke.TransactionHistory
+import com.divinemaginmc.hugeicons.stroke.User
 import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.Screen
 import com.divinemaginmc.zovex.data.datastore.Settings
-import com.divinemaginmc.zovex.data.datastore.getCurrentAssistant
-import com.divinemaginmc.zovex.ui.theme.LocalDarkMode
 import com.divinemaginmc.zovex.data.model.Conversation
 import com.divinemaginmc.zovex.data.model.Folder
 import com.divinemaginmc.zovex.data.repository.ConversationRepository
-import com.divinemaginmc.zovex.ui.components.ui.UIAvatar
-import com.divinemaginmc.zovex.ui.components.ui.GlassPlateSpec
-import com.divinemaginmc.zovex.ui.components.ui.glassChrome
-import com.divinemaginmc.zovex.ui.components.ui.glassPlate
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -224,30 +221,10 @@ fun ChatDrawerContent(
     var topAreaHeightPx by remember { mutableStateOf(0) }
     val topAreaHeight = with(LocalDensity.current) { topAreaHeightPx.toDp() }
 
-    // Frost the whole drawer: the panel is translucent and the chat page behind blurs uniformly; the glass cards above/below separate from it in layers.
+    // One solid, unified drawer surface (see ModalDrawerSheet below): the panel is painted the
+    // theme surface ground top-to-bottom with a 1.dp right-edge hairline, replacing the former
+    // translucent frost that produced a two-tone seam against the dimmed main screen.
     val drawerShape = RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp)
-    // When the chat page shows a photo wallpaper (API 31+), the drawer cards frost too: blur the page behind and stack a translucent tint,
-    // no longer opaque white blocks. Without a wallpaper or blur support, keep them as-is.
-    val drawerAssistant = settings.getCurrentAssistant()
-    // The tint is lighter than the global frost (see DrawerFrost.kt); cards blend with the panel, distinguished by hairline strokes.
-    val drawerFrost = drawerGlassPlateSpec(
-        photoShown = chatPhotoShown(
-            effectiveBackground(
-                darkTheme = LocalDarkMode.current,
-                background = drawerAssistant.background,
-                darkBackground = drawerAssistant.darkBackground,
-                lightBackground = drawerAssistant.lightBackground,
-                mode = drawerAssistant.backgroundMode,
-            ),
-            drawerAssistant.useGradientBackground,
-        ),
-        darkTheme = LocalDarkMode.current,
-    )
-    val drawerFrostBorder = if (drawerFrost != null) {
-        BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = DRAWER_GLASS_OUTLINE_ALPHA))
-    } else {
-        null
-    }
     val topBarShape = RoundedCornerShape(20.dp)
 
     // Top: large app wordmark + four quick entries; below, a column of ChatGPT-style icon rows.
@@ -262,9 +239,10 @@ fun ChatDrawerContent(
                     text = "Zovex",
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
-                    // The only handwritten face left in the app: the Zovex title keeps its
-                    // signature look while body text, stats and messages use the clean sans.
-                    fontFamily = FontFamily.Cursive,
+                    // Clean geometric sans for the wordmark (matches the rest of the app);
+                    // a touch of letter-spacing keeps it tight and legible at drawer size.
+                    fontFamily = FontFamily.SansSerif,
+                    letterSpacing = 0.5.sp,
                     modifier = Modifier.weight(1f),
                 )
                 DrawerTopIconButton(onClick = { navController.navigate(Screen.MessageSearch) }) {
@@ -338,13 +316,28 @@ fun ChatDrawerContent(
         }
     }
 
+    // One solid drawer surface top-to-bottom: a translucent frosted panel let the chat page
+    // behind show through and produced a two-tone seam (opaque #090B10 header over a lighter
+    // frosted body). Paint the whole panel the unified surface ground and add a 1.dp hairline on
+    // the right edge so the drawer reads as a distinct slab against the dimmed main screen.
+    val drawerSurface = MaterialTheme.colorScheme.surface
+    val drawerDivider = MaterialTheme.colorScheme.outlineVariant
+
     ModalDrawerSheet(
         modifier = Modifier
             .width(300.dp)
             .clip(drawerShape)
-            .glassChrome(drawerShape, GlassPlateSpec(tintAlpha = DRAWER_PANEL_TINT_ALPHA)),
+            .drawWithContent {
+                drawContent()
+                val lineW = 1.dp.toPx()
+                drawRect(
+                    color = drawerDivider,
+                    topLeft = Offset(size.width - lineW / 2f, 0f),
+                    size = Size(lineW, size.height),
+                )
+            },
         drawerShape = drawerShape,
-        drawerContainerColor = Color.Transparent,
+        drawerContainerColor = drawerSurface,
         drawerContentColor = MaterialTheme.colorScheme.onSurface,
         drawerTonalElevation = 0.dp,
     ) {
@@ -465,21 +458,26 @@ fun ChatDrawerContent(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                UIAvatar(
-                                    name = settings.displaySetting.userNickname.ifBlank { stringResource(R.string.user_default_name) },
-                                    value = settings.displaySetting.userAvatar,
-                                    onUpdate = { newAvatar ->
-                                        vm.updateSettings(
-                                            settings.copy(
-                                                displaySetting = settings.displaySetting.copy(
-                                                    userAvatar = newAvatar
-                                                )
-                                            )
-                                        )
-                                    },
+                                // Monochrome cyan-tinted avatar: a dark filled circle with a cyan
+                                // person glyph, replacing the procedural rainbow-gradient avatar that
+                                // clashed with the cyan New-chat pill. Avatar editing lives in Settings.
+                                Surface(
+                                    shape = CircleShape,
+                                    color = MaterialTheme.colorScheme.surfaceBright,
                                     modifier = Modifier.size(32.dp),
-                                    showEditBadge = false,
-                                )
+                                ) {
+                                    Box(
+                                        contentAlignment = Alignment.Center,
+                                        modifier = Modifier.fillMaxSize(),
+                                    ) {
+                                        Icon(
+                                            imageVector = HugeIcons.User,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(18.dp),
+                                            tint = MaterialTheme.colorScheme.primary,
+                                        )
+                                    }
+                                }
                                 Text(
                                     text = settings.displaySetting.userNickname.ifBlank { stringResource(R.string.user_default_name) },
                                     style = MaterialTheme.typography.labelLarge,
