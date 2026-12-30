@@ -141,25 +141,17 @@ import kotlin.uuid.Uuid
 
 // ── Zovex obsidian + electric palette ───────────────────────────────────────────────────────────
 // The composer is the one surface the user stares at all day, so it keeps fixed brand colours
-// instead of following the theme: obsidian card, electric-cyan edge that brightens when the bar is
-// open, violet in the gradient's middle stop.
-private val ZovexObsidian = Color(0xFF14161D)
-private val ZovexObsidianDeep = Color(0xFF090A0F)
+// instead of following the theme: obsidian card with a subtle hairline border, and the electric
+// cyan accent on the primary actions (send, live-voice orb). Surfaces match the app-wide obsidian
+// palette so the composer pill, cards and modals all read as one elevated dark surface
+// (#121620 / border #1F2636).
+private val ZovexObsidian = Color(0xFF121620)
+private val ZovexObsidianDeep = Color(0xFF090B10)
 private val ZovexElectricCyan = Color(0xFF00E5FF)
-private val ZovexViolet = Color(0xFF9D4EDD)
-private val ZovexRim = Color(0xFF2A2E3D)
+private val ZovexRim = Color(0xFF1F2636)
 private val ZovexInk = Color(0xFFE2E8F0)
 private val ZovexMuted = Color(0xFF94A3B8)
-private val ZovexButtonFill = Color(0xFF1E222D)
-
-/** The bar's gradient rim: bright cyan when active, dimmer when it is just resting. */
-private fun zovexRim(expanded: Boolean): Brush = Brush.linearGradient(
-    colors = listOf(
-        ZovexElectricCyan.copy(alpha = if (expanded) 0.55f else 0.25f),
-        ZovexViolet.copy(alpha = 0.25f),
-        ZovexRim.copy(alpha = 0.4f),
-    )
-)
+private val ZovexButtonFill = Color(0xFF161B26)
 
 /**
  * The detached circular "live voice" button that sits to the right of the pill while the bar is
@@ -168,18 +160,20 @@ private fun zovexRim(expanded: Boolean): Brush = Brush.linearGradient(
  */
 @Composable
 private fun ZovexLiveVoiceButton(onClick: () -> Unit) {
+    // The detached voice orb is a primary action, so it carries the filled electric-cyan accent
+    // (dark glyph on top) instead of a dark circle with a cyan ring — it reads as the one thing
+    // on the resting bar that you are meant to tap.
     Surface(
         onClick = onClick,
         shape = CircleShape,
-        color = ZovexObsidian,
-        border = BorderStroke(1.dp, ZovexElectricCyan.copy(alpha = 0.35f)),
+        color = ZovexElectricCyan,
         modifier = Modifier.size(50.dp),
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(
                 imageVector = HugeIcons.Voice,
                 contentDescription = stringResource(R.string.chat_page_voice_title),
-                tint = ZovexElectricCyan,
+                tint = ZovexObsidianDeep,
             )
         }
     }
@@ -418,7 +412,7 @@ fun ZovexChatBar(
                     shape = containerShape,
                     tonalElevation = 0.dp,
                     color = ZovexObsidian,
-                    border = BorderStroke(1.dp, zovexRim(expanded)),
+                    border = BorderStroke(1.dp, ZovexRim),
                 ) {
                     Column(
                         // Extra inset so the round buttons stay clear of the capsule's edge; the

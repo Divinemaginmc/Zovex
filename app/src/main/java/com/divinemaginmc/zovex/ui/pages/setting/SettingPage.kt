@@ -10,7 +10,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
@@ -74,18 +75,27 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                     BackButton()
                 },
                 actions = {
-                    IconButton(
+                    // Clean circular container matching the back button, so the search glyph sits
+                    // in one consistent tinted disc instead of floating (and reading as overlapping
+                    // the badge behind it).
+                    FilledTonalIconButton(
                         onClick = {
                             navController.navigate(Screen.SettingsSearch)
-                        }
+                        },
+                        colors = IconButtonDefaults.filledTonalIconButtonColors(
+                            containerColor = CustomColors.listItemColors.containerColor,
+                        ),
                     ) {
                         Icon(HugeIcons.GlobalSearch, stringResource(R.string.accessibility_search))
                     }
                     if (settings.developerMode) {
-                        IconButton(
+                        FilledTonalIconButton(
                             onClick = {
                                 navController.navigate(Screen.Developer)
-                            }
+                            },
+                            colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                containerColor = CustomColors.listItemColors.containerColor,
+                            ),
                         ) {
                             Icon(HugeIcons.Developer, stringResource(R.string.accessibility_developer_options))
                         }
@@ -96,7 +106,7 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
             )
         },
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = CustomColors.topBarColors.containerColor
+        containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
         val sections = remember { settingsHubSections() }
 

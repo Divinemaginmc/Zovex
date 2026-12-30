@@ -4,7 +4,9 @@ import android.net.Uri
 import android.os.Build
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -56,6 +58,8 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -152,6 +156,11 @@ fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null) {
     val multiSelectActive by drawerVm.multiSelectActive.collectAsStateWithLifecycle()
     val softwareKeyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
+
+    // The "Finish setting up" card is a centered modal overlay, not an inline conversation card,
+    // so it stays centered on the root viewport regardless of whether the drawer is open. This
+    // local flag tracks a dismiss in the current session (the card also persists the choice).
+    var setupDismissed by remember { mutableStateOf(false) }
 
     // Drawer open: exit multi-select first when selecting; otherwise close the drawer.
     // The phone branch registers an even later back handler after ModalNavigationDrawer; both must follow the same rule.
@@ -323,6 +332,28 @@ fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null) {
             }
             BackHandler(enabled = drawerState.isOpen && !multiSelectActive) {
                 scope.launch { drawerState.close() }
+            }
+        }
+    }
+
+    // "Finish setting up" as a centered modal over a dimmed backdrop: a full-screen Box with a
+    // scrim and the card centered, so it sits cleanly on the root viewport instead of drifting
+    // up and right behind an open drawer (where an inline card was being clipped by the drawer).
+    if (!setupDismissed && conversation.currentMessages.isEmpty()) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.45f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                SetupCard(
+                    settings = setting,
+                    onDismiss = { setupDismissed = true },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp),
+                )
             }
         }
     }
@@ -661,20 +692,17 @@ private fun ChatPageContent(
                         vm.saveConversationAsync()
                     },
                 )
-                // Setup leftovers live in the conversation, not in front of it: only in a
-                // conversation with nothing in it yet, only the steps that are actually
-                // unfinished, and gone once they are done or dismissed.
+                // Setup leftovers now live in a centered modal overlay at the page root (see the
+                // overlay below the drawer), not inline in the conversation, so they stay centered
+                // regardless of the drawer state.
+                // Centered brand/greeting + starter prompts fill the empty canvas so it reads as
+                // the app's front door rather than a blank void.
                 if (conversation.currentMessages.isEmpty()) {
-                    SetupCard(
-                        settings = setting,
+                    ChatEmptyState(
+                        inputState = inputState,
                         modifier = Modifier
-                            .align(Alignment.TopCenter)
-                            .fillMaxWidth()
-                            .padding(
-                                start = 12.dp,
-                                end = 12.dp,
-                                top = topBarHeight + 8.dp,
-                            ),
+                            .align(Alignment.Center)
+                            .fillMaxWidth(),
                     )
                 }
                 val darkTheme = LocalDarkMode.current
@@ -954,9 +982,11 @@ private fun TopBar(
                     }
                 },
                 modifier = if (titleFrost != null) {
-                    Modifier.glassPlate(titleShape, titleFrost)
-                } else {
                     Modifier
+                        .fillMaxWidth()
+                        .glassPlate(titleShape, titleFrost)
+                } else {
+                    Modifier.fillMaxWidth()
                 },
                 shape = titleShape,
                 color = if (titleOnPhoto && titleFrost == null) {
@@ -967,9 +997,13 @@ private fun TopBar(
             ) {
                 Column(
                     modifier = when {
-                        titleFrost != null -> Modifier.padding(horizontal = 14.dp, vertical = 2.dp)
-                        titleOnPhoto -> Modifier.padding(horizontal = 10.dp, vertical = 2.dp)
-                        else -> Modifier
+                        titleFrost != null -> Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 2.dp)
+                        titleOnPhoto -> Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 10.dp, vertical = 2.dp)
+                        else -> Modifier.fillMaxWidth()
                     },
                 ) {
                     val model = settings.resolveChatModel(conversation.chatModelId, conversation.assistantId)
@@ -988,8 +1022,9 @@ private fun TopBar(
                         }
                         // One Text ellipsizes from the end, so a long assistant or model name
                         // clips the count ("0 t..."). Same split as CleanTopBar: only the name may
-                        // ellipsize. Custom measure, not weight, so the frosted pill still hugs the
-                        // text instead of stretching to the title slot.
+                        // ellipsize. The title pill is bounded to the title slot (fillMaxWidth), so
+                        // the subtitle Layout gets a bounded width and the token suffix always stays
+                        // inside — no mid-letter clip on the right.
                         TopBarSubtitleLine(
                             assistantName = assistant.name.ifBlank { stringResource(R.string.assistant_page_default_assistant) },
                             modelName = model.displayName,
@@ -1004,20 +1039,24 @@ private fun TopBar(
             }
         },
         actions = {
-            GlassTopBarButton(
-                onClick = {
-                    onNewChat()
-                },
-            ) {
-                Icon(HugeIcons.MessageAdd01, stringResource(R.string.chat_page_new_message))
-            }
+            // The two action buttons get a uniform 8.dp gap so they never touch, matching the
+            // spacing the clean bar uses.
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                GlassTopBarButton(
+                    onClick = {
+                        onNewChat()
+                    },
+                ) {
+                    Icon(HugeIcons.MessageAdd01, stringResource(R.string.chat_page_new_message))
+                }
 
-            GlassTopBarButton(
-                onClick = {
-                    onOpenMemory()
-                },
-            ) {
-                Icon(HugeIcons.AiBrain02, stringResource(R.string.chat_page_memory))
+                GlassTopBarButton(
+                    onClick = {
+                        onOpenMemory()
+                    },
+                ) {
+                    Icon(HugeIcons.AiBrain02, stringResource(R.string.chat_page_memory))
+                }
             }
         },
     )
@@ -1110,6 +1149,78 @@ private fun TopBarSubtitleLine(
         layout(width, height) {
             name.placeRelative(0, (height - name.height) / 2)
             token.placeRelative(name.width, (height - token.height) / 2)
+        }
+    }
+}
+
+/**
+ * The empty conversation canvas: where the message list would be, a centered brand mark and a
+ * greeting sit over the wallpaper instead of a blank void, with a row of starter prompts that
+ * drop their text straight into the composer. Shown only while the conversation has no messages,
+ * so it never covers an ongoing chat.
+ */
+@Composable
+private fun ChatEmptyState(
+    inputState: ChatInputState,
+    modifier: Modifier = Modifier,
+) {
+    val prompts = listOf(
+        stringResource(R.string.chat_empty_prompt_1),
+        stringResource(R.string.chat_empty_prompt_2),
+        stringResource(R.string.chat_empty_prompt_3),
+        stringResource(R.string.chat_empty_prompt_4),
+    )
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(24.dp),
+    ) {
+        // Brand mark: the cursive wordmark (the only handwritten face left) above the greeting,
+        // so the empty canvas carries the app's identity instead of reading as dead space.
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(
+                text = "Zovex",
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.Bold,
+                fontFamily = FontFamily.Cursive,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Text(
+                text = stringResource(R.string.chat_empty_greeting),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        // Starter prompts as glass pills; tapping one seeds the composer, matching the suggestion
+        // chips the message list uses.
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            prompts.forEach { prompt ->
+                Surface(
+                    onClick = { inputState.setMessageText(prompt) },
+                    shape = RoundedCornerShape(percent = 50),
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(
+                        text = prompt,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                    )
+                }
+            }
         }
     }
 }

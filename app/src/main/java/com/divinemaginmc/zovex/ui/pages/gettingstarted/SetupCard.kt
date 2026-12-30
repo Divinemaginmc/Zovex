@@ -5,6 +5,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -43,8 +45,6 @@ import com.divinemaginmc.zovex.data.permissions.PermissionInventory
 import com.divinemaginmc.zovex.ui.context.LocalNavController
 import com.divinemaginmc.zovex.ui.hooks.readBooleanPreference
 import com.divinemaginmc.zovex.ui.hooks.writeBooleanPreference
-import com.wexpa.liquidglass.Glass
-import com.wexpa.liquidglass.glassEffect
 
 /** Preference key: once this card has been dismissed (or everything is done), never show it again. */
 const val GETTING_STARTED_SEEN_KEY = "getting_started_seen"
@@ -89,6 +89,7 @@ fun evaluateGettingStartedSteps(settings: Settings, deniedPermissions: Int): Map
 fun SetupCard(
     settings: Settings,
     modifier: Modifier = Modifier,
+    onDismiss: (() -> Unit)? = null,
 ) {
     val nav = LocalNavController.current
     val context = LocalContext.current
@@ -115,6 +116,8 @@ fun SetupCard(
     fun dismiss() {
         dismissed = true
         runCatching { context.writeBooleanPreference(GETTING_STARTED_SEEN_KEY, true) }
+        // Let the caller (a modal overlay) unmount alongside the card's own exit animation.
+        onDismiss?.invoke()
     }
 
     AnimatedVisibility(
@@ -123,10 +126,16 @@ fun SetupCard(
         exit = fadeOut() + shrinkVertically(),
         modifier = modifier,
     ) {
+        // A solid elevated dark surface (not frosted glass) so the modal matches the app-wide card
+        // spec: #121620 fill with a subtle 1.dp #1F2636 hairline, instead of a flat grey disc.
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .glassEffect(Glass.Regular, RoundedCornerShape(24.dp))
                 .padding(horizontal = 18.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
@@ -205,10 +214,11 @@ fun SetupCard(
                 )
             }
         }
+        }
     }
 }
 
-/** One unfinished step: a glass-free row, because the card is already glass. */
+/** One unfinished step: a plain row, because the card already carries the surface. */
 @Composable
 private fun SetupRow(
     title: String,

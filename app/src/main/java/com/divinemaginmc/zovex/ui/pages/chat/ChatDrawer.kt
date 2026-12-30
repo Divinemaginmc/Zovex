@@ -26,12 +26,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalDrawerSheet
@@ -43,6 +45,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -253,6 +256,7 @@ fun ChatDrawerContent(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
                     text = "Zovex",
@@ -263,16 +267,16 @@ fun ChatDrawerContent(
                     fontFamily = FontFamily.Cursive,
                     modifier = Modifier.weight(1f),
                 )
-                IconButton(onClick = { navController.navigate(Screen.MessageSearch) }) {
+                DrawerTopIconButton(onClick = { navController.navigate(Screen.MessageSearch) }) {
                     Icon(HugeIcons.Search01, stringResource(R.string.chat_page_search_chats))
                 }
-                IconButton(onClick = { navController.navigate(Screen.Favorite) }) {
+                DrawerTopIconButton(onClick = { navController.navigate(Screen.Favorite) }) {
                     Icon(HugeIcons.InLove, stringResource(R.string.favorite_page_title))
                 }
-                IconButton(onClick = { navController.navigate(Screen.Stats) }) {
+                DrawerTopIconButton(onClick = { navController.navigate(Screen.Stats) }) {
                     Icon(HugeIcons.ChartColumn, stringResource(R.string.chat_drawer_statistics))
                 }
-                IconButton(onClick = { navController.navigate(Screen.History) }) {
+                DrawerTopIconButton(onClick = { navController.navigate(Screen.History) }) {
                     Icon(HugeIcons.TransactionHistory, stringResource(R.string.chat_page_history))
                 }
             }
@@ -474,6 +478,7 @@ fun ChatDrawerContent(
                                         )
                                     },
                                     modifier = Modifier.size(32.dp),
+                                    showEditBadge = false,
                                 )
                                 Text(
                                     text = settings.displaySetting.userNickname.ifBlank { stringResource(R.string.user_default_name) },
@@ -943,6 +948,34 @@ private val DrawerCapsuleShape = RoundedCornerShape(percent = 50)
 /** Capsule base color. One step brighter than the panel, but no stroke or shadow — it must not read as a card. */
 @Composable
 private fun drawerCapsuleColor(): Color = MaterialTheme.colorScheme.surfaceContainerHighest
+
+/**
+ * The drawer's top-row quick-entry icon. A 36.dp circular tinted container (matching the chat bar's
+ * action buttons) with a capped touch target, so the four entries in the header stay inside the
+ * drawer's width with a uniform 8.dp gap instead of overflowing past the right edge.
+ */
+@Composable
+private fun DrawerTopIconButton(
+    onClick: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 36.dp) {
+        IconButton(
+            onClick = onClick,
+            modifier = Modifier
+                .size(36.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+        ) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center,
+            ) {
+                content()
+            }
+        }
+    }
+}
 
 /**
  * ChatGPT-style drawer menu row: icon + label, full-width tap target.

@@ -375,6 +375,12 @@
   <string name="chat_page_memory">Thread memory</string>
   <string name="chat_page_nickname_placeholder">Please enter nickname</string>
   <string name="chat_page_no_conversations">No conversations</string>
+  <string name="chat_page_no_conversations_hint">Start a new chat to see it here</string>
+  <string name="chat_empty_greeting">How can I help today?</string>
+  <string name="chat_empty_prompt_1">Summarize my documents</string>
+  <string name="chat_empty_prompt_2">Plan my week</string>
+  <string name="chat_empty_prompt_3">Explain a concept to me</string>
+  <string name="chat_empty_prompt_4">Draft a message</string>
   <string name="chat_page_regenerate_title">Regenerate title</string>
   <string name="chat_page_rename_chat">Rename</string>
   <string name="chat_page_save">Save</string>

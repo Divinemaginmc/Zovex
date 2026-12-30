@@ -106,6 +106,12 @@ fun UIAvatar(
      * when [value] is [Avatar.Dummy]. Null keeps the generated letter/gradient avatar.
      */
     modelIconName: String? = null,
+    /**
+     * Whether to show the small edit badge over the bottom-right corner. On the drawer's compact
+     * user pill it overlaps the procedural gradient and reads as a stray badge, so callers can hide
+     * it there (the avatar is still editable from Settings).
+     */
+    showEditBadge: Boolean = true,
 ) {
     val filesManager: FilesManager = koinInject()
     val context = LocalContext.current
@@ -210,7 +216,7 @@ fun UIAvatar(
         }
 
         // Show edit icon when editable
-        if (onUpdate != null) {
+        if (onUpdate != null && showEditBadge) {
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
