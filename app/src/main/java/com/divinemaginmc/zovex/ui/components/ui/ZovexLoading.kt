@@ -1,6 +1,5 @@
 package com.divinemaginmc.zovex.ui.components.ui
 
-import android.widget.ImageView
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,10 +14,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
-import com.divinemaginmc.zovex.R
 import com.divinemaginmc.zovex.data.datastore.LoadingIndicatorStyle
 import com.divinemaginmc.zovex.data.datastore.effectiveLoadingIndicatorStyle
+import com.divinemaginmc.zovex.ui.components.ZovexLogoCanvas
 import com.divinemaginmc.zovex.ui.components.message.WallpaperContrastPlate
 import com.divinemaginmc.zovex.ui.context.LocalSettings
 
@@ -120,19 +118,8 @@ fun ChatLoadingIndicator(
 
 @Composable
 private fun AppIconLoadingIndicator(modifier: Modifier) {
-    // The zevex logo (a static PNG with its own cyan/violet colours) is the app-icon mark. It is
-    // shown at its true colours — no tint — so the brand keeps its two-tone look.
-    AndroidView(
-        modifier = modifier,
-        factory = { context ->
-            ImageView(context).apply {
-                setImageResource(R.drawable.zovex_logo)
-            }
-        },
-        update = { imageView ->
-            if (imageView.drawable == null) {
-                imageView.setImageResource(R.drawable.zovex_logo)
-            }
-        },
-    )
+    // The zevex logo — a chiseled "Z" with a cyan→violet neon rim — is the app-icon mark, rendered
+    // as a vector on a Canvas so it stays crisp at the 28dp loading size and keeps its two-tone
+    // brand colours (no tint).
+    ZovexLogoCanvas(modifier = modifier)
 }
