@@ -5,6 +5,8 @@ import android.os.Build
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
@@ -124,6 +126,13 @@ import org.koin.compose.koinInject
 import org.koin.core.parameter.parametersOf
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.uuid.Uuid
+
+/**
+ * Fade duration for the top-bar toggles (drawer / new-chat / memory). Matched to the Material 3
+ * drawer slide timing so the icons fade out in step with the drawer opening and fade back in as it
+ * closes — never lingering while the drawer is open, never returning before it has closed.
+ */
+internal const val DRAWER_TOGGLE_FADE_MS = 300
 
 @Composable
 fun ChatPage(id: Uuid, text: String?, files: List<Uri>, nodeId: Uuid? = null) {
@@ -951,12 +960,15 @@ private fun TopBar(
         colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
         navigationIcon = {
             // The drawer toggle (and the new-chat / memory toggles below) fade out while the drawer
-            // is open and return when it closes, so the open drawer has a clean top edge.
+            // is open and return when it closes, so the open drawer has a clean top edge. The fade
+            // is paced to the drawer's own slide (300ms, FastOutSlowIn) so the icon and the drawer
+            // move together — the icon never lingers after the drawer opens nor returns before it
+            // closes.
             if (!bigScreen) {
                 AnimatedVisibility(
                     visible = !drawerState.isOpen,
-                    enter = fadeIn(),
-                    exit = fadeOut(),
+                    enter = fadeIn(tween(DRAWER_TOGGLE_FADE_MS, easing = FastOutSlowInEasing)),
+                    exit = fadeOut(tween(DRAWER_TOGGLE_FADE_MS, easing = FastOutSlowInEasing)),
                 ) {
                     GlassTopBarButton(
                         onClick = {
@@ -1055,11 +1067,12 @@ private fun TopBar(
         },
         actions = {
             // The two action buttons get a uniform 8.dp gap so they never touch, matching the
-            // spacing the clean bar uses. They fade out while the drawer is open and return on close.
+            // spacing the clean bar uses. They fade out while the drawer is open and return on
+            // close, paced to the drawer's slide so they never linger once the drawer is open.
             AnimatedVisibility(
                 visible = !drawerState.isOpen,
-                enter = fadeIn(),
-                exit = fadeOut(),
+                enter = fadeIn(tween(DRAWER_TOGGLE_FADE_MS, easing = FastOutSlowInEasing)),
+                exit = fadeOut(tween(DRAWER_TOGGLE_FADE_MS, easing = FastOutSlowInEasing)),
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     GlassTopBarButton(

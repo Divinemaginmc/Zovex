@@ -2,6 +2,8 @@ package com.divinemaginmc.zovex.ui.pages.chat
 
 import androidx.activity.ComponentActivity
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
@@ -91,12 +93,12 @@ internal fun CleanTopBar(
         colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
         navigationIcon = {
             // Same as the regular bar: the drawer toggle fades out while the drawer is open and
-            // returns when it closes.
+            // returns when it closes, paced to the drawer's slide so it never lingers while open.
             if (!bigScreen) {
                 AnimatedVisibility(
                     visible = !drawerState.isOpen,
-                    enter = fadeIn(),
-                    exit = fadeOut(),
+                    enter = fadeIn(tween(DRAWER_TOGGLE_FADE_MS, easing = FastOutSlowInEasing)),
+                    exit = fadeOut(tween(DRAWER_TOGGLE_FADE_MS, easing = FastOutSlowInEasing)),
                 ) {
                     CleanTopBarButtonSize {
                         IconButton(
@@ -160,10 +162,12 @@ internal fun CleanTopBar(
             }
         },
         actions = {
+            // The two action buttons fade out while the drawer is open and return on close, paced
+            // to the drawer's slide so they never linger while the drawer is open.
             AnimatedVisibility(
                 visible = !drawerState.isOpen,
-                enter = fadeIn(),
-                exit = fadeOut(),
+                enter = fadeIn(tween(DRAWER_TOGGLE_FADE_MS, easing = FastOutSlowInEasing)),
+                exit = fadeOut(tween(DRAWER_TOGGLE_FADE_MS, easing = FastOutSlowInEasing)),
             ) {
                 CleanTopBarButtonSize {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
