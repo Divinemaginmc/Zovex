@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.divinemaginmc.zovex.utils.getComponentActivity
 
 /**
  * Create and remember permission state
@@ -51,7 +52,10 @@ fun rememberPermissionState(
     permissions: Set<PermissionInfo>
 ): PermissionState {
     val context = LocalContext.current
-    val activity = context as? ComponentActivity
+    // Walk up the ContextWrapper chain to find the ComponentActivity. Inside a ModalBottomSheet
+    // (or any dialog) LocalContext is a dialog wrapper, not the activity itself, so a direct cast
+    // would throw. getComponentActivity() climbs baseContext until it reaches the activity.
+    val activity = context.getComponentActivity()
         ?: throw IllegalStateException("rememberPermissionState must be used within a ComponentActivity")
 
     // Create the permission-state object
