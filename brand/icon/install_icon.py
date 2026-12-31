@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copy the derived layers from brand/icon/out into app/src/main/res.
+"""Copy the derived layers from brand/icon/layers into app/src/main/res.
 
 Adaptive layers live on a 108dp canvas, so they ship at 108/162/216/324/432 px.
 Legacy bitmaps are the composed square at 48/72/96/144/192 px, plus a rounded
@@ -9,7 +9,7 @@ import os
 import sys
 from PIL import Image, ImageDraw
 
-MASTER_DIR = 'brand/icon/out'
+MASTER_DIR = 'brand/icon/layers'
 RES = 'app/src/main/res'
 ADAPTIVE = {'mipmap-mdpi': 108, 'mipmap-hdpi': 162, 'mipmap-xhdpi': 216,
             'mipmap-xxhdpi': 324, 'mipmap-xxxhdpi': 432}

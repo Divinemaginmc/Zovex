@@ -19,7 +19,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 import os, sys
 
 MASTER = sys.argv[1] if len(sys.argv) > 1 else 'brand/icon/zovex-3d-icon-A.png'
-OUT = 'brand/icon/out'
+OUT = 'brand/icon/layers'
 C = 1080
 KEY_LO, KEY_HI = 26, 46
 BLOOM_CAP = 0.60

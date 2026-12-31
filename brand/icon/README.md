@@ -84,7 +84,12 @@ python3 brand/icon/build_icon.py brand/icon/zovex-3d-icon-A.png
 python3 brand/icon/install_icon.py
 ```
 
-Or push a new master to `brand/icon/` and run the `Update Zovex App Icon`
+Reproduce
+
+```sh
+python3 brand/icon/build_icon.py
+python3 brand/icon/install_icon.py
+``` to `brand/icon/` and run the `Update Zovex App Icon`
 workflow, which calls both and fails if any layer is missing or if foreground and
 monochrome come out identical again.
 
